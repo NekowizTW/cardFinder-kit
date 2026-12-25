@@ -18,6 +18,7 @@ function Crop({ bmp, box }) {
 export default function ResultTable({
   bmp, result, team, cols, many, picks, onPick,
 }) {
+  const doubtful = team.members.some((m) => cols.some((k) => m.digitConf?.[k] < DIGIT_CHECK));
   return (
     <div className="kit-table-wrap">
       <table className="pure-table pure-table-horizontal kit-table">
@@ -70,6 +71,12 @@ export default function ResultTable({
           })}
         </tbody>
       </table>
+      {doubtful && (
+        <p className="kit-legend">
+          <span className="kit-num kit-check">123</span>
+          {` 橘框的數字可能讀錯（字形相似度低於 ${DIGIT_CHECK}），請對照截圖確認。`}
+        </p>
+      )}
     </div>
   );
 }

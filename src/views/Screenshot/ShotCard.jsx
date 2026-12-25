@@ -3,7 +3,7 @@ import React from 'react';
 import Busy from '../../components/Busy';
 import CardFinderLinks from './CardFinderLinks';
 import FrameEditor from './FrameEditor';
-import ResultTable, { DIGIT_CHECK } from './ResultTable';
+import ResultTable from './ResultTable';
 import { drawPreview } from '../../screenshot/preview';
 import { call } from '../../screenshot/recognizer';
 import { pickKey, pickedTeams, teamJson } from '../../screenshot/teams.mjs';
@@ -103,13 +103,13 @@ export default function ShotCard({
               <b>{SCREEN[result.screen]}</b>
               {` · ${result.icons.length} 個頭像 · 解碼 ${t.decodeMs} ms、定位 ${t.locateMs} ms、辨識 ${t.identifyMs} ms、數字 ${t.digitsMs} ms（合計 ${t.decodeMs + t.totalMs} ms）`}
             </div>
+            <p className="small">認錯的卡可在「卡片」的下拉選單改選其他候選卡。</p>
             {teams.map((tm) => (
               <React.Fragment key={tm.team}>
                 <ResultTable bmp={bmp} result={result} team={tm} cols={cols} many={teams.length > 1} picks={picks} onPick={pick} />
                 <CardFinderLinks result={result} team={tm} />
               </React.Fragment>
             ))}
-            <p className="small">{`橘框數字＝字形相似度低於 ${DIGIT_CHECK}，請對照截圖確認。下拉選單可改用其他候選卡。`}</p>
             <p><button type="button" className="pure-button button-small" onClick={() => navigator.clipboard.writeText(json)}>複製 JSON</button></p>
             <textarea className="kit-json" readOnly value={json} />
           </>
