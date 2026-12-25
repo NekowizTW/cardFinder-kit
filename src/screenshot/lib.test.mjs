@@ -10,7 +10,9 @@ import { iconFeatures, packDB, loadDB, identifyBox } from './lib/identify.mjs';
 import { readNumber, glyphVectors, lines } from './lib/digits.mjs';
 import { md5, wikiIconUrl } from './lib/wikiimage.mjs';
 import { hitTest, dragFrame, initialFrame } from './lib/cropframe.mjs';
-import { slotIds, teamCode, teamUrl } from './lib/cardfinder.mjs';
+import {
+  slotIds, teamCode, teamUrl, helperId,
+} from './lib/cardfinder.mjs';
 
 // ---------- helpers ----------
 const blank = (w, h, v = 20) => { const data = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) { data.set([v, v, v + 5, 255], 4 * i); } return { w, h, data }; };
@@ -52,6 +54,18 @@ test('cardFinder link: sure slots by id, unsure or missing slots as T0 so later 
   assert.equal(teamUrl(['13572']), 'https://nekowiztw.github.io/cardFinder/#/team/T13572M200');
   assert.deepEqual(slotIds([{ slot: 1, id: null, level: 'none' }]), [0]);
   assert.deepEqual(slotIds([]), []);
+});
+
+test('cardFinder link: a 6th card is the helper, written as H after the T slots only when sure', () => {
+  const five = [1, 2, 3, 4, 5].map((slot) => ({ slot, id: String(100 + slot), level: 'high' }));
+  const sure = [...five, { slot: 6, id: '802392', level: 'high' }];
+  assert.equal(helperId(sure), '802392');
+  assert.deepEqual(slotIds(sure), ['101', '102', '103', '104', '105']);
+  assert.equal(teamCode(slotIds(sure), helperId(sure)), 'T101M200T102M200T103M200T104M200T105M200H802392M200');
+  const unsure = [...five, { slot: 6, id: '802392', level: 'low' }];
+  assert.equal(helperId(unsure), null);
+  assert.equal(teamCode(slotIds(unsure), helperId(unsure)).includes('H'), false);
+  assert.equal(helperId(five), null);
 });
 
 test('md5 and the Fandom URL scheme match V1', () => {

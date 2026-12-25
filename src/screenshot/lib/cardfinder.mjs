@@ -15,5 +15,13 @@ export function slotIds(members) {
   });
 }
 
-export const teamCode = (ids, mana = DEFAULT_MANA) => ids.map((id) => `T${id || 0}M${mana}`).join('');
-export const teamUrl = (ids, mana) => CARDFINDER_TEAM + teamCode(ids, mana);
+// The quest screen shows a 6th card, the helper (幫手). cardFinder takes one helper as H<id>M<mana> after the T slots;
+// it is not positional, so an unsure helper is simply left out (H0 would read as a "?" card, not an empty helper).
+export function helperId(members) {
+  const m = members.find((x) => x.slot === 6);
+  return m?.id != null && SURE.has(m.level) ? m.id : null;
+}
+
+export const teamCode = (ids, helper = null) => ids.map((id) => `T${id || 0}M${DEFAULT_MANA}`).join('')
+  + (helper ? `H${helper}M${DEFAULT_MANA}` : '');
+export const teamUrl = (ids, helper = null) => CARDFINDER_TEAM + teamCode(ids, helper);
