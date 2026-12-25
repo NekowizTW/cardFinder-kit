@@ -38,14 +38,14 @@ export default function ResultTable({
             const i = picks[pickKey(team.team, m.slot)] ?? 0;
             return (
               <tr key={m.slot}>
-                <td>{m.slot}</td>
-                <td>
+                <td className="kit-c-slot">{m.slot}</td>
+                <td className="kit-c-icons">
                   <div className="kit-pair">
                     <Crop bmp={bmp} box={o.refined} />
                     <img alt="" loading="lazy" referrerPolicy="no-referrer" src={wikiIconUrl(cands[i].icon)} />
                   </div>
                 </td>
-                <td>
+                <td className="kit-c-card">
                   <select className="kit-pick" value={i} onChange={(e) => onPick(team.team, m.slot, +e.target.value)}>
                     {cands.map((c, k) => (
                       <option key={k} value={k}>
@@ -55,16 +55,16 @@ export default function ResultTable({
                   </select>
                   <div className="small">{m.prop ?? ''}</div>
                 </td>
-                <td>
+                <td className="kit-c-lv">
                   <span className={`kit-lv kit-lv-${o.level}`}>{LEVEL[o.level]}</span>
                   <div className="small">{`NCC ${o.ncc}`}</div>
                 </td>
                 {cols.map((k) => (
-                  <td key={k} className={`kit-num${m.digitConf?.[k] < DIGIT_CHECK ? ' kit-check' : ''}`} title={`字形相似度 ${m.digitConf?.[k] ?? ''}`}>
+                  <td key={k} data-label={COL[k]} className={`kit-c-num kit-num${m.digitConf?.[k] < DIGIT_CHECK ? ' kit-check' : ''}`} title={`字形相似度 ${m.digitConf?.[k] ?? ''}`}>
                     {m[k] ?? '–'}
                   </td>
                 ))}
-                <td className="kit-note">{o.note}</td>
+                <td className="kit-c-note kit-note">{o.note}</td>
               </tr>
             );
           })}
