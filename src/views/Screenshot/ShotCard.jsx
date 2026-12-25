@@ -67,9 +67,9 @@ export default function ShotCard({
 
   const locked = Boolean(out.busy) || !bmp;
   const rerun = () => setRun((r) => ({ ...r }));
-  // most icons unconfident: maybe a battle screenshot under 法則反轉 (art upside down). Flipping alone rarely helps
-  // there because the locator also misses the icons on a battle screen, so the offer opens the frame editor flipped.
-  const doubtful = result && !run.flip && result.icons.length > 0
+  // most icons unconfident: the screen is probably not one the locator knows (a battle screen, a cropped or edited
+  // image…). Do not guess which: ask the user to frame the icons and to check 法則反轉 themselves.
+  const doubtful = result && result.icons.length > 0
     && result.icons.filter((o) => o.level === 'low' || o.level === 'none').length * 2 >= result.icons.length;
   const pick = (team, slot, i) => setPicks((p) => ({ ...p, [pickKey(team, slot)]: i }));
   const t = result?.timing;
@@ -131,9 +131,10 @@ export default function ShotCard({
             </div>
             {doubtful && (
               <div className="kit-flip-hint">
-                多數頭像信心偏低。如果是戰鬥中「法則反轉」的截圖（人物圖上下顛倒），請框住隊伍頭像，並以翻轉後辨識：
+                大多數頭像認不出來，這張可能不是工具認得的畫面。請按「框選」框住要辨識的頭像；
+                如果人物圖上下顛倒（戰鬥中的「法則反轉」），記得在框選畫面勾選「法則反轉」。
                 {' '}
-                <button type="button" className="pure-button button-warning button-small" onClick={() => setEditing({ flip: true })}>框選並開啟法則反轉</button>
+                <button type="button" className="pure-button button-warning button-small" onClick={() => setEditing({ flip: run.flip })}>框選</button>
               </div>
             )}
             <p className="small">認錯的卡可在「卡片」的下拉選單改選其他候選卡。</p>
