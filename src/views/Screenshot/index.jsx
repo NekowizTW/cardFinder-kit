@@ -17,12 +17,11 @@ export default function Screenshot() {
   const [status, setStatus] = React.useState(null); // null while the icon DB loads
   const [samples, setSamples] = React.useState([]);
   const [layout, setLayout] = React.useState('auto');
-  const [flip, setFlip] = React.useState(false);
-  const [shots, setShots] = React.useState([]); // newest first: { key, file, layout, flip }
+  const [shots, setShots] = React.useState([]); // newest first: { key, file, layout }
   const [over, setOver] = React.useState(false);
   const [loadStart] = React.useState(() => Date.now());
-  const opts = React.useRef({ layout, flip });
-  opts.current = { layout, flip };
+  const opts = React.useRef({ layout });
+  opts.current = { layout };
 
   const add = React.useCallback((files) => {
     const list = images(files).map((file) => ({ key: `${Date.now()}-${Math.random()}`, file, ...opts.current }));
@@ -53,10 +52,6 @@ export default function Screenshot() {
             <option value="pages">持有卡列表（固定 5×3 格）</option>
           </select>
         </label>
-        <label htmlFor="kit-flip" className="pure-checkbox" title="戰鬥中的法則反轉：人物圖上下顛倒、外框不變">
-          <input id="kit-flip" type="checkbox" checked={flip} onChange={(e) => setFlip(e.target.checked)} />
-          {' 法則反轉'}
-        </label>
         <input type="file" accept="image/*" multiple onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
         {shots.length > 0 && (
           <button type="button" className="pure-button button-error button-small" onClick={() => setShots([])}>全部移除</button>
@@ -82,7 +77,6 @@ export default function Screenshot() {
           key={s.key}
           file={s.file}
           layout={s.layout}
-          initialFlip={s.flip}
           onRemove={() => setShots((all) => all.filter((x) => x.key !== s.key))}
         />
       ))}

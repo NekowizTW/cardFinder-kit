@@ -15,14 +15,14 @@ const SCREEN = {
 // One screenshot: preview with the found icons, manual focus frames, result tables, cardFinder links and JSON.
 // run = { regions, flip }: the options of the analysis on screen; changing it re-runs the worker.
 export default function ShotCard({
-  file, layout, initialFlip, onRemove,
+  file, layout, onRemove,
 }) {
   const [bmp, setBmp] = React.useState(null);
-  const [run, setRun] = React.useState({ regions: [], flip: initialFlip });
+  const [run, setRun] = React.useState({ regions: [], flip: false });
   const [n, setN] = React.useState(0);
   const [out, setOut] = React.useState({ busy: Date.now() }); // { busy: start ms } | { error } | { result }
   const [picks, setPicks] = React.useState({});
-  const [editing, setEditing] = React.useState(false);
+  const [editing, setEditing] = React.useState(null); // null | { flip }: the editor and its 法則反轉 default
   const preview = React.useRef(null);
   const fixedN = run.regions.length ? n : 0; // 固定張數 only applies to frames
 
@@ -58,6 +58,11 @@ export default function ShotCard({
     if (bmp && preview.current) drawPreview(preview.current, bmp, result ?? { icons: [] }, run.regions);
   }, [bmp, result, run.regions]);
 
+  const setFlip = (flip) => setRun((r) => ({ ...r, flip }));
+  // most icons unconfident: maybe a battle screenshot under 法則反轉 (art upside down). Flipping alone rarely helps
+  // there because the locator also misses the icons on a battle screen, so the offer opens the frame editor flipped.
+  const doubtful = result && !run.flip && result.icons.length > 0
+    && result.icons.filter((o) => o.level === 'low' || o.level === 'none').length * 2 >= result.icons.length;
   const pick = (team, slot, i) => setPicks((p) => ({ ...p, [pickKey(team, slot)]: i }));
   const t = result?.timing;
   const hasNum = (k) => teams.some((tm) => tm.members.some((m) => k in m));
@@ -71,14 +76,18 @@ export default function ShotCard({
       </div>
       <div className="kit-shot-side">
         <div className={`kit-preview-wrap${out.busy ? ' busy' : ''}`}>
-          <canvas ref={preview} className="kit-preview" onClick={() => result && setEditing(true)} />
+          <canvas ref={preview} className="kit-preview" onClick={() => result && setEditing({ flip: run.flip })} />
         </div>
         <div className="small kit-manual">
           沒抓到或抓錯時：點圖或按「框選」，在全螢幕畫面把框縮到罩住頭像。
           <div className="kit-btns">
-            <button type="button" className="pure-button button-small" disabled={!result} onClick={() => setEditing(true)}>框選</button>
+            <button type="button" className="pure-button button-small" disabled={!result} onClick={() => setEditing({ flip: run.flip })}>框選</button>
             <button type="button" className="pure-button button-small" disabled={!run.regions.length} onClick={() => setRun((r) => ({ ...r, regions: [] }))}>清除框</button>
           </div>
+          <label htmlFor={`flip-${file.name}`} className="kit-flip" title="戰鬥中的法則反轉：人物圖上下顛倒、外框不變">
+            <input id={`flip-${file.name}`} type="checkbox" checked={run.flip} onChange={(e) => setFlip(e.target.checked)} />
+            {' 法則反轉（人物圖上下顛倒）'}
+          </label>
           <label htmlFor={`n-${file.name}`}>
             固定張數
             {' '}
@@ -103,6 +112,13 @@ export default function ShotCard({
               <b>{SCREEN[result.screen]}</b>
               {` · ${result.icons.length} 個頭像 · 解碼 ${t.decodeMs} ms、定位 ${t.locateMs} ms、辨識 ${t.identifyMs} ms、數字 ${t.digitsMs} ms（合計 ${t.decodeMs + t.totalMs} ms）`}
             </div>
+            {doubtful && (
+              <div className="kit-flip-hint">
+                多數頭像信心偏低。如果是戰鬥中「法則反轉」的截圖（人物圖上下顛倒），請框住隊伍頭像，並以翻轉後辨識：
+                {' '}
+                <button type="button" className="pure-button button-warning button-small" onClick={() => setEditing({ flip: true })}>框選並開啟法則反轉</button>
+              </div>
+            )}
             <p className="small">認錯的卡可在「卡片」的下拉選單改選其他候選卡。</p>
             {teams.map((tm) => (
               <React.Fragment key={tm.team}>
@@ -120,9 +136,9 @@ export default function ShotCard({
           bmp={bmp}
           result={result}
           regions={run.regions}
-          flip={run.flip}
-          onCancel={() => setEditing(false)}
-          onDone={(regions, flip) => { setEditing(false); setRun({ regions, flip }); }}
+          flip={editing.flip}
+          onCancel={() => setEditing(null)}
+          onDone={(regions, flip) => { setEditing(null); setRun({ regions, flip }); }}
         />
       )}
     </div>
