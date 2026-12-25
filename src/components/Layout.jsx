@@ -38,7 +38,7 @@ export default function Layout({ tools }) {
       </a>
       <div id="menu" className={active.trim()}>
         <div className="pure-menu">
-          <span className="pure-menu-heading">cardFinder-kit</span>
+          <a className="pure-menu-heading" href="http://nekowiztw.github.io/">NekowizTW</a>
           <ul className="pure-menu-list">
             {tools.map((t) => (
               <li key={t.path} className={`pure-menu-item${pathname === t.path ? ' pure-menu-selected menu-item-divided' : ''}`}>
@@ -69,7 +69,11 @@ export default function Layout({ tools }) {
           <Outlet />
         </div>
         <div className="footer">
-          <p className="legal-license">全部在瀏覽器內處理，截圖不會上傳。圖示資料庫衍生自黑貓 wikia（Fandom）的圖片，只在本機使用；資料來源遵照 wikia 授權。</p>
+          <div className="legal pure-g">
+            <div className="pure-u-1">
+              <p className="legal-license">圖示資料衍生自黑貓 wikia（Fandom），遵照其授權；截圖只在瀏覽器內處理，不會上傳。</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -19,11 +19,6 @@ body {
   #page-title:before { content: ''; }
 }
 
-#menu .pure-menu-heading {
-  text-transform: none;
-  white-space: normal;
-}
-
 .content.content-wide {
   max-width: 1200px;
 }
@@ -38,11 +33,9 @@ body {
   color: #777;
 }
 
+// same as cardFinder: only centred; the lines inherit body text (16px, #777)
 .footer {
   text-align: center;
-  font-size: 12px;
-  color: #999;
-  padding: 1em;
 }
 
 .button-success,
