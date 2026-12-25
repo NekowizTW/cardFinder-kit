@@ -66,17 +66,21 @@ export function maskOutside(image, regions) {
   return { w, h, data };
 }
 
-// Manual regions -> teams: locate inside each region on the masked copy; a region where nothing is found
-// falls back to the equal split of regionBoxes. Boxes are returned in working px of `img`.
+// Manual regions -> teams: locate inside each region on the masked copy. The equal split of regionBoxes is the
+// fallback when nothing is found, or when 固定張數 (r.n) is set and the locator found a different count.
+// Boxes are returned in working px of `img`.
 function regionTeams(img, image, regions) {
-  const cells = locate(prepare(maskOutside(image, regions))).filter((o) => o.kind === 'cell');
+  // the mask keeps a margin around each frame, so icons the frame cuts into still reach the locator whole;
+  // only cells centred inside the frame itself count
+  const pad = (r) => { const m = Math.min(r.w, r.h) * 0.2; return { x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m }; };
+  const cells = locate(prepare(maskOutside(image, regions.map(pad)))).filter((o) => o.kind === 'cell');
   const S = img.scale, teams = [];
   for (const r of regions) {
     const inside = cells.filter(({ box: [x, y, s] }) => {
       const cx = (x + s / 2) * S, cy = (y + s / 2) * S;
       return cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h;
     });
-    if (r.n || !inside.length) { teams.push(regionBoxes(r).map((b) => ({ box: b.map((v) => Math.round(v / S)) }))); continue; }
+    if (!inside.length || (r.n && inside.length !== r.n)) { teams.push(regionBoxes(r).map((b) => ({ box: b.map((v) => Math.round(v / S)) }))); continue; }
     teams.push(...classify(inside).teams);
   }
   return teams;

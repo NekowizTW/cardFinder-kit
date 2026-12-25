@@ -103,7 +103,7 @@ export default function FrameEditor({
         <canvas ref={canvas} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       </div>
       <div className="kit-tools">
-        <span className="kit-hint">拖框的四邊／四角往內縮到罩住頭像，框鬆一點沒關係</span>
+        <span className="kit-hint">拖框的四邊／四角往內縮到罩住頭像；框鬆一點沒關係，盡量不要切到頭像外框</span>
         <label htmlFor="kit-editor-flip" className="kit-flipopt">
           <input id="kit-editor-flip" type="checkbox" checked={flip} onChange={(e) => setFlip(e.target.checked)} />
           法則反轉（人物圖上下顛倒）
