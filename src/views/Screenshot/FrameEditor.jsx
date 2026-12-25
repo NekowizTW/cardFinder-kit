@@ -14,12 +14,12 @@ const rect = (a, b) => ({
 // image); drag edges / corners inward, drag inside to move. A mouse can also drag on empty space to draw a frame;
 // touch cannot (fat-finger slips). Touch radius ~28 CSS px.
 export default function FrameEditor({
-  bmp, result, regions: initial, flip: initialFlip, onCancel, onDone,
+  bmp, result, regions: initial, start = null, flip: initialFlip, onCancel, onDone,
 }) {
   const W = bmp.width;
   const H = bmp.height;
   const [regions, setRegions] = React.useState(() => (
-    initial.length ? initial.map((r) => ({ ...r })) : [initialFrame(result.icons, W, H)]));
+    initial.length ? initial.map((r) => ({ ...r })) : [start ?? initialFrame(result.icons, W, H)]));
   const [active, setActive] = React.useState(regions.length - 1);
   const [drawing, setDrawing] = React.useState(null);
   const [flip, setFlip] = React.useState(initialFlip);

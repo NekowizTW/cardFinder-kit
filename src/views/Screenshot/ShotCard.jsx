@@ -18,14 +18,20 @@ const SCREEN = {
 // card unlocks so the screenshot can be framed again.
 const NO_RESULT = { icons: [] }; // cancelled or failed: the editor still opens, starting from a whole-image frame
 
+// 戰鬥畫面 has no automatic location (the locator takes enemy cards and background art for icons, see README): the
+// card waits for a frame. The editor starts from a full-width band over the middle of the screen, where the party row
+// sat on the two battle samples (about 50–60 % of the height); it is only a starting point to drag.
+const battleStart = (W, H) => ({ x: Math.round(W * 0.02), y: Math.round(H * 0.42), w: Math.round(W * 0.96), h: Math.round(H * 0.26) });
+
 export default function ShotCard({
   file, layout, onRemove,
 }) {
   const [bmp, setBmp] = React.useState(null);
   const [run, setRun] = React.useState({ regions: [], flip: false });
-  const [n, setN] = React.useState(0);
-  // { busy: start ms, cancel } | { cancelled } | { error } | { result }
-  const [out, setOut] = React.useState({ busy: Date.now(), cancel: null });
+  const battle = layout === 'battle';
+  const [n, setN] = React.useState(battle ? 5 : 0); // a battle party is 5 cards
+  // { busy: start ms, cancel } | { needFrame } | { cancelled } | { error } | { result }
+  const [out, setOut] = React.useState(battle ? { needFrame: true } : { busy: Date.now(), cancel: null });
   const [picks, setPicks] = React.useState({});
   const [editing, setEditing] = React.useState(null); // null | { flip }: the editor and its 法則反轉 default
   const preview = React.useRef(null);
@@ -42,6 +48,7 @@ export default function ShotCard({
   }, [file]);
 
   React.useEffect(() => {
+    if (battle && !run.regions.length) { setOut({ needFrame: true }); return undefined; }
     let live = true;
     const regions = run.regions.map((r) => (fixedN > 0 ? { ...r, n: fixedN } : r));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
@@ -54,7 +61,7 @@ export default function ShotCard({
       setPicks({});
     });
     return () => { live = false; job.cancel(); }; // removed card or replaced run: stop its job
-  }, [file, layout, run, fixedN]);
+  }, [file, layout, battle, run, fixedN]);
 
   const { result } = out;
   const teams = React.useMemo(() => (result ? pickedTeams(result, picks) : []), [result, picks]);
@@ -115,6 +122,13 @@ export default function ShotCard({
             <p className="small">多張截圖會依序處理。辨識中不能改設定；覺得會讀錯就先取消，再框選。</p>
           </>
         )}
+        {out.needFrame && (
+          <p className="kit-need-frame">
+            戰鬥畫面不會自動找頭像：請按「框選」框住隊伍的頭像（預設 5 張）；人物圖上下顛倒時，在框選畫面勾選「法則反轉」。
+            {' '}
+            <button type="button" className="pure-button pure-button-primary button-small" disabled={!bmp} onClick={() => setEditing({ flip: run.flip })}>框選</button>
+          </p>
+        )}
         {(out.cancelled || out.error) && (
           <p>
             {out.cancelled ? '已取消。可以用「框選」重新框，或直接重新辨識。' : `失敗：${out.error}`}
@@ -154,6 +168,7 @@ export default function ShotCard({
           bmp={bmp}
           result={result ?? NO_RESULT}
           regions={run.regions}
+          start={battle ? battleStart(bmp.width, bmp.height) : null}
           flip={editing.flip}
           onCancel={() => setEditing(null)}
           onDone={(regions, flip) => { setEditing(null); setRun({ regions, flip }); }}

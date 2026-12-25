@@ -50,6 +50,7 @@ export default function Screenshot() {
           <select id="kit-layout" value={layout} onChange={(e) => setLayout(e.target.value)}>
             <option value="auto">自動（編組隊伍／通關隊伍一覽／詳情）</option>
             <option value="pages">持有卡列表（固定 5×3 格）</option>
+            <option value="battle">戰鬥畫面（自己框選隊伍頭像）</option>
           </select>
         </label>
         <input type="file" accept="image/*" multiple onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
