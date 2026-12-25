@@ -14,7 +14,7 @@ const rect = (a, b) => ({
 // image); drag edges / corners inward, drag inside to move. A mouse can also drag on empty space to draw a frame;
 // touch cannot (fat-finger slips). Touch radius ~28 CSS px.
 export default function FrameEditor({
-  bmp, result, regions: initial, start = null, flip: initialFlip, onCancel, onDone,
+  bmp, result, regions: initial, start = null, flip: initialFlip, n: initialN, onCancel, onDone,
 }) {
   const W = bmp.width;
   const H = bmp.height;
@@ -23,6 +23,7 @@ export default function FrameEditor({
   const [active, setActive] = React.useState(regions.length - 1);
   const [drawing, setDrawing] = React.useState(null);
   const [flip, setFlip] = React.useState(initialFlip);
+  const [n, setN] = React.useState(initialN);
   const [, setSize] = React.useState(0);
   const canvas = React.useRef(null);
   const stage = React.useRef(null);
@@ -104,6 +105,11 @@ export default function FrameEditor({
       </div>
       <div className="kit-tools">
         <span className="kit-hint">拖框的四邊／四角往內縮到罩住頭像；框鬆一點沒關係，盡量不要切到頭像外框</span>
+        <label htmlFor="kit-editor-n" className="kit-flipopt" title="每個框裡的頭像數；0＝自動找">
+          固定張數
+          <input id="kit-editor-n" type="number" className="kit-editor-n" min="0" max="10" value={n} onChange={(e) => setN(Math.max(0, Math.min(10, +e.target.value || 0)))} />
+          （0＝自動）
+        </label>
         <label htmlFor="kit-editor-flip" className="kit-flipopt">
           <input id="kit-editor-flip" type="checkbox" checked={flip} onChange={(e) => setFlip(e.target.checked)} />
           法則反轉（人物圖上下顛倒）
@@ -111,7 +117,7 @@ export default function FrameEditor({
         <button type="button" onClick={addFrame}>加一個框</button>
         <button type="button" onClick={() => { setRegions([]); setActive(-1); }}>清除</button>
         <button type="button" onClick={onCancel}>取消</button>
-        <button type="button" className="kit-done" onClick={() => onDone(regions, flip)}>完成並辨識</button>
+        <button type="button" className="kit-done" onClick={() => onDone(regions, flip, n)}>完成並辨識</button>
       </div>
     </div>,
     document.body,

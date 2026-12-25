@@ -39,8 +39,15 @@
   .kit-preview { max-width: 100%; border: 1px solid #ccc; cursor: zoom-in; }
   .kit-manual { margin-top: 6px; line-height: 1.8; }
   .kit-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
-  .kit-n { width: 3.5em; }
   .kit-flip-note { margin: 4px 0; line-height: 1.6; }
+  .kit-tag {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #e8f2fb;
+    color: #1f6fa8;
+  }
   .kit-flip-on {
     display: inline-block;
     margin-right: 6px;
@@ -135,7 +142,8 @@ body.kit-editing { overflow: hidden; }
   }
   .kit-hint { color: #bbb; font-size: 12px; width: 100%; text-align: center; }
   .kit-flipopt { color: #ddd; font-size: 14px; display: flex; align-items: center; gap: 4px; }
-  .kit-flipopt input { width: 20px; height: 20px; }
+  .kit-flipopt input[type=checkbox] { width: 20px; height: 20px; }
+  .kit-editor-n { width: 3.5em; font-size: 16px; padding: 4px; }
 }
 
 // Narrow screens: like cardFinder's .rwdtable (768 px), the header hides and every row becomes a card:

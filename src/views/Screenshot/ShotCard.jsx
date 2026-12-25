@@ -27,15 +27,14 @@ export default function ShotCard({
   file, layout, onRemove,
 }) {
   const [bmp, setBmp] = React.useState(null);
-  const [run, setRun] = React.useState({ regions: [], flip: false });
   const battle = layout === 'battle';
-  const [n, setN] = React.useState(battle ? 5 : 0); // a battle party is 5 cards
+  // n: 固定張數 per frame (0 = let the locator count); set in the frame editor, a battle party is 5 cards
+  const [run, setRun] = React.useState({ regions: [], flip: false, n: battle ? 5 : 0 });
   // { busy: start ms, cancel } | { needFrame } | { cancelled } | { error } | { result }
   const [out, setOut] = React.useState(battle ? { needFrame: true } : { busy: Date.now(), cancel: null });
   const [picks, setPicks] = React.useState({});
-  const [editing, setEditing] = React.useState(null); // null | { flip }: the editor and its 法則反轉 default
+  const [editing, setEditing] = React.useState(false);
   const preview = React.useRef(null);
-  const fixedN = run.regions.length ? n : 0; // 固定張數 only applies to frames
 
   React.useEffect(() => {
     let live = true;
@@ -51,7 +50,7 @@ export default function ShotCard({
     if (battle && !run.regions.length) { setOut({ needFrame: true }); return undefined; }
     let live = true;
     // battle frames skip the locator (it finds wrong cells on battle screens, see README) and use the equal split
-    const regions = run.regions.map((r) => ({ ...r, ...(fixedN > 0 ? { n: fixedN } : {}), ...(battle ? { split: true } : {}) }));
+    const regions = run.regions.map((r) => ({ ...r, ...(run.n > 0 ? { n: run.n } : {}), ...(battle ? { split: true } : {}) }));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
     const job = call({ type: 'analyze', blob: file, flip: run.flip, ...msg });
     setOut({ busy: Date.now(), cancel: job.cancel });
@@ -62,7 +61,7 @@ export default function ShotCard({
       setPicks({});
     });
     return () => { live = false; job.cancel(); }; // removed card or replaced run: stop its job
-  }, [file, layout, battle, run, fixedN]);
+  }, [file, layout, battle, run]);
 
   const { result } = out;
   const teams = React.useMemo(() => (result ? pickedTeams(result, picks) : []), [result, picks]);
@@ -92,25 +91,20 @@ export default function ShotCard({
       </div>
       <div className="kit-shot-side">
         <div className={`kit-preview-wrap${out.busy ? ' busy' : ''}`}>
-          <canvas ref={preview} className="kit-preview" onClick={() => !locked && setEditing({ flip: run.flip })} />
+          <canvas ref={preview} className="kit-preview" onClick={() => !locked && setEditing(true)} />
         </div>
         <div className="small kit-manual">
           沒抓到或抓錯時：點圖或按「框選」，在全螢幕畫面把框縮到罩住頭像。
           <div className="kit-btns">
-            <button type="button" className="pure-button button-small" disabled={locked} onClick={() => setEditing({ flip: run.flip })}>框選</button>
+            <button type="button" className="pure-button button-small" disabled={locked} onClick={() => setEditing(true)}>框選</button>
             <button type="button" className="pure-button button-small" disabled={locked || !run.regions.length} onClick={() => setRun((r) => ({ ...r, regions: [] }))}>清除框</button>
           </div>
           <div className="kit-flip-note">
+            {run.regions.length > 0 && <span className="kit-tag">{`已框 ${run.regions.length} 個`}</span>}
+            {run.n > 0 && <span className="kit-tag">{`固定 ${run.n} 張`}</span>}
             {run.flip && <span className="kit-flip-on">法則反轉：開</span>}
-            戰鬥中「法則反轉」（人物圖上下顛倒、外框不變）的截圖：按「框選」框住隊伍頭像，並在框選畫面勾選「法則反轉」。
+            固定張數與「法則反轉」（戰鬥中人物圖上下顛倒、外框不變）都在框選畫面設定。
           </div>
-          <label htmlFor={`n-${file.name}`}>
-            固定張數
-            {' '}
-            <input id={`n-${file.name}`} type="number" className="kit-n" disabled={locked} min="0" max="10" value={n} onChange={(e) => setN(+e.target.value)} />
-          </label>
-          （0＝自動找）
-          {run.regions.length ? ` 已框 ${run.regions.length} 個` : ''}
         </div>
       </div>
       <div className="kit-result">
@@ -127,7 +121,7 @@ export default function ShotCard({
           <p className="kit-need-frame">
             戰鬥畫面不會自動找頭像：請按「框選」框住隊伍的頭像（預設 5 張）；人物圖上下顛倒時，在框選畫面勾選「法則反轉」。
             {' '}
-            <button type="button" className="pure-button pure-button-primary button-small" disabled={!bmp} onClick={() => setEditing({ flip: run.flip })}>框選</button>
+            <button type="button" className="pure-button pure-button-primary button-small" disabled={!bmp} onClick={() => setEditing(true)}>框選</button>
           </p>
         )}
         {(out.cancelled || out.error) && (
@@ -149,7 +143,7 @@ export default function ShotCard({
                 大多數頭像認不出來，這張可能不是工具認得的畫面。請按「框選」框住要辨識的頭像；
                 如果人物圖上下顛倒（戰鬥中的「法則反轉」），記得在框選畫面勾選「法則反轉」。
                 {' '}
-                <button type="button" className="pure-button button-warning button-small" onClick={() => setEditing({ flip: run.flip })}>框選</button>
+                <button type="button" className="pure-button button-warning button-small" onClick={() => setEditing(true)}>框選</button>
               </div>
             )}
             <p className="small">認錯的卡可在「卡片」的下拉選單改選其他候選卡。</p>
@@ -170,9 +164,10 @@ export default function ShotCard({
           result={result ?? NO_RESULT}
           regions={run.regions}
           start={battle ? battleStart(bmp.width, bmp.height) : null}
-          flip={editing.flip}
-          onCancel={() => setEditing(null)}
-          onDone={(regions, flip) => { setEditing(null); setRun({ regions, flip }); }}
+          flip={run.flip}
+          n={run.n}
+          onCancel={() => setEditing(false)}
+          onDone={(regions, flip, n) => { setEditing(false); setRun({ regions, flip, n }); }}
         />
       )}
     </div>
