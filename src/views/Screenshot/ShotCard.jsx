@@ -50,7 +50,8 @@ export default function ShotCard({
   React.useEffect(() => {
     if (battle && !run.regions.length) { setOut({ needFrame: true }); return undefined; }
     let live = true;
-    const regions = run.regions.map((r) => (fixedN > 0 ? { ...r, n: fixedN } : r));
+    // battle frames skip the locator (it finds wrong cells on battle screens, see README) and use the equal split
+    const regions = run.regions.map((r) => ({ ...r, ...(fixedN > 0 ? { n: fixedN } : {}), ...(battle ? { split: true } : {}) }));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
     const job = call({ type: 'analyze', blob: file, flip: run.flip, ...msg });
     setOut({ busy: Date.now(), cancel: job.cancel });

@@ -67,7 +67,8 @@ export function maskOutside(image, regions) {
 }
 
 // Manual regions -> teams: locate inside each region on the masked copy. The equal split of regionBoxes is the
-// fallback when nothing is found, or when 固定張數 (r.n) is set and the locator found a different count.
+// fallback when nothing is found, or when 固定張數 (r.n) is set and the locator found a different count, and the
+// only path when r.split is set (battle frames: the locator returns wrong cells there, sometimes exactly n of them).
 // Boxes are returned in working px of `img`.
 function regionTeams(img, image, regions) {
   // the mask keeps a margin around each frame, so icons the frame cuts into still reach the locator whole;
@@ -80,7 +81,7 @@ function regionTeams(img, image, regions) {
       const cx = (x + s / 2) * S, cy = (y + s / 2) * S;
       return cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h;
     });
-    if (!inside.length || (r.n && inside.length !== r.n)) { teams.push(regionBoxes(r).map((b) => ({ box: b.map((v) => Math.round(v / S)) }))); continue; }
+    if (r.split || !inside.length || (r.n && inside.length !== r.n)) { teams.push(regionBoxes(r).map((b) => ({ box: b.map((v) => Math.round(v / S)) }))); continue; }
     teams.push(...classify(inside).teams);
   }
   return teams;
