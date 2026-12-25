@@ -1,5 +1,13 @@
 // Canvas drawing for the result preview and the frame editor.
 // regions: focus frames (image px); drag: a frame being drawn; active: index of the frame being edited (gets handles).
+// box: frame colour; text: label colour, lighter so it reads on the dark label plate
+const LEVEL_COLOR = {
+  high: { box: '#1a8f3c', text: '#6fe09a' },
+  mid: { box: '#d19a00', text: '#ffd24d' },
+  low: { box: '#e05a00', text: '#ff9a52' },
+  none: { box: '#888', text: '#ddd' },
+};
+
 export function drawPreview(canvas, bmp, result, regions = [], drag = null, active = -1, maxW = 680) {
   const k = Math.min(1, maxW / bmp.width);
   canvas.width = Math.round(bmp.width * k); canvas.height = Math.round(bmp.height * k);
@@ -25,13 +33,25 @@ export function drawPreview(canvas, bmp, result, regions = [], drag = null, acti
       ctx.fillRect(x - hs / 2, y - hs / 2, hs, hs); ctx.strokeRect(x - hs / 2, y - hs / 2, hs, hs);
     }
   }
-  ctx.lineWidth = 2; ctx.font = `${Math.max(12, Math.round(18 * k * 2))}px sans-serif`;
+  const size = Math.max(12, Math.round(18 * k * 2));
+  ctx.font = `bold ${size}px sans-serif`;
+  ctx.textBaseline = 'alphabetic';
   for (const o of result.icons) {
     const [x, y, s] = o.refined.map((v) => v * k);
-    ctx.strokeStyle = { high: '#1a8f3c', mid: '#d19a00', low: '#e05a00', none: '#888' }[o.level];
+    const { box, text } = LEVEL_COLOR[o.level];
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = box;
     ctx.strokeRect(x, y, s, s);
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.fillText(`${o.team}-${o.slot}`, x + 3, y + s - 4);
+    // label "team-slot": near-opaque dark plate with a border in the box colour, so it reads on bright art and
+    // stays distinct from the translucent dark mask outside the focus frames
+    const label = `${o.team}-${o.slot}`, pad = Math.round(size * 0.2), w = ctx.measureText(label).width + pad * 2, h = size + pad;
+    const lx = x + 2, ly = y + s - h - 2;
+    ctx.fillStyle = 'rgba(17, 17, 17, 0.88)';
+    ctx.fillRect(lx, ly, w, h);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(lx + 0.5, ly + 0.5, w - 1, h - 1);
+    ctx.fillStyle = text;
+    ctx.fillText(label, lx + pad, ly + h - pad * 0.9 - size * 0.12);
   }
 }
 
