@@ -1,20 +1,18 @@
-// Web Worker: loads the icon DB once, decodes screenshots and runs the recogniser (lib/team.mjs).
-// Every message carries `data`: the absolute URL of the data folder (icons.json, icons.bin, digits.json).
+// Web Worker: parses the icon DB the page hands over, decodes screenshots and runs the recogniser
+// (lib/team.mjs). The first message of every worker is { type: 'load', meta, bin, digits, fetchMs } (or
+// { type: 'load', error }); jobs wait for it. The page downloads the DB once and gives each new worker (after a
+// cancel restarts it) the same data, so a restart needs no network.
 import { loadDB } from './lib/identify.mjs';
 import { analyze } from './lib/team.mjs';
 
-let ready = null;
+let resolveLoad;
+let rejectLoad;
+const ready = new Promise((res, rej) => { resolveLoad = res; rejectLoad = rej; });
 
-async function load(DATA) {
-  const t0 = performance.now();
-  const [meta, bin, digits] = await Promise.all([
-    fetch(`${DATA}icons.json`).then((r) => { if (!r.ok) throw new Error('icons.json'); return r.json(); }),
-    fetch(`${DATA}icons.bin`).then((r) => { if (!r.ok) throw new Error('icons.bin'); return r.arrayBuffer(); }),
-    fetch(`${DATA}digits.json`).then((r) => (r.ok ? r.json() : null)),
-  ]);
+function load({ meta, bin, digits, fetchMs }) {
   const t1 = performance.now();
   const DB = loadDB(meta, bin);
-  return { DB, digits, info: { icons: DB.n, built: meta.built, binBytes: bin.byteLength, fetchMs: Math.round(t1 - t0), parseMs: Math.round(performance.now() - t1), digits: !!digits } };
+  return { DB, digits, info: { icons: DB.n, built: meta.built, binBytes: bin.byteLength, fetchMs, parseMs: Math.round(performance.now() - t1), digits: !!digits } };
 }
 
 async function decode(blob) {
@@ -27,8 +25,12 @@ async function decode(blob) {
 }
 
 self.onmessage = async ({ data: msg }) => {
+  if (msg.type === 'load') {
+    if (msg.error) rejectLoad(new Error(msg.error));
+    else { try { resolveLoad(load(msg)); } catch (err) { rejectLoad(err); } }
+    return;
+  }
   try {
-    ready ??= load(msg.data);
     const { DB, digits, info } = await ready;
     if (msg.type === 'init') { self.postMessage({ id: msg.id, info }); return; }
     if (msg.type === 'analyze') {

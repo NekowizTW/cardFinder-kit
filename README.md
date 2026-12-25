@@ -53,6 +53,17 @@ pnpm test       # node --test src/
 
 辨識方法、實驗與準確度紀錄在 `../cardFinderV2/prototype/screenshot-team/README.md`（原型）與 `../cardFinderV2/analysis/24-in-game-card-display-spec.md`。
 
+## 隱私與網路請求
+
+截圖只在瀏覽器裡處理（Web Worker），不會送出去。頁面會發出的請求只有兩種：
+
+| 請求 | 對象 | 帶出去的資訊 |
+|---|---|---|
+| 頭像資料庫（icons.json、icons.bin、digits.json） | 本機開發伺服器；設定 `VITE_KIT_DATA` 時是那個位置 | 只有「有人載入頁面」。整頁只下載一次，取消辨識重啟 worker 時直接把同一份資料交給新的 worker，所以載入後可以離線使用 |
+| wiki 頭像（結果表右邊那張） | Fandom 的圖片 CDN | 辨識出的卡號（圖片檔名）；不帶頁面網址（no-referrer），不帶截圖 |
+
+樣式（Pure.css）跟著程式一起打包，不從 CDN 載入。
+
 ## 已知限制
 
 辨識靠的是頭像的人物圖；屬性球和外框顏色只用來在「同一張圖、不同屬性」的卡之間做選擇，以及在屬性對不上時降低信心。戰鬥中改變屬性外觀的狀態會影響這一步：
