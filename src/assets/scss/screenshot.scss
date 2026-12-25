@@ -75,7 +75,16 @@
 .kit-lv-low { background: #fde2c8; color: #8a3b00; }
 .kit-lv-none { background: #eee; color: #666; }
 
-.kit-cflink { margin: 0 0 14px; font-size: 14px; line-height: 1.7; }
+.kit-cflink { margin: 0 0 18px; font-size: 14px; line-height: 1.7; }
+.kit-cf-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 4px;
+  .pure-button { border-radius: 4px; }
+  svg { vertical-align: -2px; }
+}
 
 body.kit-editing { overflow: hidden; }
 
