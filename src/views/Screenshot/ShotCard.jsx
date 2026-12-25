@@ -14,13 +14,18 @@ const SCREEN = {
 
 // One screenshot: preview with the found icons, manual focus frames, result tables, cardFinder links and JSON.
 // run = { regions, flip }: the options of the analysis on screen; changing it re-runs the worker.
+// While a run is busy every control that changes the analysis is locked; only 取消 (and 移除) work. After 取消 the
+// card unlocks so the screenshot can be framed again.
+const NO_RESULT = { icons: [] }; // cancelled or failed: the editor still opens, starting from a whole-image frame
+
 export default function ShotCard({
   file, layout, onRemove,
 }) {
   const [bmp, setBmp] = React.useState(null);
   const [run, setRun] = React.useState({ regions: [], flip: false });
   const [n, setN] = React.useState(0);
-  const [out, setOut] = React.useState({ busy: Date.now() }); // { busy: start ms } | { error } | { result }
+  // { busy: start ms, cancel } | { cancelled } | { error } | { result }
+  const [out, setOut] = React.useState({ busy: Date.now(), cancel: null });
   const [picks, setPicks] = React.useState({});
   const [editing, setEditing] = React.useState(null); // null | { flip }: the editor and its 法則反轉 default
   const preview = React.useRef(null);
@@ -38,15 +43,17 @@ export default function ShotCard({
 
   React.useEffect(() => {
     let live = true;
-    setOut({ busy: Date.now() });
     const regions = run.regions.map((r) => (fixedN > 0 ? { ...r, n: fixedN } : r));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
-    call({ type: 'analyze', blob: file, flip: run.flip, ...msg }).then((res) => {
+    const job = call({ type: 'analyze', blob: file, flip: run.flip, ...msg });
+    setOut({ busy: Date.now(), cancel: job.cancel });
+    job.promise.then((res) => {
       if (!live) return;
-      setOut(res.error ? { error: res.error } : { result: res.result });
+      if (res.cancelled) setOut({ cancelled: true });
+      else setOut(res.error ? { error: res.error } : { result: res.result });
       setPicks({});
     });
-    return () => { live = false; };
+    return () => { live = false; job.cancel(); }; // removed card or replaced run: stop its job
   }, [file, layout, run, fixedN]);
 
   const { result } = out;
@@ -58,7 +65,8 @@ export default function ShotCard({
     if (bmp && preview.current) drawPreview(preview.current, bmp, result ?? { icons: [] }, run.regions);
   }, [bmp, result, run.regions]);
 
-  const setFlip = (flip) => setRun((r) => ({ ...r, flip }));
+  const locked = Boolean(out.busy) || !bmp;
+  const rerun = () => setRun((r) => ({ ...r }));
   // most icons unconfident: maybe a battle screenshot under 法則反轉 (art upside down). Flipping alone rarely helps
   // there because the locator also misses the icons on a battle screen, so the offer opens the frame editor flipped.
   const doubtful = result && !run.flip && result.icons.length > 0
@@ -76,22 +84,22 @@ export default function ShotCard({
       </div>
       <div className="kit-shot-side">
         <div className={`kit-preview-wrap${out.busy ? ' busy' : ''}`}>
-          <canvas ref={preview} className="kit-preview" onClick={() => result && setEditing({ flip: run.flip })} />
+          <canvas ref={preview} className="kit-preview" onClick={() => !locked && setEditing({ flip: run.flip })} />
         </div>
         <div className="small kit-manual">
           沒抓到或抓錯時：點圖或按「框選」，在全螢幕畫面把框縮到罩住頭像。
           <div className="kit-btns">
-            <button type="button" className="pure-button button-small" disabled={!result} onClick={() => setEditing({ flip: run.flip })}>框選</button>
-            <button type="button" className="pure-button button-small" disabled={!run.regions.length} onClick={() => setRun((r) => ({ ...r, regions: [] }))}>清除框</button>
+            <button type="button" className="pure-button button-small" disabled={locked} onClick={() => setEditing({ flip: run.flip })}>框選</button>
+            <button type="button" className="pure-button button-small" disabled={locked || !run.regions.length} onClick={() => setRun((r) => ({ ...r, regions: [] }))}>清除框</button>
           </div>
-          <label htmlFor={`flip-${file.name}`} className="kit-flip" title="戰鬥中的法則反轉：人物圖上下顛倒、外框不變">
-            <input id={`flip-${file.name}`} type="checkbox" checked={run.flip} onChange={(e) => setFlip(e.target.checked)} />
-            {' 法則反轉（人物圖上下顛倒）'}
-          </label>
+          <div className="kit-flip-note">
+            {run.flip && <span className="kit-flip-on">法則反轉：開</span>}
+            戰鬥中「法則反轉」（人物圖上下顛倒、外框不變）的截圖：按「框選」框住隊伍頭像，並在框選畫面勾選「法則反轉」。
+          </div>
           <label htmlFor={`n-${file.name}`}>
             固定張數
             {' '}
-            <input id={`n-${file.name}`} type="number" className="kit-n" min="0" max="10" value={n} onChange={(e) => setN(+e.target.value)} />
+            <input id={`n-${file.name}`} type="number" className="kit-n" disabled={locked} min="0" max="10" value={n} onChange={(e) => setN(+e.target.value)} />
           </label>
           （0＝自動找）
           {run.regions.length ? ` 已框 ${run.regions.length} 個` : ''}
@@ -101,10 +109,19 @@ export default function ShotCard({
         {out.busy && (
           <p>
             <Busy since={out.busy}>{run.regions.length ? '依框選重新辨識中…' : '辨識中…'}</Busy>
-            <span className="small">　多張截圖會依序處理</span>
+            {' '}
+            <button type="button" className="pure-button button-small" onClick={out.cancel}>取消</button>
+            <br />
+            <span className="small">多張截圖會依序處理。辨識中不能改設定；覺得會讀錯就先取消，再框選。</span>
           </p>
         )}
-        {out.error && <p>{`失敗：${out.error}`}</p>}
+        {(out.cancelled || out.error) && (
+          <p>
+            {out.cancelled ? '已取消。可以用「框選」重新框，或直接重新辨識。' : `失敗：${out.error}`}
+            {' '}
+            <button type="button" className="pure-button button-small" onClick={rerun}>重新辨識</button>
+          </p>
+        )}
         {result && bmp && (
           <>
             <div className="kit-meta">
@@ -134,7 +151,7 @@ export default function ShotCard({
       {editing && (
         <FrameEditor
           bmp={bmp}
-          result={result}
+          result={result ?? NO_RESULT}
           regions={run.regions}
           flip={editing.flip}
           onCancel={() => setEditing(null)}

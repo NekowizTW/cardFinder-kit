@@ -29,7 +29,7 @@ export default function Screenshot() {
   }, []);
 
   React.useEffect(() => {
-    call({ type: 'init' }).then((r) => setStatus(statusText(r)));
+    call({ type: 'init' }).promise.then((r) => setStatus(statusText(r)));
     fetch(samplesUrl()).then((r) => (r.ok ? r.json() : [])).then(setSamples).catch(() => {});
     const onPaste = (e) => add(e.clipboardData.files);
     document.addEventListener('paste', onPaste);

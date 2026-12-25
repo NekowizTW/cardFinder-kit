@@ -40,7 +40,15 @@
   .kit-manual { margin-top: 6px; line-height: 1.8; }
   .kit-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
   .kit-n { width: 3.5em; }
-  .kit-flip { display: block; margin: 2px 0; }
+  .kit-flip-note { margin: 4px 0; line-height: 1.6; }
+  .kit-flip-on {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: rgb(223, 117, 20);
+    color: #fff;
+  }
   .kit-flip-hint {
     font-size: 13px;
     background: #fff6e8;
