@@ -168,6 +168,14 @@ function refine(DB, img, j, [x, y, s], { pad = 0.08, step = 0.0276, scales = [0.
 
 // ---------- identify one box ----------
 const orbOf = (img, [x, y, s]) => sampleBox(img.ii, x, y, s, ORB, 4, 4);
+// 無屬性 in battle turns frames and orbs grey while the art keeps its colour. Saturation (max-min)/max of each frame
+// side, median of the 4 (a corner ornament can colour one side): coloured frames on real clear-team screenshots
+// measured >= 0.17 (水 lowest), the grey 無屬性 frames <= 0.04.
+const satOf = (r, g, b) => (Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(r, g, b, 1);
+const greyFrame = (f) => {
+  const s = [0, 1, 2, 3].map((k) => satOf(f[k * 3], f[k * 3 + 1], f[k * 3 + 2])).sort((a, b) => a - b);
+  return (s[1] + s[2]) / 2 < 0.1;
+};
 const frameOf = (img, [x, y, s]) => Float32Array.from(STRIPS.flatMap((st) => [...sampleBox(img.ii, x, y, s, st, 1, 1)]));
 const msd = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += (a[i] - b[i]) ** 2; return d / a.length; };
 
@@ -209,8 +217,9 @@ export function identifyBox(DB, img, box) {
     c.orb = mad(e.orb, icons[c.j].orb); c.frame = mad(e.frame, icons[c.j].frame); c.lum = e.lum / Math.max(icons[c.j].lum, 1);
   }
   const gOrb = evAt(top.box).orb, lum = members[0].lum, dimmed = lum < TEAM_LUM;
+  const grey = greyFrame(evAt(top.box).frame);
   const orbAttr = Object.entries(DB.propOrb).map(([k, m]) => [k, mad(gOrb, m)]).sort((a, b) => a[1] - b[1])[0]?.[0] ?? '';
-  const orbOK = !!orbAttr && !dimmed && !icons[top.j].frameless;
+  const orbOK = !!orbAttr && !dimmed && !grey && !icons[top.j].frameless;
   const orbSet = orbAttr.split('/'), attrFits = (c) => orbSet.includes(icons[c.j].cards[0].prop.split('/')[0]);
   const score = (c) => c.rgb - (orbOK ? (c.orb + c.frame) / 150 + (icons[c.j].cards[0].prop === orbAttr ? 0 : attrFits(c) ? 0.03 : 0.1) : 0);
   const pick = members.slice().sort((a, b) => score(b) - score(a))[0];
@@ -234,6 +243,7 @@ export function identifyBox(DB, img, box) {
   if (attrMismatch && (level === 'high' || level === 'mid')) level = 'low';
   if (level === 'none') notes.push('沒有相符的最終型態頭像（素材卡？）');
   if (frameless) notes.push('wiki 頭像是無框放大圖，屬性球和框色不能用');
+  if (grey && !frameless) notes.push('外框和屬性球是灰色（無屬性狀態？），不用屬性判斷');
   if (dimmed) notes.push('格子變暗（已在隊伍中），屬性球和框色不能用');
   if (lum >= SHINE_LUM) notes.push(`光效洗白（亮度 ×${lum.toFixed(2)}）`);
   if (attrMismatch) notes.push(`屬性不符：屬性球像 ${orbAttr}，卡片是 ${icons[pick.j].cards[0].prop}`);
