@@ -157,6 +157,45 @@ body.kit-editing { overflow: hidden; }
   }
 }
 
+// ---------- waiting feedback ----------
+@keyframes kit-spin { to { transform: rotate(360deg); } }
+@keyframes kit-scan { from { top: -12%; } to { top: 100%; } }
+
+.kit-busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #1f8dd6;
+}
+.kit-spinner {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #cfe5f5;
+  border-top-color: #1f8dd6;
+  border-radius: 50%;
+  animation: kit-spin 0.8s linear infinite;
+}
+.kit-elapsed { color: #999; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.kit-preview-wrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  overflow: hidden;
+  &.busy::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12%;
+    background: linear-gradient(to bottom, rgba(31, 141, 214, 0), rgba(31, 141, 214, 0.45), rgba(31, 141, 214, 0));
+    animation: kit-scan 1.4s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  &.busy canvas { filter: saturate(0.6); }
+}
+
 // header bar of each screenshot card: file name | 移除
 .kit-shot-head {
   grid-column: 1 / -1;
@@ -175,4 +214,9 @@ body.kit-editing { overflow: hidden; }
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-spinner { animation-duration: 3s; }
+  .kit-preview-wrap.busy::after { animation: none; top: 0; height: 100%; background: rgba(31, 141, 214, 0.12); }
 }

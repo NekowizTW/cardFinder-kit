@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Busy from '../../components/Busy';
 import CardFinderLinks from './CardFinderLinks';
 import FrameEditor from './FrameEditor';
 import ResultTable, { DIGIT_CHECK } from './ResultTable';
@@ -19,7 +20,7 @@ export default function ShotCard({
   const [bmp, setBmp] = React.useState(null);
   const [run, setRun] = React.useState({ regions: [], flip: initialFlip });
   const [n, setN] = React.useState(0);
-  const [out, setOut] = React.useState({ busy: true }); // { busy } | { error } | { result }
+  const [out, setOut] = React.useState({ busy: Date.now() }); // { busy: start ms } | { error } | { result }
   const [picks, setPicks] = React.useState({});
   const [editing, setEditing] = React.useState(false);
   const preview = React.useRef(null);
@@ -37,7 +38,7 @@ export default function ShotCard({
 
   React.useEffect(() => {
     let live = true;
-    setOut({ busy: true });
+    setOut({ busy: Date.now() });
     const regions = run.regions.map((r) => (fixedN > 0 ? { ...r, n: fixedN } : r));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
     call({ type: 'analyze', blob: file, flip: run.flip, ...msg }).then((res) => {
@@ -53,7 +54,8 @@ export default function ShotCard({
   const json = React.useMemo(() => (result ? JSON.stringify(teamJson(result, teams), null, 1) : ''), [result, teams]);
 
   React.useEffect(() => {
-    if (bmp && result && preview.current) drawPreview(preview.current, bmp, result, run.regions);
+    // the screenshot shows as soon as it is decoded; the icon boxes follow with the result
+    if (bmp && preview.current) drawPreview(preview.current, bmp, result ?? { icons: [] }, run.regions);
   }, [bmp, result, run.regions]);
 
   const pick = (team, slot, i) => setPicks((p) => ({ ...p, [pickKey(team, slot)]: i }));
@@ -68,7 +70,9 @@ export default function ShotCard({
         <button type="button" className="pure-button button-error button-small" onClick={onRemove}>✕ 移除</button>
       </div>
       <div className="kit-shot-side">
-        <canvas ref={preview} className="kit-preview" onClick={() => result && setEditing(true)} />
+        <div className={`kit-preview-wrap${out.busy ? ' busy' : ''}`}>
+          <canvas ref={preview} className="kit-preview" onClick={() => result && setEditing(true)} />
+        </div>
         <div className="small kit-manual">
           沒抓到或抓錯時：點圖或按「框選」，在全螢幕畫面把框縮到罩住頭像。
           <div className="kit-btns">
@@ -85,7 +89,12 @@ export default function ShotCard({
         </div>
       </div>
       <div className="kit-result">
-        {out.busy && <p>{run.regions.length ? '依框選重新辨識中…' : '辨識中…'}</p>}
+        {out.busy && (
+          <p>
+            <Busy since={out.busy}>{run.regions.length ? '依框選重新辨識中…' : '辨識中…'}</Busy>
+            <span className="small">　多張截圖會依序處理</span>
+          </p>
+        )}
         {out.error && <p>{`失敗：${out.error}`}</p>}
         {result && bmp && (
           <>

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import Busy from '../../components/Busy';
 import ShotCard from './ShotCard';
 import { call, samplesUrl } from '../../screenshot/recognizer';
 import '../../assets/scss/screenshot.scss';
@@ -13,12 +14,13 @@ function statusText(r) {
 }
 
 export default function Screenshot() {
-  const [status, setStatus] = React.useState('載入中…');
+  const [status, setStatus] = React.useState(null); // null while the icon DB loads
   const [samples, setSamples] = React.useState([]);
   const [layout, setLayout] = React.useState('auto');
   const [flip, setFlip] = React.useState(false);
   const [shots, setShots] = React.useState([]); // newest first: { key, file, layout, flip }
   const [over, setOver] = React.useState(false);
+  const [loadStart] = React.useState(() => Date.now());
   const opts = React.useRef({ layout, flip });
   opts.current = { layout, flip };
 
@@ -66,7 +68,7 @@ export default function Screenshot() {
           </button>
         ))}
       </form>
-      <p className="kit-status">{status}</p>
+      <p className="kit-status">{status ?? <Busy since={loadStart}>載入頭像資料庫（約 6.5 MiB）…</Busy>}</p>
       <div
         className={`kit-drop${over ? ' over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
