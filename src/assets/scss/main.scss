@@ -1,0 +1,62 @@
+// Shared look, taken from cardFinder's main.scss (only the parts this kit uses).
+body {
+  background: #fafafa;
+  font-family: "Helvetica Neue", Helvetica, Arial, "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  color: #333;
+}
+
+.menu-link, .pure-menu-item {
+  cursor: pointer;
+}
+
+#page-title {
+  white-space: pre;
+}
+
+#page-title:before { content: '\A'; }
+
+@media screen and (min-width: 640px) {
+  #page-title:before { content: ''; }
+}
+
+#menu .pure-menu-heading {
+  text-transform: none;
+  white-space: normal;
+}
+
+.content.content-wide {
+  max-width: 1200px;
+}
+
+.pure-menu-link svg {
+  vertical-align: top;
+  display: inline-block;
+}
+
+.small {
+  font-size: 12px;
+  color: #777;
+}
+
+.footer {
+  text-align: center;
+  font-size: 12px;
+  color: #999;
+  padding: 1em;
+}
+
+.button-success,
+.button-error,
+.button-warning,
+.button-secondary {
+  color: white;
+  border-radius: 4px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+.button-success { background: rgb(28, 184, 65); }
+.button-error { background: rgb(202, 60, 60); }
+.button-warning { background: rgb(223, 117, 20); }
+.button-secondary { background: rgb(66, 184, 221); }
+.button-xsmall { font-size: 70%; }
+.button-small { font-size: 85%; }

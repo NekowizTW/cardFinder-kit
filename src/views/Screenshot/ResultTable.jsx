@@ -1,0 +1,75 @@
+import React from 'react';
+
+import { cropCanvas } from '../../screenshot/preview';
+import { candidates, iconAt, pickKey } from '../../screenshot/teams.mjs';
+import { wikiIconUrl } from '../../screenshot/lib/wikiimage.mjs';
+
+export const DIGIT_CHECK = 0.8; // glyph NCC below this: highlight the number for a manual check
+const LEVEL = { high: '高', mid: '中', low: '低', none: '無' };
+const COL = { hp: 'HP', atk: '攻擊', cost: 'COST' };
+
+function Crop({ bmp, box }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => { cropCanvas(ref.current, bmp, box); }, [bmp, box]);
+  return <canvas ref={ref} />;
+}
+
+// One team: screenshot crop | chosen wiki icon, candidate picker, confidence, read numbers, notes.
+export default function ResultTable({
+  bmp, result, team, cols, many, picks, onPick,
+}) {
+  return (
+    <div className="kit-table-wrap">
+      <table className="pure-table pure-table-horizontal kit-table">
+        <thead>
+          <tr>
+            <th>{many ? `隊 ${team.team}` : ''}</th>
+            <th>截圖｜wiki</th>
+            <th>卡片</th>
+            <th>信心</th>
+            {cols.map((k) => <th key={k}>{COL[k]}</th>)}
+            <th>備註</th>
+          </tr>
+        </thead>
+        <tbody>
+          {team.members.map((m) => {
+            const o = iconAt(result, team.team, m.slot);
+            const cands = candidates(o);
+            const i = picks[pickKey(team.team, m.slot)] ?? 0;
+            return (
+              <tr key={m.slot}>
+                <td>{m.slot}</td>
+                <td>
+                  <div className="kit-pair">
+                    <Crop bmp={bmp} box={o.refined} />
+                    <img alt="" loading="lazy" referrerPolicy="no-referrer" src={wikiIconUrl(cands[i].icon)} />
+                  </div>
+                </td>
+                <td>
+                  <select className="kit-pick" value={i} onChange={(e) => onPick(team.team, m.slot, +e.target.value)}>
+                    {cands.map((c, k) => (
+                      <option key={k} value={k}>
+                        {`${c.ids.join('/')} ${c.name ?? '（無）'}${k ? `（NCC ${c.ncc}）` : ''}`}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="small">{m.prop ?? ''}</div>
+                </td>
+                <td>
+                  <span className={`kit-lv kit-lv-${o.level}`}>{LEVEL[o.level]}</span>
+                  <div className="small">{`NCC ${o.ncc}`}</div>
+                </td>
+                {cols.map((k) => (
+                  <td key={k} className={`kit-num${m.digitConf?.[k] < DIGIT_CHECK ? ' kit-check' : ''}`} title={`字形相似度 ${m.digitConf?.[k] ?? ''}`}>
+                    {m[k] ?? '–'}
+                  </td>
+                ))}
+                <td className="kit-note">{o.note}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

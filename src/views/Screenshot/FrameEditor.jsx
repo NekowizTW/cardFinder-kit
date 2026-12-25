@@ -1,0 +1,119 @@
+import React from 'react';
+
+import { createPortal } from 'react-dom';
+
+import { dragFrame, hitTest, initialFrame } from '../../screenshot/lib/cropframe.mjs';
+import { drawPreview } from '../../screenshot/preview';
+
+const rect = (a, b) => ({
+  x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]),
+});
+
+// Full-screen focus-frame editor (mobile-style crop): the screenshot is fitted to the screen, the page cannot scroll
+// underneath, and the handles stay on screen. 「加一個框」 starts a frame around the confident icons (or the whole
+// image); drag edges / corners inward, drag inside to move. A mouse can also drag on empty space to draw a frame;
+// touch cannot (fat-finger slips). Touch radius ~28 CSS px.
+export default function FrameEditor({
+  bmp, result, regions: initial, flip: initialFlip, onCancel, onDone,
+}) {
+  const W = bmp.width;
+  const H = bmp.height;
+  const [regions, setRegions] = React.useState(() => (
+    initial.length ? initial.map((r) => ({ ...r })) : [initialFrame(result.icons, W, H)]));
+  const [active, setActive] = React.useState(regions.length - 1);
+  const [drawing, setDrawing] = React.useState(null);
+  const [flip, setFlip] = React.useState(initialFlip);
+  const [, setSize] = React.useState(0);
+  const canvas = React.useRef(null);
+  const stage = React.useRef(null);
+  const drag = React.useRef(null); // { mode, start, r0, index } | { draw: start }
+
+  React.useLayoutEffect(() => {
+    const fit = () => {
+      const k = Math.min(stage.current.clientWidth / W, stage.current.clientHeight / H);
+      canvas.current.style.width = `${Math.floor(W * k)}px`;
+      canvas.current.style.height = `${Math.floor(H * k)}px`;
+      setSize(k);
+    };
+    document.body.classList.add('kit-editing');
+    window.addEventListener('resize', fit);
+    fit();
+    return () => {
+      window.removeEventListener('resize', fit);
+      document.body.classList.remove('kit-editing');
+    };
+  }, [W, H]);
+
+  React.useEffect(() => {
+    drawPreview(canvas.current, bmp, result, regions, drawing, active, 1200);
+  });
+
+  const pxPerCss = () => W / canvas.current.getBoundingClientRect().width;
+  const toImg = (e) => {
+    const r = canvas.current.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
+  };
+
+  const down = (e) => {
+    const p = toImg(e);
+    const tol = (e.pointerType === 'mouse' ? 12 : 28) * pxPerCss();
+    const order = [active, ...regions.map((_, i) => i).reverse()].filter((i, j, a) => i >= 0 && a.indexOf(i) === j);
+    drag.current = null;
+    for (const i of order) {
+      const mode = hitTest(regions[i], p, tol);
+      if (mode) {
+        setActive(i);
+        drag.current = { mode, start: p, r0: { ...regions[i] }, index: i };
+        break;
+      }
+    }
+    if (!drag.current && e.pointerType === 'mouse') drag.current = { draw: p };
+    if (drag.current) {
+      canvas.current.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+  };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const p = toImg(e);
+    if (d.draw) { setDrawing(rect(d.draw, p)); return; }
+    const next = dragFrame(d.r0, d.mode, p[0] - d.start[0], p[1] - d.start[1], W, H, 24 * pxPerCss());
+    setRegions((rs) => rs.map((r, i) => (i === d.index ? next : r)));
+  };
+  const up = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.draw) return;
+    const r = rect(d.draw, toImg(e));
+    setDrawing(null);
+    if (r.w > 12 && r.h > 12) {
+      setRegions((rs) => [...rs, r]);
+      setActive(regions.length);
+    }
+  };
+  const addFrame = () => {
+    setRegions((rs) => [...rs, rs.length ? initialFrame([], W, H) : initialFrame(result.icons, W, H)]);
+    setActive(regions.length);
+  };
+
+  return createPortal(
+    <div className="kit-editor">
+      <div className="kit-stage" ref={stage}>
+        <canvas ref={canvas} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+      </div>
+      <div className="kit-tools">
+        <span className="kit-hint">拖框的四邊／四角往內縮到罩住頭像，框鬆一點沒關係</span>
+        <label htmlFor="kit-editor-flip" className="kit-flipopt">
+          <input id="kit-editor-flip" type="checkbox" checked={flip} onChange={(e) => setFlip(e.target.checked)} />
+          法則反轉（人物圖上下顛倒）
+        </label>
+        <button type="button" onClick={addFrame}>加一個框</button>
+        <button type="button" onClick={() => { setRegions([]); setActive(-1); }}>清除</button>
+        <button type="button" onClick={onCancel}>取消</button>
+        <button type="button" className="kit-done" onClick={() => onDone(regions, flip)}>完成並辨識</button>
+      </div>
+    </div>,
+    document.body,
+  );
+}

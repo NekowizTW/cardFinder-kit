@@ -1,0 +1,3 @@
+# sass pulls @parcel/watcher for its watch mode; Vite does not need it, so its install script stays off.
+allowBuilds:
+  '@parcel/watcher': false

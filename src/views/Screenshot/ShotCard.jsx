@@ -1,0 +1,111 @@
+import React from 'react';
+
+import CardFinderLinks from './CardFinderLinks';
+import FrameEditor from './FrameEditor';
+import ResultTable, { DIGIT_CHECK } from './ResultTable';
+import { drawPreview } from '../../screenshot/preview';
+import { call } from '../../screenshot/recognizer';
+import { pickKey, pickedTeams, teamJson } from '../../screenshot/teams.mjs';
+
+const SCREEN = {
+  edit: '編組隊伍', detail: '通關隊伍詳情', list: '通關隊伍一覽', pages: '持有卡列表', other: '其他（依列分組）', manual: '手動框選',
+};
+
+// One screenshot: preview with the found icons, manual focus frames, result tables, cardFinder links and JSON.
+// run = { regions, flip }: the options of the analysis on screen; changing it re-runs the worker.
+export default function ShotCard({ file, layout, initialFlip }) {
+  const [bmp, setBmp] = React.useState(null);
+  const [run, setRun] = React.useState({ regions: [], flip: initialFlip });
+  const [n, setN] = React.useState(0);
+  const [out, setOut] = React.useState({ busy: true }); // { busy } | { error } | { result }
+  const [picks, setPicks] = React.useState({});
+  const [editing, setEditing] = React.useState(false);
+  const preview = React.useRef(null);
+  const fixedN = run.regions.length ? n : 0; // 固定張數 only applies to frames
+
+  React.useEffect(() => {
+    let live = true;
+    createImageBitmap(file).then((b) => live && setBmp(b));
+    return () => { live = false; };
+  }, [file]);
+
+  React.useEffect(() => {
+    let live = true;
+    setOut({ busy: true });
+    const regions = run.regions.map((r) => (fixedN > 0 ? { ...r, n: fixedN } : r));
+    const msg = regions.length ? { layout: 'auto', regions } : { layout };
+    call({ type: 'analyze', blob: file, flip: run.flip, ...msg }).then((res) => {
+      if (!live) return;
+      setOut(res.error ? { error: res.error } : { result: res.result });
+      setPicks({});
+    });
+    return () => { live = false; };
+  }, [file, layout, run, fixedN]);
+
+  const { result } = out;
+  const teams = React.useMemo(() => (result ? pickedTeams(result, picks) : []), [result, picks]);
+  const json = React.useMemo(() => (result ? JSON.stringify(teamJson(result, teams), null, 1) : ''), [result, teams]);
+
+  React.useEffect(() => {
+    if (bmp && result && preview.current) drawPreview(preview.current, bmp, result, run.regions);
+  }, [bmp, result, run.regions]);
+
+  const pick = (team, slot, i) => setPicks((p) => ({ ...p, [pickKey(team, slot)]: i }));
+  const t = result?.timing;
+  const hasNum = (k) => teams.some((tm) => tm.members.some((m) => k in m));
+  const cols = ['hp', 'atk', 'cost'].filter(hasNum);
+
+  return (
+    <div className="kit-shot">
+      <div className="kit-shot-side">
+        <canvas ref={preview} className="kit-preview" onClick={() => result && setEditing(true)} />
+        <div className="small kit-manual">
+          沒抓到或抓錯時：點圖或按「框選」，在全螢幕畫面把框縮到罩住頭像。
+          <div className="kit-btns">
+            <button type="button" className="pure-button button-small" disabled={!result} onClick={() => setEditing(true)}>框選</button>
+            <button type="button" className="pure-button button-small" disabled={!run.regions.length} onClick={() => setRun((r) => ({ ...r, regions: [] }))}>清除框</button>
+          </div>
+          <label htmlFor={`n-${file.name}`}>
+            固定張數
+            {' '}
+            <input id={`n-${file.name}`} type="number" className="kit-n" min="0" max="10" value={n} onChange={(e) => setN(+e.target.value)} />
+          </label>
+          （0＝自動找）
+          {run.regions.length ? ` 已框 ${run.regions.length} 個` : ''}
+        </div>
+      </div>
+      <div className="kit-result">
+        {out.busy && <p>{run.regions.length ? '依框選重新辨識中…' : '辨識中…'}</p>}
+        {out.error && <p>{`失敗：${out.error}`}</p>}
+        {result && bmp && (
+          <>
+            <div className="kit-meta">
+              {`${file.name || '貼上的圖片'} · ${result.size.join('×')} · 判定版面：`}
+              <b>{SCREEN[result.screen]}</b>
+              {` · ${result.icons.length} 個頭像 · 解碼 ${t.decodeMs} ms、定位 ${t.locateMs} ms、辨識 ${t.identifyMs} ms、數字 ${t.digitsMs} ms（合計 ${t.decodeMs + t.totalMs} ms）`}
+            </div>
+            {teams.map((tm) => (
+              <React.Fragment key={tm.team}>
+                <ResultTable bmp={bmp} result={result} team={tm} cols={cols} many={teams.length > 1} picks={picks} onPick={pick} />
+                <CardFinderLinks result={result} team={tm} />
+              </React.Fragment>
+            ))}
+            <p className="small">{`橘框數字＝字形相似度低於 ${DIGIT_CHECK}，請對照截圖確認。下拉選單可改用其他候選卡。`}</p>
+            <p><button type="button" className="pure-button button-small" onClick={() => navigator.clipboard.writeText(json)}>複製 JSON</button></p>
+            <textarea className="kit-json" readOnly value={json} />
+          </>
+        )}
+      </div>
+      {editing && (
+        <FrameEditor
+          bmp={bmp}
+          result={result}
+          regions={run.regions}
+          flip={run.flip}
+          onCancel={() => setEditing(false)}
+          onDone={(regions, flip) => { setEditing(false); setRun({ regions, flip }); }}
+        />
+      )}
+    </div>
+  );
+}

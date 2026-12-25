@@ -1,0 +1,23 @@
+{
+  "name": "cardfinder-kit",
+  "private": true,
+  "version": "0.1.0",
+  "description": "cardFinder 的增補工具：截圖辨識隊伍等。只在本機使用（圖示資料庫來自 Fandom，不發佈）。",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test src/"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.6"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.2",
+    "sass": "^1.80.5",
+    "vite": "^8.4.4"
+  }
+}
