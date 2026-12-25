@@ -8,7 +8,7 @@ import Screenshot from './views/Screenshot';
 // Each tool is one route; `title` fills the header 「黑貓＿＿器」 and the menu entry, as in cardFinder.
 // wide: the page needs more than cardFinder's 800 px content column (side-by-side preview and result tables).
 export const TOOLS = [
-  { path: '/', title: '截圖辨識', wide: true, element: <Screenshot /> },
+  { path: '/', title: '隊伍辨識', wide: true, element: <Screenshot /> },
 ];
 
 const router = createHashRouter([

@@ -13,7 +13,7 @@ const ExternalIcon = () => (
 );
 
 const LINKS = [
-  { label: 'cardFinder', href: 'https://nekowiztw.github.io/cardFinder/#/' },
+  { label: '卡片搜尋器', href: 'https://nekowiztw.github.io/cardFinder/#/' },
   { label: '黑貓wikia', href: 'https://nekowiz.fandom.com/zh' },
 ];
 

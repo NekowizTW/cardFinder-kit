@@ -6,7 +6,7 @@
 
 | 頁面 | 內容 |
 |---|---|
-| 截圖辨識（`#/`） | 從遊戲截圖辨識隊伍成員，輸出 JSON 與 cardFinder 隊伍頁面連結 |
+| 隊伍辨識（`#/`） | 從遊戲截圖辨識隊伍成員，輸出 JSON 與 cardFinder 隊伍頁面連結 |
 
 **只在本機使用。** 圖示資料庫衍生自黑貓 wikia（Fandom）的圖片，放在 repo 外，只由開發伺服器提供，不會打包進 `dist/`，也不會發佈。
 
@@ -31,9 +31,9 @@ pnpm test       # node --test src/
 | `src/screenshot/lib/` | 辨識核心（純 JS，瀏覽器與 Node 共用）：定位、辨識、數字、手動框、cardFinder 分享碼 |
 | `src/screenshot/worker.js` | Web Worker：載入資料庫、解碼截圖、執行辨識 |
 | `src/screenshot/teams.mjs` | 結果的檢視模型：候選卡、使用者選擇、輸出 JSON |
-| `src/views/Screenshot/` | 截圖辨識頁面（React） |
+| `src/views/Screenshot/` | 隊伍辨識頁面（React） |
 
-## 截圖辨識
+## 隊伍辨識
 
 - 版面自動判斷：編組隊伍、通關隊伍一覽、通關隊伍詳情；持有卡列表要手動選。
 - 自動找不到或找錯時，點預覽圖開全螢幕框選：框外塗黑後再找頭像；可指定固定張數。
