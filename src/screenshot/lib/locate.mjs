@@ -62,6 +62,22 @@ function boxSd({ w, rgb }, bx, by, bs) {
   return n ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) : 0;
 }
 
+// Longest run of rows of component c whose mask covers >= 60 % of its width: { y0, h, outside } in work px, or
+// null; outside = mean coverage of the component's other rows.
+function mainBand(m, w, c) {
+  const bw = c.x1 - c.x0 + 1, fill = [];
+  for (let y = c.y0; y <= c.y1; y++) { let s = 0; for (let x = c.x0; x <= c.x1; x++) s += m[y * w + x]; fill.push(s / bw); }
+  let best = null, start = -1;
+  for (let i = 0; i <= fill.length; i++) {
+    if (i < fill.length && fill[i] >= 0.6) { if (start < 0) start = i; continue; }
+    if (start >= 0 && (!best || i - start > best.h)) best = { i0: start, h: i - start };
+    start = -1;
+  }
+  if (!best) return null;
+  const rest = fill.filter((_, i) => i < best.i0 || i >= best.i0 + best.h);
+  return { y0: c.y0 + best.i0, h: best.h, outside: rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : 0 };
+}
+
 // Boxes [x, y, s] in image px with a kind: 'cell' (square icons) or 'tall' (team-edit card: top square).
 export function locate(img, { workW = WORK_W } = {}) {
   const C = components(img, workW), { m, w, k } = C;
@@ -69,16 +85,26 @@ export function locate(img, { workW = WORK_W } = {}) {
   const rs = C.w / workW, lo = 50 * rs, hi = 110 * rs; // rs < 1 only when the image is narrower than workW
   const out = [];
   for (const c of C.comps) {
-    const bw = c.x1 - c.x0 + 1, bh = c.y1 - c.y0 + 1;
+    const bw = c.x1 - c.x0 + 1;
+    let bh = c.y1 - c.y0 + 1;
     if (Math.min(bw, bh) < lo * 0.8) continue;
     const fill = c.n / (bw * bh);
+    // a row whose blob is taller than its icons (the selected card's glow above, the 幫手 label below a helper):
+    // split by the main band, the longest run of rows filled across >= 60 % of the width, when that band is
+    // one icon tall. Measured on a 6-card quest team row: blob 131 px tall, band 85 px -> 6 cells, not 5.
+    // Only for strips of >= 2 icons whose rows outside the band are sparse (glow, label): an icon with a dark stripe
+    // through its art also has a band, but dense rows around it.
+    const band = mainBand(m, w, c);
+    const bandY0 = band && band.h >= lo && band.h <= hi && band.h < bh * 0.9 && bw >= band.h * 1.5 && band.outside < 0.35 ? band.y0 : null;
+    if (bandY0 != null) bh = band.h;
     let grid = null;
     if (bh >= lo && fill >= 0.6) {
       for (let r = 1; r <= 6; r++) for (let q = 1; q <= 6; q++) {
+        if (bandY0 != null && r > 1) continue;
         const cw = bw / q, ch = bh / r;
         if (ch < lo || ch > hi) continue;
         const err = Math.abs(cw / ch - 1);
-        if (err < 0.15 && (!grid || err < grid.err)) grid = { q, r, cw, ch, err };
+        if (err < 0.15 && (!grid || err < grid.err)) grid = { q, r, cw, ch, err, ...(bandY0 != null ? { y0: bandY0 } : {}) };
       }
       // icons with a label stuck below/above (EX-AS tag): one row of q square cells, keep the fuller end
       if (!grid) for (let q = 1; q <= 6 && !grid; q++) {
