@@ -156,3 +156,23 @@ body.kit-editing { overflow: hidden; }
     .kit-c-note:empty { display: none; }
   }
 }
+
+// header bar of each screenshot card: file name | 移除
+.kit-shot-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px 0 -4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+.kit-shot-name {
+  font-size: 14px;
+  color: #555;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}

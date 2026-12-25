@@ -13,7 +13,9 @@ const SCREEN = {
 
 // One screenshot: preview with the found icons, manual focus frames, result tables, cardFinder links and JSON.
 // run = { regions, flip }: the options of the analysis on screen; changing it re-runs the worker.
-export default function ShotCard({ file, layout, initialFlip }) {
+export default function ShotCard({
+  file, layout, initialFlip, onRemove,
+}) {
   const [bmp, setBmp] = React.useState(null);
   const [run, setRun] = React.useState({ regions: [], flip: initialFlip });
   const [n, setN] = React.useState(0);
@@ -25,8 +27,12 @@ export default function ShotCard({ file, layout, initialFlip }) {
 
   React.useEffect(() => {
     let live = true;
-    createImageBitmap(file).then((b) => live && setBmp(b));
-    return () => { live = false; };
+    let bitmap = null;
+    createImageBitmap(file).then((b) => {
+      bitmap = b;
+      if (live) setBmp(b); else b.close();
+    });
+    return () => { live = false; bitmap?.close(); };
   }, [file]);
 
   React.useEffect(() => {
@@ -57,6 +63,10 @@ export default function ShotCard({ file, layout, initialFlip }) {
 
   return (
     <div className="kit-shot">
+      <div className="kit-shot-head">
+        <span className="kit-shot-name">{file.name || '貼上的圖片'}</span>
+        <button type="button" className="pure-button button-error button-small" onClick={onRemove}>✕ 移除</button>
+      </div>
       <div className="kit-shot-side">
         <canvas ref={preview} className="kit-preview" onClick={() => result && setEditing(true)} />
         <div className="small kit-manual">
@@ -80,7 +90,7 @@ export default function ShotCard({ file, layout, initialFlip }) {
         {result && bmp && (
           <>
             <div className="kit-meta">
-              {`${file.name || '貼上的圖片'} · ${result.size.join('×')} · 判定版面：`}
+              {`${result.size.join('×')} · 判定版面：`}
               <b>{SCREEN[result.screen]}</b>
               {` · ${result.icons.length} 個頭像 · 解碼 ${t.decodeMs} ms、定位 ${t.locateMs} ms、辨識 ${t.identifyMs} ms、數字 ${t.digitsMs} ms（合計 ${t.decodeMs + t.totalMs} ms）`}
             </div>

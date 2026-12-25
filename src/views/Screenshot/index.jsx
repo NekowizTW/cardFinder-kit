@@ -56,6 +56,9 @@ export default function Screenshot() {
           {' 法則反轉'}
         </label>
         <input type="file" accept="image/*" multiple onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+        {shots.length > 0 && (
+          <button type="button" className="pure-button button-error button-small" onClick={() => setShots([])}>全部移除</button>
+        )}
         {samples.map((s) => (
           <button key={s.file} type="button" className="pure-button button-small" title={s.note ?? ''} onClick={() => loadSample(s)}>
             範例：
@@ -72,7 +75,15 @@ export default function Screenshot() {
       >
         把截圖拖到這裡，或直接貼上（Ctrl+V）
       </div>
-      {shots.map((s) => <ShotCard key={s.key} file={s.file} layout={s.layout} initialFlip={s.flip} />)}
+      {shots.map((s) => (
+        <ShotCard
+          key={s.key}
+          file={s.file}
+          layout={s.layout}
+          initialFlip={s.flip}
+          onRemove={() => setShots((all) => all.filter((x) => x.key !== s.key))}
+        />
+      ))}
       <p className="small">右邊的 wiki 頭像從 Fandom 的圖片 CDN 載入，只用來目視比對。</p>
     </div>
   );
