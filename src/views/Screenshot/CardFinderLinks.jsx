@@ -6,8 +6,8 @@ import { candidates, iconAt } from '../../screenshot/teams.mjs';
 
 const A = ({ ids, className, children }) => <a href={teamUrl(ids)} className={className} target="_blank" rel="noreferrer">{children}</a>;
 
-// "Open in cardFinder" for one team: sure slots (high / mid / picked by hand) by id, others as a T0 placeholder;
-// each placeholder lists the identifier's candidates as links with that slot filled in.
+// "Open in cardFinder" for one team: sure slots (high / mid / picked by hand) by id, others as T0 (an empty slot in cardFinder
+// that keeps the later cards in place); each empty slot lists the identifier's candidates as links with that slot filled in.
 export default function CardFinderLinks({ result, team }) {
   const ids = slotIds(team.members);
   if (!ids.length) return null;
@@ -19,7 +19,7 @@ export default function CardFinderLinks({ result, team }) {
           {' '}
           <ExternalIcon />
         </A>
-        <span className="small">{`瑪娜一律 +${DEFAULT_MANA}；不確定的格子顯示為「?」，可在 cardFinder 按編輯換卡`}</span>
+        <span className="small">{`瑪娜一律 +${DEFAULT_MANA}；不確定的格子留空，可在 cardFinder 補上`}</span>
       </div>
       {ids.map((id, i) => {
         if (id) return null;
@@ -27,7 +27,7 @@ export default function CardFinderLinks({ result, team }) {
         const cands = o ? candidates(o).filter((c) => c.ids.length) : [];
         return (
           <div key={i}>
-            {`第 ${i + 1} 格不確定（先放 ?）`}
+            {`第 ${i + 1} 格不確定（先留空）`}
             {cands.length > 0 && '，候選：'}
             {cands.map((c, k) => (
               <React.Fragment key={c.ids[0]}>

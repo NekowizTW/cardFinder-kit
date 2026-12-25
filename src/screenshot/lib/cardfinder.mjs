@@ -1,11 +1,11 @@
 // cardFinder (V1) team page links. Share code per slot: T<id>M<mana>; slots fill in order (leader, 2..5).
 // A missing M means mana 0 there, so every slot writes M explicitly. An empty slot would shift later cards forward,
-// so an uncertain slot is written as T0, which cardFinder shows as a "?" card in place (the user swaps it via 編輯).
+// so an uncertain slot is written as T0: cardFinder's empty-slot syntax (since gh-pages 468ef85, 2026-12-26), which keeps the slot in place.
 export const CARDFINDER_TEAM = 'https://nekowiztw.github.io/cardFinder/#/team/';
 export const DEFAULT_MANA = 200;
 const SURE = new Set(['high', 'mid', 'manual']);
 
-// members: [{ slot, id, level }] -> card id per slot 1..max(slot) (at most 5); 0 = placeholder.
+// members: [{ slot, id, level }] -> card id per slot 1..max(slot) (at most 5); 0 = empty slot.
 export function slotIds(members) {
   const bySlot = new Map(members.map((m) => [m.slot, m]));
   const n = Math.min(5, Math.max(0, ...members.map((m) => m.slot)));
