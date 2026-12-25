@@ -107,13 +107,13 @@ export default function ShotCard({
       </div>
       <div className="kit-result">
         {out.busy && (
-          <p>
-            <Busy since={out.busy}>{run.regions.length ? '依框選重新辨識中…' : '辨識中…'}</Busy>
-            {' '}
-            <button type="button" className="pure-button button-small" onClick={out.cancel}>取消</button>
-            <br />
-            <span className="small">多張截圖會依序處理。辨識中不能改設定；覺得會讀錯就先取消，再框選。</span>
-          </p>
+          <>
+            <div className="kit-busy-row">
+              <Busy since={out.busy}>{run.regions.length ? '依框選重新辨識中…' : '辨識中…'}</Busy>
+              <button type="button" className="pure-button button-xsmall" onClick={out.cancel}>取消</button>
+            </div>
+            <p className="small">多張截圖會依序處理。辨識中不能改設定；覺得會讀錯就先取消，再框選。</p>
+          </>
         )}
         {(out.cancelled || out.error) && (
           <p>
