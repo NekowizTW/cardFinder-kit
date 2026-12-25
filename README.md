@@ -22,6 +22,8 @@ pnpm test       # node --test src/
 
 - `screenshot-team/`：`icons.bin`、`icons.json`、`digits.json`、`samples/`
 
+資料庫改放遠端時（例如 Cloudflare dev），建置前設定 `VITE_KIT_DATA=<資料夾網址>/`。該位置要提供 `icons.json`、`icons.bin`、`digits.json`，並允許本頁來源的 CORS。範例截圖是使用者自己的截圖，一律只從本機讀，不放遠端。
+
 ## 結構
 
 | 路徑 | 內容 |

@@ -1,5 +1,8 @@
 // One shared Web Worker for the whole page; call(msg) resolves with the worker's reply for that message.
-const DATA = new URL('webdemo-data/screenshot-team/', document.baseURI).href;
+// Icon DB location: VITE_KIT_DATA (e.g. a Cloudflare dev bucket, needs CORS) or the dev server's local copy.
+// Samples are the user's own screenshots and always come from the local copy.
+const LOCAL = new URL('webdemo-data/screenshot-team/', document.baseURI).href;
+const DATA = import.meta.env.VITE_KIT_DATA ? new URL(import.meta.env.VITE_KIT_DATA, document.baseURI).href : LOCAL;
 
 let worker = null;
 let seq = 0;
@@ -20,4 +23,4 @@ export function call(msg) {
   });
 }
 
-export const samplesUrl = (file = 'manifest.json') => `${DATA}samples/${file}`;
+export const samplesUrl = (file = 'manifest.json') => `${LOCAL}samples/${file}`;
