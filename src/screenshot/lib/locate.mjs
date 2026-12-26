@@ -83,9 +83,13 @@ export function components(img, workW = WORK_W) {
         st.push(p + w);
       }
     }
-    comps.push({ x0, y0, x1, y1, n });
+    comps.push({
+      x0, y0, x1, y1, n,
+    });
   }
-  return { w, h, k, rgb, m, comps };
+  return {
+    w, h, k, rgb, m, comps,
+  };
 }
 
 // Luminance standard deviation inside a work-scale box (icons have texture; buttons and panels are flat).
@@ -162,7 +166,11 @@ export function locate(img, { workW = WORK_W } = {}) {
           const ch = bh / r;
           if (ch < lo || ch > hi) continue;
           const err = Math.abs(cw / ch - 1);
-          if (err < 0.15 && (!grid || err < grid.err)) grid = { q, r, cw, ch, err, ...(bandY0 != null ? { y0: bandY0 } : {}) };
+          if (err < 0.15 && (!grid || err < grid.err)) {
+            grid = {
+              q, r, cw, ch, err, ...(bandY0 != null ? { y0: bandY0 } : {}),
+            };
+          }
         }
       }
       // icons with a label stuck below/above (EX-AS tag): one row of q square cells, keep the fuller end
@@ -176,7 +184,9 @@ export function locate(img, { workW = WORK_W } = {}) {
               return s;
             };
             const yb = Math.round(c.y1 + 1 - cw);
-            grid = { q, r: 1, cw, ch: cw, err: 0, y0: fillAt(c.y0) >= fillAt(yb) ? c.y0 : yb };
+            grid = {
+              q, r: 1, cw, ch: cw, err: 0, y0: fillAt(c.y0) >= fillAt(yb) ? c.y0 : yb,
+            };
           }
         }
       }
@@ -348,7 +358,9 @@ export function findPanels(img, workW = WORK_W) {
   const s = pitch < 1.5 * width ? pitch / 1.128 : width / 0.93;
   const x0 = best[0][0] + best[0][2] / 2;
   return {
-    s, pitch, rows: ph / s > 0.48 ? 3 : 2,
+    s,
+    pitch,
+    rows: ph / s > 0.48 ? 3 : 2,
     cards: best.map((p) => ({
       slot: Math.round((p[0] + p[2] / 2 - x0) / pitch) + 1,
       panel: p.map(Math.round),

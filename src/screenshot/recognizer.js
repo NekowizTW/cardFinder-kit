@@ -24,7 +24,9 @@ const loadData = () => {
       }),
       fetch(DB('digits.json'), DATA_FETCH).then((r) => (r.ok ? r.json() : null)),
     ]);
-    return { meta, bin, digits, fetchMs: Math.round(performance.now() - t0) };
+    return {
+      meta, bin, digits, fetchMs: Math.round(performance.now() - t0),
+    };
   })();
   return data;
 };

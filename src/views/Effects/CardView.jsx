@@ -50,7 +50,9 @@ export default function CardView({
                   // eslint-disable-next-line react/no-array-index-key -- a fixed list from the data, never reordered
                   <React.Fragment key={i}>
                     <EffChip e={e} />
-                    <ReportLink meta={meta} context={{ at: 'chip', ...where, eff: i, kind: e.k }} title="回報這個效果解析錯了" />
+                    <ReportLink meta={meta} context={{
+                      at: 'chip', ...where, eff: i, kind: e.k,
+                    }} title="回報這個效果解析錯了" />
                   </React.Fragment>
                 )) : <span className="kit-fx-unparsed" title="這段敘述還沒拆成效果，篩選時不會用到它（只有文字搜尋找得到）">尚未解析該技能</span>}
               </div>

@@ -49,7 +49,9 @@ export function classify(cells) {
 // A user-drawn rectangle around a row (or column) of icons -> n square cells.
 // region: { x, y, w, h, n? } in full-image px. n defaults to the aspect ratio (a 5-icon row is ~5x as wide as tall).
 // The cell box is slightly smaller than the cell (users draw around the glow); identifyBox refines offset/scale.
-export function regionBoxes({ x, y, w, h, n }) {
+export function regionBoxes({
+  x, y, w, h, n,
+}) {
   const vertical = h > w;
   const long = vertical ? h : w;
   const short = vertical ? w : h;
@@ -88,7 +90,9 @@ function regionTeams(img, image, regions) {
   // only cells centred inside the frame itself count
   const pad = (r) => {
     const m = Math.min(r.w, r.h) * 0.2;
-    return { x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m };
+    return {
+      x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m,
+    };
   };
   const cells = locate(prepare(maskOutside(image, regions.map(pad)))).filter((o) => o.kind === 'cell');
   const S = img.scale;
@@ -194,9 +198,13 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
         nums = { hp: a.hp, atk: b.atk, conf: { hp: a.conf.hp, atk: b.conf.atk } };
       }
       digitMs += performance.now() - td;
-      icons.push({ team: ti + 1, slot, ...r, box: up(r.box), refined: up(r.refined), panel: up(cell.panel) });
+      icons.push({
+        team: ti + 1, slot, ...r, box: up(r.box), refined: up(r.refined), panel: up(cell.panel),
+      });
       const card = r.cards[0];
-      const m = { slot, id: card?.id ?? null, name: card?.name ?? null, prop: card?.prop ?? null, level: r.level };
+      const m = {
+        slot, id: card?.id ?? null, name: card?.name ?? null, prop: card?.prop ?? null, level: r.level,
+      };
       if (r.cards.length > 1) m.ids = r.cards.map((c) => c.id);
       for (const k of ['hp', 'atk', 'cost']) if (k in nums) m[k] = nums[k];
       if (nums.conf) m.digitConf = nums.conf;
@@ -205,7 +213,12 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
   }));
   const t3 = performance.now();
   return {
-    screen, size: [image.w, image.h], teams: out, icons,
-    timing: { prepareMs: Math.round(t1 - t0), locateMs: Math.round(t2 - t1), identifyMs: Math.round(t3 - t2 - digitMs), digitsMs: Math.round(digitMs), totalMs: Math.round(t3 - t0) },
+    screen,
+    size: [image.w, image.h],
+    teams: out,
+    icons,
+    timing: {
+      prepareMs: Math.round(t1 - t0), locateMs: Math.round(t2 - t1), identifyMs: Math.round(t3 - t2 - digitMs), digitsMs: Math.round(digitMs), totalMs: Math.round(t3 - t0),
+    },
   };
 }

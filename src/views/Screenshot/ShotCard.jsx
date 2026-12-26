@@ -21,7 +21,9 @@ const NO_RESULT = { icons: [] }; // cancelled or failed: the editor still opens,
 // 戰鬥畫面 has no automatic location (the locator takes enemy cards and background art for icons, see README): the
 // card waits for a frame. The editor starts from a full-width band over the middle of the screen, where the party row
 // sat on the two battle samples (about 50–60 % of the height); it is only a starting point to drag.
-const battleStart = (W, H) => ({ x: Math.round(W * 0.02), y: Math.round(H * 0.42), w: Math.round(W * 0.96), h: Math.round(H * 0.26) });
+const battleStart = (W, H) => ({
+  x: Math.round(W * 0.02), y: Math.round(H * 0.42), w: Math.round(W * 0.96), h: Math.round(H * 0.26),
+});
 
 const NEED_FRAME = { needFrame: true };
 
@@ -60,7 +62,9 @@ export default function ShotCard({
     // battle frames skip the locator (it finds wrong cells on battle screens, see README) and use the equal split
     const regions = run.regions.map((r) => ({ ...r, ...(run.n > 0 ? { n: run.n } : {}), ...(battle ? { split: true } : {}) }));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
-    const job = call({ type: 'analyze', blob: file, flip: run.flip, ...msg });
+    const job = call({
+      type: 'analyze', blob: file, flip: run.flip, ...msg,
+    });
     // The job starts here; its busy state and cancel handle belong to it.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setJobState({ busy: Date.now(), cancel: job.cancel });

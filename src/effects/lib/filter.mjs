@@ -78,7 +78,9 @@ export const costKinds = (data) => Object.entries(data.vocab.kinds).filter(([, c
 
 // cards: [id, name, prop, rank, asHash, as2Hash, exasHash, exasTriggerHash, ssHash, ss2Hash, finalEvolution, material]
 // material: 1 a material card (素材), 2 maybe one, 0 not.
-export const SLOT_INDEX = { as: 4, as2: 5, ss: 8, ss2: 9, exas: 6 };
+export const SLOT_INDEX = {
+  as: 4, as2: 5, ss: 8, ss2: 9, exas: 6,
+};
 
 export const conditionTypesOf = (e) => [...e.c.map((c) => c.type), ...(e.tr ?? []).map((t) => t.w.type), ...(e.team ? [TEAM_TARGET] : [])];
 
@@ -180,7 +182,15 @@ export function query(data, params) {
     const slots = crystalSlots(card);
     if (p.boostable && (!skill.b || slots === 'no')) return;
     const row = {
-      id: card[0], name: card[1], prop: card[2], ...(card[12]?.p2 ? { prop2: card[12].p2 } : {}), rank: card[3], info: skill.i, hash, era: skill.era, eraBy: skill.eraBy,
+      id: card[0],
+      name: card[1],
+      prop: card[2],
+      ...(card[12]?.p2 ? { prop2: card[12].p2 } : {}),
+      rank: card[3],
+      info: skill.i,
+      hash,
+      era: skill.era,
+      eraBy: skill.eraBy,
       ...(p.slot === 'exas' ? { trigger: data.triggers?.[card[7]]?.c, timing: skill.tm } : {}),
       ...(skill.w ? { mechanic: skill.w } : {}),
       ...(skill.b ? { crystalGroups: skill.b } : {}),
@@ -213,7 +223,9 @@ export function query(data, params) {
       ...(p.breedSpecial ? usable.filter((e) => isBreedSpecial(e, p.breedSpecial)) : []),
     ])].filter((e) => (!p.breedBuff || isBreedBuff(e, p.breedBuff) || chosen(e))
       && (!p.breedSpecial || isBreedSpecial(e, p.breedSpecial) || chosen(e)));
-    matched.push({ ...row, effects: skill.e, hits, hints: skill.h });
+    matched.push({
+      ...row, effects: skill.e, hits, hints: skill.h,
+    });
     for (const k of usableKinds) kindCounts.set(k, (kindCounts.get(k) ?? 0) + 1);
     for (const type of new Set(hits.flatMap(conditionTypesOf))) conditionCounts.set(type, (conditionCounts.get(type) ?? 0) + 1);
     if (unit) {
@@ -298,7 +310,12 @@ export function cardView(data, id) {
   const details = card[12] ?? {};
   const slots = crystalSlots(card);
   return {
-    id: card[0], name: card[1], prop: card[2], prop2: details.p2, rank: card[3], crystalSlots: slots,
+    id: card[0],
+    name: card[1],
+    prop: card[2],
+    prop2: details.p2,
+    rank: card[3],
+    crystalSlots: slots,
     slots: VIEW_SLOTS.filter(([, , i]) => card[i]).map(([slot, label, i]) => {
       const skill = data.skills[card[i]];
       return {

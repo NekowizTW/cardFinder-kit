@@ -108,7 +108,9 @@ export function prepare(image) {
   const { w, h, data } = img;
   const gray = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) gray[i] = 0.299 * data[4 * i] + 0.587 * data[4 * i + 1] + 0.114 * data[4 * i + 2];
-  return { w, h, data, gray, ii: integral(img), scale };
+  return {
+    w, h, data, gray, ii: integral(img), scale,
+  };
 }
 
 // Per-channel z-normalisation of interleaved RGB.

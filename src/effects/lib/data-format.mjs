@@ -8,7 +8,9 @@
 //                 before the details load.
 //   skills-<slot> { hash: { …skill, c: [cardId…] } }   EXAS lists [cardId, triggerHash] pairs
 //   card-details  { cardId: details }                   sub element, skill names, SS cooldowns
-export const SLOT_COLUMNS = { as: 4, as2: 5, exas: 6, ss: 8, ss2: 9 };
+export const SLOT_COLUMNS = {
+  as: 4, as2: 5, exas: 6, ss: 8, ss2: 9,
+};
 const EXAS_TRIGGER = 7;
 const DETAILS = 12;
 

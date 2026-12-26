@@ -6,7 +6,9 @@
 //    sample serves every candidate and any screenshot scale;
 //  - the RGB art evidence for look-alikes uses the coarse feature (same region, 22x24 instead of 26x28);
 //  - families, twins, frameless flags and per-attribute mean orbs are precomputed in icons.json.
-import { sampleBox, znorm, mean, mad } from './image.mjs';
+import {
+  sampleBox, znorm, mean, mad,
+} from './image.mjs';
 
 // regions (fractions of the icon box)
 export const ART = [18 / 128, 30 / 128, 84 / 128, 100 / 128]; // coarse art centre
@@ -38,7 +40,9 @@ export function iconFeatures(ii64, iiGrey, greySide, { gw, gh, T }) {
   for (let i = 0; i < T * T; i++) tpl[i] = Math.round(g[3 * i]);
   const orb = Uint8Array.from(sampleBox(ii64, 0, 0, 64, ORB, 4, 4), Math.round);
   const frame = Uint8Array.from(STRIPS.flatMap((st) => [...sampleBox(ii64, 0, 0, 64, st, 1, 1)]), Math.round);
-  return { z, coarse, tpl, orb, frame, lum: Math.round(mean(sampleBox(ii64, 0, 0, 64, LUMR, 13, 14))) };
+  return {
+    z, coarse, tpl, orb, frame, lum: Math.round(mean(sampleBox(ii64, 0, 0, 64, LUMR, 13, 14))),
+  };
 }
 // Pack features into the icons.bin / icons.json pair read by loadDB.
 // cards[j] = [[id, name, prop, rank, cost, hp, atk], ...]; extra = { built, source, frameless, family, twins, propOrb }
@@ -46,7 +50,9 @@ export function packDB(feats, files, cards, { gw, gh, T }, extra = {}) {
   const n = feats.length;
   const D = gw * gh * 3;
   const TT = T * T;
-  const sec = { coarse: new Int8Array(n * D), tpl: new Uint8Array(n * TT), orb: new Uint8Array(n * 48), frame: new Uint8Array(n * 12), lum: new Uint8Array(n) };
+  const sec = {
+    coarse: new Int8Array(n * D), tpl: new Uint8Array(n * TT), orb: new Uint8Array(n * 48), frame: new Uint8Array(n * 12), lum: new Uint8Array(n),
+  };
   feats.forEach((f, j) => {
     sec.coarse.set(f.coarse, j * D);
     sec.tpl.set(f.tpl, j * TT);
@@ -62,7 +68,9 @@ export function packDB(feats, files, cards, { gw, gh, T }, extra = {}) {
   });
   const bin = new Uint8Array(off);
   Object.values(sec).forEach((a, i) => bin.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), layout[i].offset));
-  const meta = { frameless: [], family: [], twins: [], propOrb: {}, ...extra, n, coarse: { gw, gh, qscale: QSCALE }, tpl: T, layout, icons: files, cards };
+  const meta = {
+    frameless: [], family: [], twins: [], propOrb: {}, ...extra, n, coarse: { gw, gh, qscale: QSCALE }, tpl: T, layout, icons: files, cards,
+  };
   return { meta, bin };
 }
 // meta = icons.json, buf = ArrayBuffer of icons.bin
@@ -106,19 +114,28 @@ export function loadDB(meta, buf) {
     (twin.get(b) ?? twin.set(b, []).get(b)).push(a);
   }
   const icons = meta.icons.map((f, j) => ({
-    f, cards: meta.cards[j].map(([id, name, prop, rank, cost, hp, atk]) => ({ id, name, prop, rank, cost, hp, atk })),
-    orb: orb.subarray(j * 48, j * 48 + 48), frame: frame.subarray(j * 12, j * 12 + 12), lum: lum[j],
+    f,
+    cards: meta.cards[j].map(([id, name, prop, rank, cost, hp, atk]) => ({
+      id, name, prop, rank, cost, hp, atk,
+    })),
+    orb: orb.subarray(j * 48, j * 48 + 48),
+    frame: frame.subarray(j * 12, j * 12 + 12),
+    lum: lum[j],
   }));
   for (const j of meta.frameless) icons[j].frameless = true;
   const byId = new Map();
   icons.forEach((ic, j) => ic.cards.forEach((c) => byId.set(c.id, { j, card: c })));
-  return { n, D, gw: meta.coarse.gw, gh: meta.coarse.gh, q, T, TT, M, M2, TZ, icons, fam, twin, frameless: meta.frameless, propOrb: meta.propOrb, byId };
+  return {
+    n, D, gw: meta.coarse.gw, gh: meta.coarse.gh, q, T, TT, M, M2, TZ, icons, fam, twin, frameless: meta.frameless, propOrb: meta.propOrb, byId,
+  };
 }
 
 // ---------- coarse ----------
 const artFeat = (DB, img, x, y, s) => znorm(sampleBox(img.ii, x, y, s, ART, DB.gw, DB.gh));
 function coarseDist(DB, qv, subset, out = new Float32Array(DB.M2.length).fill(Infinity)) {
-  const { M, M2, D, q } = DB;
+  const {
+    M, M2, D, q,
+  } = DB;
   const n = M2.length;
   let q2 = 0;
   for (const t of qv) q2 += t * t;
@@ -296,7 +313,11 @@ export function identifyBox(DB, img, box) {
   const ev = new Map();
   const evAt = (b) => {
     const k = b.join();
-    if (!ev.has(k)) ev.set(k, { art: artFeat(DB, img, ...b), orb: orbOf(img, b), frame: frameOf(img, b), lum: mean(sampleBox(img.ii, ...b, LUMR, 13, 14)) });
+    if (!ev.has(k)) {
+      ev.set(k, {
+        art: artFeat(DB, img, ...b), orb: orbOf(img, b), frame: frameOf(img, b), lum: mean(sampleBox(img.ii, ...b, LUMR, 13, 14)),
+      });
+    }
     return ev.get(k);
   };
   for (const c of members) {
@@ -352,11 +373,26 @@ export function identifyBox(DB, img, box) {
   if (others.length) notes.push(`同圖不同屬性 ${others.map((c) => icons[c.j].cards[0].id).join('/')}，以${orbOK ? '顏色＋屬性球＋框色' : '顏色'}決定，差距 ${famMargin.toFixed(3)}`);
   const fx = (v, d = 3) => (v == null ? null : +v.toFixed(d));
   return {
-    box, refined: pick.evBox, icon: icons[pick.j].f, j: pick.j,
-    ids: level === 'none' ? [] : cards.map((c) => c.id), cards: level === 'none' ? [] : cards,
+    box,
+    refined: pick.evBox,
+    icon: icons[pick.j].f,
+    j: pick.j,
+    ids: level === 'none' ? [] : cards.map((c) => c.id),
+    cards: level === 'none' ? [] : cards,
     guess: level === 'none' ? cards.map((c) => c.id) : null,
-    level, ncc: fx(pick.r), gap: fx(gap), rgb: fx(pick.rgb), orb: orbOK ? fx(pick.orb, 1) : null, lum: fx(lum, 2), orbAttr, famMargin: fx(famMargin),
-    alt: ranked().filter((c) => c.j !== pick.j && !twins.includes(c)).slice(0, 3).map((c) => ({ ids: icons[c.j].cards.map((k) => k.id), name: icons[c.j].cards[0].name, icon: icons[c.j].f, ncc: fx(c.r) })),
-    note: notes.join('；'), stage, ms: +(performance.now() - t0).toFixed(1),
+    level,
+    ncc: fx(pick.r),
+    gap: fx(gap),
+    rgb: fx(pick.rgb),
+    orb: orbOK ? fx(pick.orb, 1) : null,
+    lum: fx(lum, 2),
+    orbAttr,
+    famMargin: fx(famMargin),
+    alt: ranked().filter((c) => c.j !== pick.j && !twins.includes(c)).slice(0, 3).map((c) => ({
+      ids: icons[c.j].cards.map((k) => k.id), name: icons[c.j].cards[0].name, icon: icons[c.j].f, ncc: fx(c.r),
+    })),
+    note: notes.join('；'),
+    stage,
+    ms: +(performance.now() - t0).toFixed(1),
   };
 }

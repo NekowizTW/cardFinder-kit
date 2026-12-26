@@ -4,7 +4,9 @@ import { CONDITION_LABELS } from './lib/filter.mjs';
 
 export const LIMIT = 200;
 
-const UNIT_LABEL = { rate: '倍率（%）', percent: '%', flat: '點', multiplier: '倍', count: '次', turns: '回合', seconds: '秒' };
+const UNIT_LABEL = {
+  rate: '倍率（%）', percent: '%', flat: '點', multiplier: '倍', count: '次', turns: '回合', seconds: '秒',
+};
 // Players name the two damage reductions apart: a value over 100 is 定值減傷.
 const KIND_UNIT_LABEL = { 減輕傷害: { percent: '百分比減傷（%）', flat: '定值減傷（點）' } };
 export const unitLabel = (kinds, u) => (kinds.length === 1 && KIND_UNIT_LABEL[kinds[0]]?.[u]) || UNIT_LABEL[u] || u;
@@ -14,10 +16,14 @@ export const elementsOf = (c) => c.prop + (c.prop2 ? `／${c.prop2}` : '');
 
 export const kindLabel = (k) => (k.startsWith('other:') ? k.slice(6) : k);
 
-export const HINT_LABEL = { neighbor: '相鄰', 'neighbor-rate-down': '降低相鄰倍率', 'not-stealable': '不可盜取', note: '補充', wiki: '含 wiki 補充' };
+export const HINT_LABEL = {
+  neighbor: '相鄰', 'neighbor-rate-down': '降低相鄰倍率', 'not-stealable': '不可盜取', note: '補充', wiki: '含 wiki 補充',
+};
 
 // Short names for chips; the condition list keeps the full CONDITION_LABELS wording.
-const CHIP_NAMES = { gauge: '計量表', teamElementCount: '隊伍屬性數', teamMainElementCount: '隊伍主屬性數', teamBreedCount: '隊伍種族數', teamComposition: '符合條件的隊友數' };
+const CHIP_NAMES = {
+  gauge: '計量表', teamElementCount: '隊伍屬性數', teamMainElementCount: '隊伍主屬性數', teamBreedCount: '隊伍種族數', teamComposition: '符合條件的隊友數',
+};
 // What a counter counts, short: "任務中累計承受傷害次數" → 承受傷害次數. Amounts (傷害量, 回復量) are 蓄積.
 const whatOf = (w) => w.replace(/^任務中(?:的)?/, '').replace(/^(?:累計|累積)/, '');
 const ANSWER_TIME = { answer: '回答時間（這一題）', average: '平均回答時間' };
@@ -37,7 +43,9 @@ const atOf = (c) => {
   if (c.max !== undefined) return `≤${numOf(c.max)}`;
   return '';
 };
-const UNIT_SUFFIX = { percent: '%', multiplier: '倍', seconds: '秒', turns: '回合', flat: '點' };
+const UNIT_SUFFIX = {
+  percent: '%', multiplier: '倍', seconds: '秒', turns: '回合', flat: '點',
+};
 const ENEMY_SCOPE = { single: '單體', all: '全體', adjacent: '鄰近' };
 const TEAM_SCOPE = { single: '一名隊友', adjacent: '鄰近隊友' };
 

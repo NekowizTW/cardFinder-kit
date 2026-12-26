@@ -64,7 +64,9 @@ export default function FrameEditor({
       const mode = hitTest(regions[i], p, tol);
       if (mode) {
         setActive(i);
-        drag.current = { mode, start: p, r0: { ...regions[i] }, index: i };
+        drag.current = {
+          mode, start: p, r0: { ...regions[i] }, index: i,
+        };
         break;
       }
     }

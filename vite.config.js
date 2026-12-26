@@ -13,8 +13,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PREFIX = '/kit-data/';
 const SAMPLES = 'screenshot-team/samples/';
 const TYPES = {
-  '.json': 'application/json; charset=utf-8', '.bin': 'application/octet-stream',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+  '.json': 'application/json; charset=utf-8',
+  '.bin': 'application/octet-stream',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
 };
 
 function localData(dataDir, samplesDir) {

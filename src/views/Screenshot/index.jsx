@@ -9,7 +9,9 @@ const images = (files) => [...files].filter((f) => f.type.startsWith('image/'));
 
 function statusText(r) {
   if (r.error) return `資料載入失敗（${r.error}）。`;
-  const { icons, binBytes, fetchMs, parseMs, built, digits } = r.info;
+  const {
+    icons, binBytes, fetchMs, parseMs, built, digits,
+  } = r.info;
   return `頭像資料庫：${icons} 張最終型態頭像，${(binBytes / 1048576).toFixed(1)} MiB（下載 ${fetchMs} ms、解析 ${parseMs} ms），建立於 ${built.slice(0, 10)}；數字範本${digits ? '已載入' : '沒有（不讀數字）'}`;
 }
 

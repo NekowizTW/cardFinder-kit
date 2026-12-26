@@ -13,10 +13,18 @@ const GH = 24;
 // Region of one number group relative to its icon box [x, y, s] (fractions of s) and the work scale k = S0 / s.
 // lines: expected text lines (edit: HP, 攻擊, COST). counts: digit counts tried per line.
 export const FIELDS = {
-  edit: { font: 'edit', ink: 'dark', S0: 300, rect: [0.42, 1.5, 0.53, 0.58], keys: ['hp', 'atk', 'cost'], counts: [[4, 5], [4, 5], [2, 3]] },
-  edit2: { font: 'edit', ink: 'dark', S0: 300, rect: [0.42, 1.5, 0.53, 0.42], keys: ['hp', 'atk'], counts: [[4, 5], [4, 5]] },
-  detailHp: { font: 'detail', ink: 'light', S0: 140, rect: [1.72, 0.9, 1.9, 0.33], keys: ['hp'], counts: [[4, 5]] },
-  detailAtk: { font: 'detail', ink: 'light', S0: 140, rect: [3.95, 0.9, 1.8, 0.33], keys: ['atk'], counts: [[4, 5]] },
+  edit: {
+    font: 'edit', ink: 'dark', S0: 300, rect: [0.42, 1.5, 0.53, 0.58], keys: ['hp', 'atk', 'cost'], counts: [[4, 5], [4, 5], [2, 3]],
+  },
+  edit2: {
+    font: 'edit', ink: 'dark', S0: 300, rect: [0.42, 1.5, 0.53, 0.42], keys: ['hp', 'atk'], counts: [[4, 5], [4, 5]],
+  },
+  detailHp: {
+    font: 'detail', ink: 'light', S0: 140, rect: [1.72, 0.9, 1.9, 0.33], keys: ['hp'], counts: [[4, 5]],
+  },
+  detailAtk: {
+    font: 'detail', ink: 'light', S0: 140, rect: [3.95, 0.9, 1.8, 0.33], keys: ['atk'], counts: [[4, 5]],
+  },
 };
 
 const minch = (c) => {
@@ -96,7 +104,9 @@ export function inkCrop(img, box, field) {
       mask[i] = g[i] >= 185 ? 1 : 0;
     }
   }
-  return { w: c.w, h: c.h, dark, mask, crop: c };
+  return {
+    w: c.w, h: c.h, dark, mask, crop: c,
+  };
 }
 
 // Remove mask components touching the left/right edge, specks and tall shapes (panel frame, neighbouring art)
@@ -231,7 +241,9 @@ export function readNumber(T, C, band, counts) {
   const lineH = band[1] - band[0] + 1;
   const xa = col.findIndex((v) => v > 0);
   const xb = col.length - 1 - [...col].reverse().findIndex((v) => v > 0);
-  const empty = { text: '', glyphs: [], minNcc: 0, mean: -9, alt: [] };
+  const empty = {
+    text: '', glyphs: [], minNcc: 0, mean: -9, alt: [],
+  };
   if (xa < 0) return empty;
   const minW = Math.round(0.25 * lineH);
   const maxW = Math.round(1.25 * lineH);
@@ -262,7 +274,11 @@ export function readNumber(T, C, band, counts) {
           }
         }
       }
-      if (y1 - y0 >= 0.5 * lineH) r = classify(T, C, { x0, x1, y0, y1 }, lineH);
+      if (y1 - y0 >= 0.5 * lineH) {
+        r = classify(T, C, {
+          x0, x1, y0, y1,
+        }, lineH);
+      }
     }
     cache.set(key, r);
     return r;
@@ -298,7 +314,9 @@ export function readNumber(T, C, band, counts) {
         gl.unshift(pc[k][e]);
         e = bk[k][e];
       }
-      res.push({ n, text: gl.map((g) => g.d).join(''), glyphs: gl.map((g) => ({ d: g.d, ncc: +g.ncc.toFixed(3) })), minNcc: Math.min(...gl.map((g) => g.ncc)), mean: f[n][W - 1] / n });
+      res.push({
+        n, text: gl.map((g) => g.d).join(''), glyphs: gl.map((g) => ({ d: g.d, ncc: +g.ncc.toFixed(3) })), minNcc: Math.min(...gl.map((g) => g.ncc)), mean: f[n][W - 1] / n,
+      });
     }
     res.sort((a, b) => b.mean - a.mean);
     return res.length ? { ...res[0], alt: res.slice(1).map((r) => ({ n: r.n, text: r.text, mean: +r.mean.toFixed(3) })) } : empty;

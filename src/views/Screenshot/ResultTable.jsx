@@ -5,7 +5,9 @@ import { candidates, iconAt, pickKey } from '../../screenshot/teams.mjs';
 import { wikiIconUrl } from '../../screenshot/lib/wikiimage.mjs';
 
 export const DIGIT_CHECK = 0.8; // glyph NCC below this: highlight the number for a manual check
-const LEVEL = { high: '高', mid: '中', low: '低', none: '無' };
+const LEVEL = {
+  high: '高', mid: '中', low: '低', none: '無',
+};
 const COL = { hp: 'HP', atk: '攻擊', cost: 'COST' };
 
 function Crop({ bmp, box }) {

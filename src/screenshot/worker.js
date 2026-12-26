@@ -12,10 +12,18 @@ const ready = new Promise((res, rej) => {
   rejectLoad = rej;
 });
 
-function load({ meta, bin, digits, fetchMs }) {
+function load({
+  meta, bin, digits, fetchMs,
+}) {
   const t1 = performance.now();
   const DB = loadDB(meta, bin);
-  return { DB, digits, info: { icons: DB.n, built: meta.built, binBytes: bin.byteLength, fetchMs, parseMs: Math.round(performance.now() - t1), digits: !!digits } };
+  return {
+    DB,
+    digits,
+    info: {
+      icons: DB.n, built: meta.built, binBytes: bin.byteLength, fetchMs, parseMs: Math.round(performance.now() - t1), digits: !!digits,
+    },
+  };
 }
 
 async function decode(blob) {

@@ -13,10 +13,14 @@ export const PROBLEM = {
 };
 
 // Where the report was opened decides the preselected type.
-const TYPE_AT = { chip: PROBLEM.effect, slot: PROBLEM.missing, crystal: PROBLEM.crystal, row: PROBLEM.shouldNotMatch };
+const TYPE_AT = {
+  chip: PROBLEM.effect, slot: PROBLEM.missing, crystal: PROBLEM.crystal, row: PROBLEM.shouldNotMatch,
+};
 const QUERY_LIMIT = 600;
 
-export function debugInfo(meta, { at, card, slot, hash, eff, kind, query }) {
+export function debugInfo(meta, {
+  at, card, slot, hash, eff, kind, query,
+}) {
   const q = query && query.length > QUERY_LIMIT ? `${query.slice(0, QUERY_LIMIT)}…` : query;
   return Object.entries({
     v: meta?.dataDate, sha: meta?.dataSha, b: meta?.builtAt, at, card, slot, hash, eff, k: kind, q,

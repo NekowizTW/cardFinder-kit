@@ -6,7 +6,9 @@ import { createHash } from 'node:crypto';
 import { integral, sampleBox, prepare } from './lib/image.mjs';
 import { locate, findPanels } from './lib/locate.mjs';
 import { classify, regionBoxes } from './lib/team.mjs';
-import { iconFeatures, packDB, loadDB, identifyBox } from './lib/identify.mjs';
+import {
+  iconFeatures, packDB, loadDB, identifyBox,
+} from './lib/identify.mjs';
 import { readNumber, glyphVectors, lines } from './lib/digits.mjs';
 import { md5, wikiIconUrl } from './lib/wikiimage.mjs';
 import { hitTest, dragFrame, initialFrame } from './lib/cropframe.mjs';
@@ -37,7 +39,9 @@ function art(seed) {
     s = (s * 9301 + 49297) % 233280;
     return s / 233280;
   };
-  const blobs = Array.from({ length: 6 }, () => ({ x: rnd(), y: rnd(), r: 0.1 + 0.25 * rnd(), c: [rnd() * 255, rnd() * 255, rnd() * 255] }));
+  const blobs = Array.from({ length: 6 }, () => ({
+    x: rnd(), y: rnd(), r: 0.1 + 0.25 * rnd(), c: [rnd() * 255, rnd() * 255, rnd() * 255],
+  }));
   const base = [60 + rnd() * 150, 60 + rnd() * 150, 60 + rnd() * 150];
   return (u, v) => {
     const c = [...base];
@@ -164,11 +168,15 @@ test('identify picks the rendered icon from a small DB at another scale and offs
 
 test('digit reader: templates from one line read a different number, also with touching glyphs', () => {
   // seven-segment glyphs, 14 x 24 px, drawn into an ink crop
-  const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+  const SEG = {
+    0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg',
+  };
   const crop = (text, gap) => {
     const w = 10 + text.length * (14 + gap) + 10;
     const h = 40;
-    const C = { w, h, dark: new Float32Array(w * h), mask: new Uint8Array(w * h) };
+    const C = {
+      w, h, dark: new Float32Array(w * h), mask: new Uint8Array(w * h),
+    };
     const put = (x0, y0, ww, hh) => {
       for (let y = y0; y < y0 + hh; y += 1) {
         for (let x = x0; x < x0 + ww; x += 1) {
@@ -180,7 +188,11 @@ test('digit reader: templates from one line read a different number, also with t
     [...text].forEach((d, i) => {
       const x = 10 + i * (14 + gap);
       const y = 8;
-      for (const s of SEG[d]) ({ a: () => put(x, y, 14, 3), b: () => put(x + 11, y, 3, 12), c: () => put(x + 11, y + 12, 3, 12), d: () => put(x, y + 21, 14, 3), e: () => put(x, y + 12, 3, 12), f: () => put(x, y, 3, 12), g: () => put(x, y + 11, 14, 3) })[s]();
+      for (const s of SEG[d]) {
+        ({
+          a: () => put(x, y, 14, 3), b: () => put(x + 11, y, 3, 12), c: () => put(x + 11, y + 12, 3, 12), d: () => put(x, y + 21, 14, 3), e: () => put(x, y + 12, 3, 12), f: () => put(x, y, 3, 12), g: () => put(x, y + 11, 14, 3),
+        })[s]();
+      }
     });
     return C;
   };
@@ -196,48 +208,88 @@ test('digit reader: templates from one line read a different number, also with t
 });
 
 test('regionBoxes: a drawn row splits into square cells by its aspect ratio; n overrides; tall boxes become a column', () => {
-  const row = regionBoxes({ x: 52, y: 884, w: 724, h: 142 });
+  const row = regionBoxes({
+    x: 52, y: 884, w: 724, h: 142,
+  });
   assert.equal(row.length, 5);
   assert.deepEqual(row[0], [56, 886, 138]);
   assert.ok(row.every(([, y, s], i) => y === 886 && s === 138 && (i === 0 || row[i][0] - row[i - 1][0] > 140)));
-  assert.equal(regionBoxes({ x: 0, y: 0, w: 724, h: 142, n: 4 }).length, 4);
-  const col = regionBoxes({ x: 100, y: 450, w: 160, h: 1080 });
+  assert.equal(regionBoxes({
+    x: 0, y: 0, w: 724, h: 142, n: 4,
+  }).length, 4);
+  const col = regionBoxes({
+    x: 100, y: 450, w: 160, h: 1080,
+  });
   assert.equal(col.length, 7);
   assert.ok(col.every(([x]) => x === col[0][0]));
 });
 
 test('crop frame: corners beat edges beat inside; edges shrink inward and stay inside the image; move is clamped', () => {
-  const r = { x: 100, y: 100, w: 400, h: 200 };
+  const r = {
+    x: 100, y: 100, w: 400, h: 200,
+  };
   assert.equal(hitTest(r, [102, 98], 20), 'nw');
   assert.equal(hitTest(r, [300, 105], 20), 'n');
   assert.equal(hitTest(r, [495, 300], 20), 'se');
   assert.equal(hitTest(r, [300, 200], 20), 'move');
   assert.equal(hitTest(r, [50, 50], 20), null);
-  assert.deepEqual(dragFrame(r, 'w', 50, 0, 1000, 1000), { x: 150, y: 100, w: 350, h: 200 });
-  assert.deepEqual(dragFrame(r, 'se', -1000, -1000, 1000, 1000, 24), { x: 100, y: 100, w: 24, h: 24 });
-  assert.deepEqual(dragFrame(r, 'nw', -500, -500, 1000, 1000), { x: 0, y: 0, w: 500, h: 300 });
-  assert.deepEqual(dragFrame(r, 'move', 900, 0, 1000, 1000), { x: 600, y: 100, w: 400, h: 200 });
+  assert.deepEqual(dragFrame(r, 'w', 50, 0, 1000, 1000), {
+    x: 150, y: 100, w: 350, h: 200,
+  });
+  assert.deepEqual(dragFrame(r, 'se', -1000, -1000, 1000, 1000, 24), {
+    x: 100, y: 100, w: 24, h: 24,
+  });
+  assert.deepEqual(dragFrame(r, 'nw', -500, -500, 1000, 1000), {
+    x: 0, y: 0, w: 500, h: 300,
+  });
+  assert.deepEqual(dragFrame(r, 'move', 900, 0, 1000, 1000), {
+    x: 600, y: 100, w: 400, h: 200,
+  });
   const f = initialFrame([{ level: 'high', refined: [100, 900, 140] }, { level: 'high', refined: [640, 900, 140] }, { level: 'low', refined: [0, 0, 140] }], 828, 1792);
-  assert.deepEqual(f, { x: 30, y: 830, w: 798, h: 280 }); // right edge clamped to the image width
-  assert.deepEqual(initialFrame([], 1000, 2000), { x: 30, y: 60, w: 940, h: 1880 });
+  assert.deepEqual(f, {
+    x: 30, y: 830, w: 798, h: 280,
+  }); // right edge clamped to the image width
+  assert.deepEqual(initialFrame([], 1000, 2000), {
+    x: 30, y: 60, w: 940, h: 1880,
+  });
 });
 
 // ---------- result view model ----------
 test('picks: index 0 keeps the identifier answer; a runner-up replaces the card and becomes manual', async () => {
   const { pickedTeams, teamJson, candidates } = await import('./teams.mjs');
   const icon = (slot, level, ids, alt = []) => ({
-    team: 1, slot, level, ids: level === 'none' ? [] : ids, guess: level === 'none' ? ids : null,
-    cards: level === 'none' ? [] : ids.map((id) => ({ id, name: `n${id}` })), icon: `${ids[0]}.png`, ncc: 0.9, alt,
+    team: 1,
+    slot,
+    level,
+    ids: level === 'none' ? [] : ids,
+    guess: level === 'none' ? ids : null,
+    cards: level === 'none' ? [] : ids.map((id) => ({ id, name: `n${id}` })),
+    icon: `${ids[0]}.png`,
+    ncc: 0.9,
+    alt,
   });
   const result = {
     screen: 'list',
-    icons: [icon(1, 'high', ['10']), icon(2, 'none', ['20'], [{ ids: ['21', '22'], name: 'n21', icon: '21.png', ncc: 0.7 }])],
-    teams: [{ team: 1, members: [{ slot: 1, id: '10', name: 'n10', level: 'high', prop: '火' }, { slot: 2, id: null, name: null, level: 'none' }] }],
+    icons: [icon(1, 'high', ['10']), icon(2, 'none', ['20'], [{
+      ids: ['21', '22'], name: 'n21', icon: '21.png', ncc: 0.7,
+    }])],
+    teams: [{
+      team: 1,
+      members: [{
+        slot: 1, id: '10', name: 'n10', level: 'high', prop: '火',
+      }, {
+        slot: 2, id: null, name: null, level: 'none',
+      }],
+    }],
   };
   assert.deepEqual(candidates(result.icons[1]).map((c) => c.ids), [['20'], ['21', '22']]);
   assert.deepEqual(pickedTeams(result, {}), result.teams);
   const [t] = pickedTeams(result, { '1-2': 1 });
-  assert.deepEqual(t.members[1], { slot: 2, id: '21', name: 'n21', ids: ['21', '22'], level: 'manual' });
+  assert.deepEqual(t.members[1], {
+    slot: 2, id: '21', name: 'n21', ids: ['21', '22'], level: 'manual',
+  });
   assert.equal(t.members[0], result.teams[0].members[0]);
-  assert.deepEqual(teamJson(result, [t]).teams[0].members[0], { slot: 1, id: '10', name: 'n10', level: 'high' });
+  assert.deepEqual(teamJson(result, [t]).teams[0].members[0], {
+    slot: 1, id: '10', name: 'n10', level: 'high',
+  });
 });
