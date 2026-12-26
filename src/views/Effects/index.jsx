@@ -27,6 +27,7 @@ function pruneForSlot(p, used) {
     kinds: p.kinds.filter((k) => used.kinds.has(k)),
     props: p.props.filter((x) => used.props.has(x)),
     states: p.states.filter((x) => used.states.has(x)),
+    needConditions: p.needConditions.filter((t) => used.conditions.has(t)),
     blockedCosts: p.blockedCosts.filter((k) => used.kinds.has(k)),
     boostable: p.slot === 'exas' ? false : p.boostable,
   };
@@ -129,8 +130,11 @@ export default function Effects() {
   };
   const reset = () => write({ ...DEFAULTS, slot: params.slot }, cardId);
   const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-  const filterBy = (slot, kinds) => {
-    set({ slot, kinds });
+  // The segment's conditions come along (蓄積, 連鎖…): its effects lean on them. Properties do not.
+  const filterBy = (slot, kinds, conds) => {
+    set({
+      slot, kinds, needConditions: conds, blockedConditions: params.blockedConditions.filter((t) => !conds.includes(t)),
+    });
     setFolded(true);
   };
 

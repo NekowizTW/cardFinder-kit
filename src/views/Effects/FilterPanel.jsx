@@ -67,6 +67,7 @@ export default function FilterPanel({
   const costs = costKinds(data).filter((k) => used.kinds.has(k));
   const props = PROPERTIES.filter((prop) => prop !== ON_ANSWER && used.props.has(prop));
   const states = dispelStates(data).filter((st) => used.states.has(st));
+  const needs = allConds.filter((t) => used.conditions.has(t));
   const showCosts = [...used.kinds].some((k) => COST_CATEGORIES.includes(vocab.kinds[k]));
   const exas = p.slot === 'exas';
   const blocked = new Set(p.blockedConditions);
@@ -183,6 +184,25 @@ export default function FilterPanel({
           <Hint>性質要出現在選取的效果上；沒選效果時，任一效果有即可。</Hint>
         </>
       )}
+      {needs.length > 0 && (
+        <>
+          <h3>必須具備的條件</h3>
+          <div className="kit-fx-chips">
+            {needs.map((t) => (
+              <Chip
+                key={t}
+                checked={p.needConditions.includes(t)}
+                onChange={() => set(p.needConditions.includes(t)
+                  ? { needConditions: p.needConditions.filter((x) => x !== t) }
+                  : { needConditions: [...p.needConditions, t], blockedConditions: p.blockedConditions.filter((x) => x !== t) })}
+              >
+                {CONDITION_LABELS[t] ?? t}
+              </Chip>
+            ))}
+          </div>
+          <Hint>條件要出現在選取的效果上；沒選效果時，任一效果有即可。勾選的條件在下方「條件」會保持允許。</Hint>
+        </>
+      )}
       {states.length > 0 && (
         <>
           <h3>必須解除的敵方狀態</h3>
@@ -218,7 +238,7 @@ export default function FilterPanel({
       <Hint>取消勾選的條件會被排除。右側數字是目前結果中用到該條件的張數。</Hint>
       <div className="kit-fx-row">
         <button type="button" className="pure-button button-xsmall" onClick={() => set({ blockedConditions: [] })}>全部允許</button>
-        <button type="button" className="pure-button button-xsmall" onClick={() => set({ blockedConditions: allConds })}>只要不需條件的</button>
+        <button type="button" className="pure-button button-xsmall" onClick={() => set({ blockedConditions: allConds, needConditions: [] })}>只要不需條件的</button>
       </div>
       <div className="kit-fx-row">
         <label>
@@ -247,7 +267,9 @@ export default function FilterPanel({
             return (
               <label key={t} className="kit-fx-cond">
                 <span>
-                  <input type="checkbox" checked={!blocked.has(t)} onChange={() => set({ blockedConditions: toggle(p.blockedConditions, t) })} />
+                  <input type="checkbox" checked={!blocked.has(t)} onChange={() => set(blocked.has(t)
+                    ? { blockedConditions: p.blockedConditions.filter((x) => x !== t) }
+                    : { blockedConditions: [...p.blockedConditions, t], needConditions: p.needConditions.filter((x) => x !== t) })} />
                   {` ${CONDITION_LABELS[t] ?? t}`}
                 </span>
                 <span className="n">{n ? `${n} 張` : ''}</span>

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { CARDFINDER_CARD } from '../../screenshot/lib/cardfinder.mjs';
-import { cardView } from '../../effects/lib/filter.mjs';
+import { cardView, conditionTypesOf } from '../../effects/lib/filter.mjs';
 import {
   CardLink, CrystalList, EffChip, ReportLink,
 } from './EffChip';
@@ -37,6 +37,7 @@ export default function CardView({
         </div>
         {view.slots.map((s) => {
           const kinds = [...new Set((s.effects ?? []).map((e) => e.k))];
+          const conds = [...new Set((s.effects ?? []).flatMap(conditionTypesOf))];
           const where = { card: view.id, slot: s.slot, hash: s.hash };
           return (
             <div key={s.slot} className="kit-fx-slot">
@@ -53,7 +54,7 @@ export default function CardView({
               </div>
               <div className="kit-fx-actions">
                 {kinds.length > 0 && (
-                  <button type="button" className="pure-button button-xsmall" onClick={() => onFilter(s.slot, kinds)}>用這段的效果篩選</button>
+                  <button type="button" className="pure-button button-xsmall" onClick={() => onFilter(s.slot, kinds, conds)}>用這段的效果篩選</button>
                 )}
                 {s.effects && <ReportLink meta={meta} context={{ at: 'slot', ...where }} label="回報漏了效果" title="這段敘述有效果沒解析出來" />}
                 {s.sameText.length > 0 && (
