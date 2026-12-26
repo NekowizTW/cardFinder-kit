@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { elementsOf } from '../../effects/format';
-import { cardView, conditionTypesOf } from '../../effects/lib/filter.mjs';
+import { cardView, hasUnconditionalSplit, segmentParams } from '../../effects/lib/filter.mjs';
 import { CARDFINDER_CARD } from '../../screenshot/lib/cardfinder.mjs';
 import {
   CardLink, CrystalList, EffChip, ReportLink,
@@ -60,8 +60,7 @@ export default function CardView({
           </a>
         </div>
         {view.slots.map((s) => {
-          const kinds = [...new Set((s.effects ?? []).map((e) => e.k))];
-          const conds = [...new Set((s.effects ?? []).flatMap(conditionTypesOf))];
+          const full = segmentParams(s, view.prop);
           const where = { card: view.id, slot: s.slot, hash: s.hash };
           const named = s.name ? `「${s.name}」` : '';
           const mech = s.mechanic ? `・${s.mechanic}` : '';
@@ -101,13 +100,24 @@ export default function CardView({
                 )}
               </div>
               <div className="kit-fx-actions">
-                {kinds.length > 0 && (
+                {full.kinds.length > 0 && (
                   <button
                     className="pure-button button-xsmall"
-                    onClick={() => onFilter(s.slot, kinds, conds)}
+                    onClick={() => onFilter(full)}
+                    title="帶入這段的效果、條件、要拆的狀態、性質和卡片主屬性；取消不需要的勾選來放寬"
                     type="button"
                   >
                     用這段的效果篩選
+                  </button>
+                )}
+                {hasUnconditionalSplit(s) && (
+                  <button
+                    className="pure-button button-xsmall"
+                    onClick={() => onFilter(segmentParams(s, view.prop, { unconditional: true }))}
+                    title="只帶入不需條件就會發動的效果：連鎖、HP 門檻等條件，以及只在條件下才有的效果都不帶"
+                    type="button"
+                  >
+                    不含條件
                   </button>
                 )}
                 {s.effects ? (
