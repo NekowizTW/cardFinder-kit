@@ -20,8 +20,9 @@ export default function Layout({ tools }) {
   const { pathname } = useLocation();
   const active = open ? ' active' : '';
 
+  // Tab title: {功能}-cardFinder-kit-NekowizTW, the same pattern as cardFinder ({功能}-cardFinder-NekowizTW).
   React.useEffect(() => {
-    document.title = `黑貓${title}器 - cardFinder-kit`;
+    document.title = [title, 'cardFinder-kit', 'NekowizTW'].filter(Boolean).join('-');
   }, [title]);
 
   return (
