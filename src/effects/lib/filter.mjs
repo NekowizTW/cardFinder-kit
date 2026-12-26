@@ -171,7 +171,7 @@ export function query(data, params) {
     const slots = crystalSlots(card);
     if (p.boostable && (!skill.b || slots === 'no')) continue;
     const row = {
-      id: card[0], name: card[1], prop: card[2], rank: card[3], info: skill.i, hash, era: skill.era, eraBy: skill.eraBy,
+      id: card[0], name: card[1], prop: card[2], ...(card[12]?.p2 ? { prop2: card[12].p2 } : {}), rank: card[3], info: skill.i, hash, era: skill.era, eraBy: skill.eraBy,
       ...(p.slot === 'exas' ? { trigger: data.triggers?.[card[7]]?.c, timing: skill.tm } : {}),
       ...(skill.w ? { mechanic: skill.w } : {}),
       ...(skill.b ? { crystalGroups: skill.b } : {}),
@@ -308,7 +308,9 @@ export function cardView(data, id) {
         cd: details.cd?.[slot],
         ...(slot === 'exas' ? { trigger: data.triggers?.[card[7]]?.c } : {}),
         crystals: crystalsFor(data, { prop: card[2], crystalGroups: skill.b, crystalSlots: slots }),
-        sameText: data.cards.filter((c) => c !== card && c[i] === card[i]).map((c) => ({ id: c[0], name: c[1], prop: c[2], rank: c[3] })),
+        sameText: data.cards.filter((c) => c !== card && c[i] === card[i]).map((c) => ({
+          id: c[0], name: c[1], prop: c[2], ...(c[12]?.p2 ? { prop2: c[12].p2 } : {}), rank: c[3],
+        })),
       };
     }),
   };
