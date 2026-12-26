@@ -19,10 +19,13 @@ $wide: 1024px;
 
 .kit-fx.busy .kit-fx-results { opacity: .45; transition: opacity .2s; }
 
+// --fx-panel-max is set from the panel's position (index.jsx): below the header at the top of the page, so it
+// never runs past the bottom of the window.
 .kit-fx-panel {
   position: sticky;
-  top: 0;
-  max-height: 100vh;
+  top: 8px;
+  box-sizing: border-box;
+  max-height: var(--fx-panel-max, calc(100vh - 16px));
   overflow-y: auto;
   border-left: 1px solid $line;
   padding: 8px 4px 24px 14px;

@@ -66,6 +66,7 @@ export default function Effects() {
   const [panelOpen, setPanelOpen] = React.useState(false);
   const [folded, setFolded] = React.useState(false);
   const slotChanged = React.useRef(false);
+  const panel = React.useRef(null);
 
   const write = (p, card) => {
     const q = filterQuery(p, DEFAULTS);
@@ -89,6 +90,30 @@ export default function Effects() {
   }, [ready, data, parts, params]);
   if (view) last.current = view;
   const shown = view ?? last.current;
+
+  // The sticky panel starts below the header until the page scrolls; fit it to the window from where it is.
+  React.useEffect(() => {
+    const el = panel.current;
+    if (!el) return undefined;
+    let frame = 0;
+    const fit = () => {
+      frame = 0;
+      const top = Math.max(el.getBoundingClientRect().top, 8);
+      // Near the end of the page the results stop and the footer comes up: end with the results so the
+      // sticky panel isn't pushed up out of view.
+      const bottom = Math.min(window.innerHeight, el.parentElement.getBoundingClientRect().bottom) - 8;
+      el.style.setProperty('--fx-panel-max', `${Math.max(bottom - top, 200)}px`);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(fit); };
+    fit();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [Boolean(shown)]);
 
   React.useEffect(() => {
     if (!view || !slotChanged.current) return;
@@ -146,7 +171,7 @@ export default function Effects() {
           {result.pending.length > 0 && <Pending data={data} result={result} onOpen={openCard} />}
         </div>
       </div>
-      <aside className={`kit-fx-panel${panelOpen ? ' open' : ''}`} aria-label="篩選條件">
+      <aside ref={panel} className={`kit-fx-panel${panelOpen ? ' open' : ''}`} aria-label="篩選條件">
         <FilterPanel
           data={data}
           used={shown.used}
