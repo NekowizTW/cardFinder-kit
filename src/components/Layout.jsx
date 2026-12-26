@@ -65,7 +65,7 @@ export default function Layout({ tools }) {
         <div className="footer">
           <div className="legal pure-g">
             <div className="pure-u-1">
-              <p className="legal-license">圖示資料衍生自黑貓 wikia（Fandom），遵照其授權；截圖只在瀏覽器內處理，不會上傳。</p>
+              <p className="legal-license">{handle.legal}</p>
             </div>
           </div>
         </div>
