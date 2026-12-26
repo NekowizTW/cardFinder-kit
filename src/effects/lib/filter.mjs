@@ -95,6 +95,35 @@ export const conditionTypesOf = (e) => [
   ...(e.team ? [TEAM_TARGET] : []),
 ];
 
+// Fires with no condition met: a stepped effect counts when it has a base below its first step.
+const firesAlways = (e) => e.c.length === 0 && !(e.tr && e.b === undefined);
+const uniq = (xs) => [...new Set(xs)];
+
+// What 「用這段的效果篩選」 sets: the segment's kinds, the conditions they lean on, the states its
+// dispels remove, its listed properties and the card's own element, so the results start at this
+// card and its look-alikes and unticking a box widens them. unconditional keeps only the effects
+// that fire with no condition and needs no condition.
+export function segmentParams(segment, element, { unconditional = false } = {}) {
+  const all = segment.effects ?? [];
+  const effects = unconditional ? all.filter(firesAlways) : all;
+  return {
+    slot: segment.slot,
+    kinds: uniq(effects.map((e) => e.k)),
+    needConditions: unconditional ? [] : uniq(effects.flatMap(conditionTypesOf)),
+    states: uniq(effects.flatMap((e) => (e.k === DISPEL ? e.s ?? [] : []))),
+    props: uniq(effects.flatMap((e) => e.p ?? [])).filter((p) => PROPERTIES.includes(p)),
+    cardElements: element ? [element] : [],
+  };
+}
+
+// Whether the unconditional filter is worth its own button: it keeps some effect and differs from
+// the full one.
+export function hasUnconditionalSplit(segment) {
+  const bare = segmentParams(segment, null, { unconditional: true });
+  return bare.kinds.length > 0
+    && JSON.stringify(bare) !== JSON.stringify(segmentParams(segment, null));
+}
+
 // A stepped value ("效果值：12，20次以上：21") gives the base below the first step and each step from its
 // count on. A step counts only when its condition is allowed and, for chain, within the chain
 // limit.

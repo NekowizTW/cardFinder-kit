@@ -149,13 +149,13 @@ export default function Effects() {
   };
   const reset = () => write({ ...DEFAULTS, slot: params.slot }, cardId);
   const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-  // The segment's conditions come along (蓄積, 連鎖…): its effects lean on them. Properties do not.
-  const filterBy = (slot, kinds, conds) => {
+  // A segment's filter (segmentParams) replaces the effect, state, property and element picks; the
+  // conditions it needs stay allowed.
+  const filterBy = (segment) => {
     set({
-      slot,
-      kinds,
-      needConditions: conds,
-      blockedConditions: params.blockedConditions.filter((t) => !conds.includes(t)),
+      ...segment,
+      blockedConditions: params.blockedConditions
+        .filter((t) => !segment.needConditions.includes(t)),
     });
     setFolded(true);
   };
