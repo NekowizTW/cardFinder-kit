@@ -108,13 +108,13 @@ export default function ShotCard({
           <div className="kit-flip-note">
             {run.regions.length > 0 && <span className="kit-tag">{`已框 ${run.regions.length} 個`}</span>}
             {run.n > 0 && <span className="kit-tag">{`固定 ${run.n} 張`}</span>}
-            {run.flip && <span className="kit-flip-on">法則反轉：開</span>}
+            {run.flip ? <span className="kit-flip-on">法則反轉：開</span> : null}
             固定張數與「法則反轉」（戰鬥中人物圖上下顛倒、外框不變）都在框選畫面設定。
           </div>
         </div>
       </div>
       <div className="kit-result">
-        {out.busy && (
+        {out.busy ? (
           <>
             <div className="kit-busy-row">
               <Busy since={out.busy}>{run.regions.length ? '依框選重新辨識中…' : '辨識中…'}</Busy>
@@ -122,36 +122,36 @@ export default function ShotCard({
             </div>
             <p className="small">多張截圖會依序處理。辨識中不能改設定；覺得會讀錯就先取消，再框選。</p>
           </>
-        )}
-        {out.needFrame && (
+        ) : null}
+        {out.needFrame ? (
           <p className="kit-need-frame">
             戰鬥畫面不會自動找頭像：請按「框選」框住隊伍的頭像（預設 5 張）；人物圖上下顛倒時，在框選畫面勾選「法則反轉」。
             {' '}
             <button type="button" className="pure-button pure-button-primary button-small" disabled={!bmp} onClick={() => setEditing(true)}>框選</button>
           </p>
-        )}
-        {(out.cancelled || out.error) && (
+        ) : null}
+        {(out.cancelled || out.error) ? (
           <p>
             {out.cancelled ? '已取消。可以用「框選」重新框，或直接重新辨識。' : `失敗：${out.error}`}
             {' '}
             <button type="button" className="pure-button button-small" onClick={rerun}>重新辨識</button>
           </p>
-        )}
-        {result && bmp && (
+        ) : null}
+        {result && bmp ? (
           <>
             <div className="kit-meta">
               {`${result.size.join('×')} · 判定版面：`}
               <b>{SCREEN[result.screen]}</b>
               {` · ${result.icons.length} 個頭像 · 解碼 ${t.decodeMs} ms、定位 ${t.locateMs} ms、辨識 ${t.identifyMs} ms、數字 ${t.digitsMs} ms（合計 ${t.decodeMs + t.totalMs} ms）`}
             </div>
-            {doubtful && (
+            {doubtful ? (
               <div className="kit-flip-hint">
                 大多數頭像認不出來，這張可能不是工具認得的畫面。請按「框選」框住要辨識的頭像；
                 如果人物圖上下顛倒（戰鬥中的「法則反轉」），記得在框選畫面勾選「法則反轉」。
                 {' '}
                 <button type="button" className="pure-button button-warning button-small" onClick={() => setEditing(true)}>框選</button>
               </div>
-            )}
+            ) : null}
             <p className="small">認錯的卡可在「卡片」的下拉選單改選其他候選卡。</p>
             {teams.map((tm) => (
               <React.Fragment key={tm.team}>
@@ -162,9 +162,9 @@ export default function ShotCard({
             <p><button type="button" className="pure-button button-small" onClick={() => navigator.clipboard.writeText(json)}>複製 JSON</button></p>
             <textarea className="kit-json" readOnly value={json} />
           </>
-        )}
+        ) : null}
       </div>
-      {editing && (
+      {editing ? (
         <FrameEditor
           bmp={bmp}
           result={result ?? NO_RESULT}
@@ -175,7 +175,7 @@ export default function ShotCard({
           onCancel={() => setEditing(false)}
           onDone={(regions, flip, n) => { setEditing(false); setRun({ regions, flip, n }); }}
         />
-      )}
+      ) : null}
     </div>
   );
 }

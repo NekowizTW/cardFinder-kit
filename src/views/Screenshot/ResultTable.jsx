@@ -49,7 +49,7 @@ export default function ResultTable({
                 <td className="kit-c-card">
                   <select className="kit-pick" value={i} onChange={(e) => onPick(team.team, m.slot, +e.target.value)}>
                     {cands.map((c, k) => (
-                      <option key={k} value={k}>
+                      <option key={c.icon ?? 'none'} value={k}>
                         {`${c.ids.join('/')} ${c.name ?? '（無）'}${k ? `（NCC ${c.ncc}）` : ''}`}
                       </option>
                     ))}
@@ -71,12 +71,12 @@ export default function ResultTable({
           })}
         </tbody>
       </table>
-      {doubtful && (
+      {doubtful ? (
         <p className="kit-legend">
           <span className="kit-num kit-check">123</span>
           {` 橘框的數字可能讀錯（字形相似度低於 ${DIGIT_CHECK}），請對照截圖確認。`}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

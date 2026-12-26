@@ -8,7 +8,7 @@ export function EffChip({ e, hit }) {
   return (
     <span className={`kit-fx-eff${hit ? ' hit' : ''}`} title={e.t}>
       {label}
-      {conds && <span className="c">{` ${conds}`}</span>}
+      {conds ? <span className="c">{` ${conds}`}</span> : null}
     </span>
   );
 }
@@ -24,6 +24,8 @@ export function ReportLink({
   );
 }
 
+// Odd pieces are the matches; the split never changes for a given text.
+// eslint-disable-next-line react/no-array-index-key
 const Pieces = ({ pieces }) => pieces.map((s, i) => (i % 2 ? <mark key={i}>{s}</mark> : s));
 
 // Skill text with the matched effects' source marked; the wiki editors' notes after "//" on their own lines.
@@ -33,6 +35,7 @@ export function SkillText({ info, hits = [] }) {
     <>
       <Pieces pieces={main} />
       {notes.map((n, i) => (
+        // eslint-disable-next-line react/no-array-index-key -- a fixed list from the data, never reordered
         <div key={i} className="kit-fx-wiki-note">
           wiki 補充：
           <Pieces pieces={n} />
@@ -51,8 +54,8 @@ export function CrystalList({ list, unconfirmed, report = null }) {
         {`可強化的結晶 ${list.length} 個${bonus ? `（★ 主屬性加成 ${bonus} 個）` : ''}${unconfirmed ? '・SS 最終進化，能否裝結晶未確認' : ''}`}
       </summary>
       <ul>
-        {list.map((c, i) => (
-          <li key={i} title={c.t} className={c.bonus ? 'bonus' : undefined}>
+        {list.map((c) => (
+          <li key={`${c.group}:${c.n}`} title={c.t} className={c.bonus ? 'bonus' : undefined}>
             {`${c.bonus ? '★' : ''}${c.n}${c.ally ? '（強化隊友）' : ''}${c.t !== c.n ? `：${c.t}` : ''}`}
           </li>
         ))}

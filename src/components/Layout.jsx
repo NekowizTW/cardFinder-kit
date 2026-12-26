@@ -52,7 +52,8 @@ export default function Layout({ tools }) {
           </ul>
         </div>
       </div>
-      <div id="main" onClick={() => open && setOpen(false)}>
+      {/* A tap on the page closes the menu on narrow screens; the menu button does the same for the keyboard. */}
+      <div id="main" role="presentation" onClick={() => open && setOpen(false)}>
         <div className="header">
           <h1>
             黑貓

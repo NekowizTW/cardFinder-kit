@@ -45,13 +45,13 @@ export default function CardFinderLinks({ result, team }) {
           {list(i + 1, (c) => ids.map((v, j) => (j === i ? c : v)))}
         </div>
       )))}
-      {hasHelper && !helper && (
+      {hasHelper && !helper ? (
         <div>
           幫手不確定（先不放）
           {cands(6).length > 0 && '，候選：'}
           {list(6, () => ids)}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

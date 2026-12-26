@@ -87,7 +87,7 @@ export default function FilterPanel({
           </select>
         </label>
         <button type="button" className="pure-button button-xsmall kit-fx-push" onClick={reset}>清除篩選</button>
-        {onClose && <button type="button" className="pure-button button-xsmall kit-fx-panel-close" onClick={onClose}>收起</button>}
+        {onClose ? <button type="button" className="pure-button button-xsmall kit-fx-panel-close" onClick={onClose}>收起</button> : null}
       </div>
       <div className="kit-fx-row">
         <span>卡片屬性</span>
@@ -136,7 +136,7 @@ export default function FilterPanel({
         );
       })}
 
-      {showCosts && (
+      {showCosts ? (
         <>
           <h2>排除代價</h2>
           <Hint>勾選的代價，技能只要有就排除（包括連鎖夠了才自動消耗的）。</Hint>
@@ -144,7 +144,7 @@ export default function FilterPanel({
             {costs.map((k) => <Chip key={k} checked={p.blockedCosts.includes(k)} onChange={() => set({ blockedCosts: toggle(p.blockedCosts, k) })}>{k}</Chip>)}
           </div>
         </>
-      )}
+      ) : null}
 
       <h2>效果細節</h2>
       <Hint>套用在符合的效果上。</Hint>
@@ -227,7 +227,7 @@ export default function FilterPanel({
           <Hint>選了多個狀態時，技能要能全部解除。</Hint>
         </>
       )}
-      {showValue && (
+      {showValue ? (
         <div className="kit-fx-row">
           <label>
             單位
@@ -242,12 +242,12 @@ export default function FilterPanel({
             <NumberField value={p.minValue} step="any" onChange={(minValue) => set({ minValue })} />
           </label>
         </div>
-      )}
-      {result?.valueStats && (
+      ) : null}
+      {result?.valueStats ? (
         <Hint>
           {`目前結果的${unitLabel(p.kinds, result.valueStats.unit)}數值：最小 ${result.valueStats.min}、中位 ${result.valueStats.median}、最大 ${result.valueStats.max}（${result.valueStats.n} 張）`}
         </Hint>
-      )}
+      ) : null}
 
       <h2>條件</h2>
       <Hint>取消勾選的條件會被排除。右側數字是目前結果中用到該條件的張數。</Hint>
@@ -284,7 +284,8 @@ export default function FilterPanel({
                 <span>
                   <input type="checkbox" checked={!blocked.has(t)} onChange={() => set(blocked.has(t)
                     ? { blockedConditions: p.blockedConditions.filter((x) => x !== t) }
-                    : { blockedConditions: [...p.blockedConditions, t], needConditions: p.needConditions.filter((x) => x !== t) })} />
+                    : { blockedConditions: [...p.blockedConditions, t], needConditions: p.needConditions.filter((x) => x !== t) })}
+                  />
                   {` ${CONDITION_LABELS[t] ?? t}`}
                 </span>
                 <span className="n">{n ? `${n} 張` : ''}</span>

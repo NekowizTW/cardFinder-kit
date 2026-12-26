@@ -22,7 +22,7 @@ function SkillCell({ data, row, hits }) {
   if (row.timing) duration = `・持續：${row.timing === 'trigger' ? '達成條件期間' : `${row.timing} 回合`}`;
   return (
     <>
-      {row.mechanic && <div className="kit-fx-hint">{`機制：${row.mechanic}`}</div>}
+      {row.mechanic ? <div className="kit-fx-hint">{`機制：${row.mechanic}`}</div> : null}
       {row.trigger !== undefined && <div className="kit-fx-hint">{`發動條件：${row.trigger || '（wiki 未填）'}${duration}`}</div>}
       <SkillText info={row.info} hits={hits} />
       <CrystalList list={crystalsFor(data, row)} unconfirmed={row.crystalSlots === 'unconfirmed'} />
@@ -67,6 +67,7 @@ export default function Results({
                 </td>
                 <td data-label="效果">
                   {row.effects.map((e, i) => (
+                    // eslint-disable-next-line react/no-array-index-key -- a fixed list from the data, never reordered
                     <EffChip key={i} e={e} hit={hitSet.has(e)} />
                   ))}
                   {(row.hints ?? []).map((h) => <span key={h} className="kit-fx-badge">{HINT_LABEL[h] ?? h}</span>)}

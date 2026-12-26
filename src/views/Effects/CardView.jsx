@@ -47,6 +47,7 @@ export default function CardView({
               <div>{s.info}</div>
               <div>
                 {s.effects ? s.effects.map((e, i) => (
+                  // eslint-disable-next-line react/no-array-index-key -- a fixed list from the data, never reordered
                   <React.Fragment key={i}>
                     <EffChip e={e} />
                     <ReportLink meta={meta} context={{ at: 'chip', ...where, eff: i, kind: e.k }} title="回報這個效果解析錯了" />
@@ -57,7 +58,7 @@ export default function CardView({
                 {kinds.length > 0 && (
                   <button type="button" className="pure-button button-xsmall" onClick={() => onFilter(s.slot, kinds, conds)}>用這段的效果篩選</button>
                 )}
-                {s.effects && <ReportLink meta={meta} context={{ at: 'slot', ...where }} label="回報漏了效果" title="這段敘述有效果沒解析出來" />}
+                {s.effects ? <ReportLink meta={meta} context={{ at: 'slot', ...where }} label="回報漏了效果" title="這段敘述有效果沒解析出來" /> : null}
                 {s.sameText.length > 0 && (
                   <details>
                     <summary>{`同一段${s.label}的其他卡 ${s.sameText.length} 張`}</summary>

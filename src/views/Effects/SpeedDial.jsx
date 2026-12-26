@@ -27,7 +27,7 @@ export default function SpeedDial({ onFilters, onReset, onTop }) {
   ];
   return (
     <div className={`kit-fx-dial${open ? ' open' : ''}`}>
-      {open && (
+      {open ? (
         <ul>
           {actions.map((a) => (
             <li key={a.key}>
@@ -46,7 +46,7 @@ export default function SpeedDial({ onFilters, onReset, onTop }) {
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
       <button type="button" className="kit-fx-dial-main" aria-expanded={open} aria-label={open ? '收起動作' : '更多動作'} onClick={() => setOpen(!open)}>
         <Icon name="more" />
       </button>

@@ -161,7 +161,7 @@ export default function Effects() {
         {loading.length > 0 && (
           <div className="kit-fx-loading"><Busy>{`載入中：${loading.join('、')}…`}</Busy></div>
         )}
-        {cardId && parts.has('card') && (
+        {cardId && parts.has('card') ? (
           <CardView
             data={data}
             id={cardId}
@@ -171,7 +171,7 @@ export default function Effects() {
             onFilter={filterBy}
             onOpen={openCard}
           />
-        )}
+        ) : null}
         <p className="kit-fx-summary" aria-live="polite">
           {`符合 ${result.matched.length} 張${pendingNote}。搜尋範圍：有 ${SLOT_NAME[shown.params.slot]} 的卡片 ${result.withSlot} 張（篩選 ${shown.ms} ms）`}
         </p>
@@ -195,7 +195,7 @@ export default function Effects() {
           onClose={() => setPanelOpen(false)}
         />
       </aside>
-      {panelOpen && <div className="kit-fx-backdrop" onClick={() => setPanelOpen(false)} aria-hidden="true" />}
+      {panelOpen ? <div className="kit-fx-backdrop" onClick={() => setPanelOpen(false)} aria-hidden="true" /> : null}
       <SpeedDial
         onFilters={() => setPanelOpen(true)}
         onReset={reset}
