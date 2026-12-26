@@ -66,7 +66,7 @@ pnpm test       # node --test src/
 - 網址是 kit 的格式：`#/effects?slot=ss&kinds=回復`，卡片頁 `#/effects?card=<卡號>`。cardFinder 目前連到 skill-parser-dev 的 `?card=<卡號>`，改連 kit 要另外改 cardFinder。
 - 狀態只放在網址參數，結果用 `useMemo` 從資料和條件算出來，不用 Redux／Zustand。資料（全部載入約 47 MB）留在 `useEffectsData.js` 的模組裡，不放進 React state。
 - 切換技能種類時，等該段資料載入後才拿掉新技能用不到的條件（效果、性質、解除狀態、代價；EXAS 取消「只看有結晶可強化的技能」）。載入期間顯示上一次的結果（變淡）。
-- 時代選單和每列的 hash 只在 `pnpm dev` 出現（抽查用）。
+- 抽查工具（時代選單、每列的 hash）不搬進 kit，留在 cardFinderV2 的 `web/` 開發頁；網址帶 `era` 也不會套用。
 
 ## 隱私與網路請求
 

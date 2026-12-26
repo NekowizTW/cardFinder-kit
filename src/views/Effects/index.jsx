@@ -14,7 +14,8 @@ import SpeedDial from './SpeedDial';
 
 import '../../assets/scss/effects.scss';
 
-const DEFAULTS = defaultParams();
+// The era filter is cardFinderV2's spot-check tool and stays there: not offered, not read from the URL.
+const { era, ...DEFAULTS } = defaultParams();
 const SLOT_NAME = {
   as: 'AS', as2: 'AS2', ss: 'SS', ss2: 'SS2', exas: 'EXAS',
 };

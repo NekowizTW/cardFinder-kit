@@ -6,7 +6,6 @@ import {
   conditionTypesByGroup, costKinds, dispelStates, kindsByCategory,
 } from '../../effects/lib/filter.mjs';
 
-const DEV = import.meta.env.DEV;
 const SLOTS = [['as', 'AS'], ['as2', 'AS2（L 化後）'], ['ss', 'SS'], ['ss2', 'SS2（L 化後）'], ['exas', 'EXAS']];
 const ELEMENTS = ['火', '水', '雷', '光', '闇'];
 const SCOPES = [['single', '單體'], ['all', '全體'], ['adjacent', '鄰近'], ['self', '自身']];
@@ -93,18 +92,6 @@ export default function FilterPanel({
         onChange={(ev) => set({ text: ev.target.value })}
         placeholder="卡名、技能敘述或技能種類（例如：融合、爆裂連鎖；也會搜尋尚未解析的卡片）"
       />
-      {DEV && (
-        <div className="kit-fx-row">
-          <label>
-            時代（抽查用）
-            {' '}
-            <select value={p.era} onChange={(ev) => set({ era: ev.target.value })}>
-              <option value="">不限</option>
-              {Object.entries(vocab.eras).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
-          </label>
-        </div>
-      )}
 
       <h2>效果</h2>
       <Hint>勾選多個效果時，技能必須全部具備。數字是加選後會得到的張數。</Hint>

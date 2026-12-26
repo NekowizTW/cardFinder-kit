@@ -1,20 +1,12 @@
 import React from 'react';
 
 import {
-  ERA_BY, HINT_LABEL, LIMIT,
+  HINT_LABEL, LIMIT,
 } from '../../effects/format';
 import { crystalsFor } from '../../effects/lib/filter.mjs';
 import {
   CardLink, CrystalList, EffChip, ReportLink, SkillText,
 } from './EffChip';
-
-// Spot-check line (時代, hash): local dev page only; players report problems instead.
-const DEV = import.meta.env.DEV;
-function EraLine({ row }) {
-  if (!DEV || !row.era) return null;
-  const by = (row.eraBy ?? '').split('+').map((b) => ERA_BY[b] ?? b).join('＋');
-  return <div className="kit-fx-hint" title={`hash ${row.hash}`}>{`${row.era}・${by}・${row.hash}`}</div>;
-}
 
 function CardCell({ row, onOpen }) {
   return (
@@ -33,7 +25,6 @@ function SkillCell({ data, row, hits }) {
       {row.mechanic && <div className="kit-fx-hint">{`機制：${row.mechanic}`}</div>}
       {row.trigger !== undefined && <div className="kit-fx-hint">{`發動條件：${row.trigger || '（wiki 未填）'}${duration}`}</div>}
       <SkillText info={row.info} hits={hits} />
-      <EraLine row={row} />
       <CrystalList list={crystalsFor(data, row)} unconfirmed={row.crystalSlots === 'unconfirmed'} />
     </>
   );

@@ -13,8 +13,6 @@ export const kindLabel = (k) => (k.startsWith('other:') ? k.slice(6) : k);
 
 export const HINT_LABEL = { neighbor: '相鄰', 'neighbor-rate-down': '降低相鄰倍率', 'not-stealable': '不可盜取', note: '補充', wiki: '含 wiki 補充' };
 
-export const ERA_BY = { style: '格式', cardId: '卡片編號', collabId: '合作卡編號', features: '特徵推斷', manual: '人工' };
-
 // Short names for chips; the condition list keeps the full CONDITION_LABELS wording.
 const CHIP_NAMES = { gauge: '計量表', teamElementCount: '隊伍屬性數', teamMainElementCount: '隊伍主屬性數', teamBreedCount: '隊伍種族數', teamComposition: '符合條件的隊友數' };
 // What a counter counts, short: "任務中累計承受傷害次數" → 承受傷害次數. Amounts (傷害量, 回復量) are 蓄積.
