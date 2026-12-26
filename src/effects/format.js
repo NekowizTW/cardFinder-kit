@@ -9,6 +9,9 @@ const UNIT_LABEL = { rate: '倍率（%）', percent: '%', flat: '點', multiplie
 const KIND_UNIT_LABEL = { 減輕傷害: { percent: '百分比減傷（%）', flat: '定值減傷（點）' } };
 export const unitLabel = (kinds, u) => (kinds.length === 1 && KIND_UNIT_LABEL[kinds[0]]?.[u]) || UNIT_LABEL[u] || u;
 
+// Main element, then the sub element as the card view writes it: 雷／闇.
+export const elementsOf = (c) => c.prop + (c.prop2 ? `／${c.prop2}` : '');
+
 export const kindLabel = (k) => (k.startsWith('other:') ? k.slice(6) : k);
 
 export const HINT_LABEL = { neighbor: '相鄰', 'neighbor-rate-down': '降低相鄰倍率', 'not-stealable': '不可盜取', note: '補充', wiki: '含 wiki 補充' };

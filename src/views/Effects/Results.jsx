@@ -1,7 +1,7 @@
 import React from 'react';
 
 import {
-  HINT_LABEL, LIMIT,
+  HINT_LABEL, LIMIT, elementsOf,
 } from '../../effects/format';
 import { crystalsFor } from '../../effects/lib/filter.mjs';
 import {
@@ -12,7 +12,7 @@ function CardCell({ row, onOpen }) {
   return (
     <>
       <CardLink id={row.id} name={row.name} onOpen={onOpen} />
-      <div className="kit-fx-meta">{`${row.id}・${row.prop}・${row.rank}`}</div>
+      <div className="kit-fx-meta">{`${row.id}・${elementsOf(row)}・${row.rank}`}</div>
     </>
   );
 }

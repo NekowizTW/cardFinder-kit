@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { CARDFINDER_CARD } from '../../screenshot/lib/cardfinder.mjs';
+import { elementsOf } from '../../effects/format';
 import { cardView, conditionTypesOf } from '../../effects/lib/filter.mjs';
 import {
   CardLink, CrystalList, EffChip, ReportLink,
@@ -64,7 +65,7 @@ export default function CardView({
                       <React.Fragment key={c.id}>
                         {i > 0 && '、'}
                         <CardLink id={c.id} name={c.name} onOpen={onOpen} />
-                        {`（${c.id}・${c.prop}・${c.rank}）`}
+                        {`（${c.id}・${elementsOf(c)}・${c.rank}）`}
                       </React.Fragment>
                     ))}
                   </details>
