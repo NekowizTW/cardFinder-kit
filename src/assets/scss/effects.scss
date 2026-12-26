@@ -38,7 +38,7 @@ $wide: 1024px;
 .kit-fx-panel-close, .kit-fx-backdrop { display: none; }
 
 
-@media (max-width: $wide - 1px) {
+@media (max-width: #{$wide - 1px}) {
   .kit-fx { grid-template-columns: minmax(0, 1fr); }
   .kit-fx-panel {
     position: fixed;
