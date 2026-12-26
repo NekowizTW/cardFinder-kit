@@ -37,6 +37,9 @@ export const GROUP_LABELS = {
 
 export const defaultParams = () => ({
   slot: 'as',
+  // The card's own element (主屬性); withSub also lets the sub element match. Not the effect target (element).
+  cardElements: [],
+  withSub: false,
   kinds: [],
   element: '',
   scope: '',
@@ -162,6 +165,7 @@ export function query(data, params) {
     withSlot += 1;
     const skill = data.skills[hash];
     // Players know skills by type ("融合", "爆裂連鎖", "提昇"), which only the wiki skill type names.
+    if (p.cardElements.length && !p.cardElements.includes(card[2]) && !(p.withSub && p.cardElements.includes(card[12]?.p2))) continue;
     if (needle && !skill.i.includes(needle) && !card[1].includes(needle) && !skill.w?.includes(needle)) continue;
     if (p.era && skill.era !== p.era) continue;
     const slots = crystalSlots(card);
