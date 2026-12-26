@@ -16,7 +16,7 @@
 ```sh
 pnpm install
 pnpm dev        # http://localhost:5173/
-pnpm test       # node --test src/（只用合成資料，不需要其他資料夾）
+pnpm test       # node --test（只用合成資料，不需要其他資料夾）
 pnpm lint       # ESLint：cardFinder 的設定，加上 kit 需要的幾條例外（見 eslint.config.mjs）
 ```
 
