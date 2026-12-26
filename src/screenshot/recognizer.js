@@ -4,19 +4,19 @@
 // so the page keeps working offline once loaded).
 // call(msg) -> { promise, cancel }; the promise resolves with the worker's reply, or { cancelled: true }.
 
-// Icon DB location: VITE_KIT_DATA (e.g. a Cloudflare dev bucket, needs CORS) or the dev server's local copy.
-// Samples are the user's own screenshots and always come from the local copy.
-const LOCAL = new URL('webdemo-data/screenshot-team/', document.baseURI).href;
-const DATA = import.meta.env.VITE_KIT_DATA ? new URL(import.meta.env.VITE_KIT_DATA, document.baseURI).href : LOCAL;
+import { DATA_FETCH, dataUrl, localDataUrl } from '../data';
+
+// Icon DB location: screenshot-team/ under the data root (src/data.js).
+const DB = (file) => dataUrl(`screenshot-team/${file}`);
 
 let data = null; // Promise<{ meta, bin, digits, fetchMs }>, downloaded once
 const loadData = () => {
   data ??= (async () => {
     const t0 = performance.now();
     const [meta, bin, digits] = await Promise.all([
-      fetch(`${DATA}icons.json`).then((r) => { if (!r.ok) throw new Error('icons.json'); return r.json(); }),
-      fetch(`${DATA}icons.bin`).then((r) => { if (!r.ok) throw new Error('icons.bin'); return r.arrayBuffer(); }),
-      fetch(`${DATA}digits.json`).then((r) => (r.ok ? r.json() : null)),
+      fetch(DB('icons.json'), DATA_FETCH).then((r) => { if (!r.ok) throw new Error('icons.json'); return r.json(); }),
+      fetch(DB('icons.bin'), DATA_FETCH).then((r) => { if (!r.ok) throw new Error('icons.bin'); return r.arrayBuffer(); }),
+      fetch(DB('digits.json'), DATA_FETCH).then((r) => (r.ok ? r.json() : null)),
     ]);
     return { meta, bin, digits, fetchMs: Math.round(performance.now() - t0) };
   })();
@@ -70,4 +70,4 @@ export function call(msg) {
   return { promise, cancel: () => cancel(job) };
 }
 
-export const samplesUrl = (file = 'manifest.json') => `${LOCAL}samples/${file}`;
+export const samplesUrl = (file = 'manifest.json') => localDataUrl(`screenshot-team/samples/${file}`);

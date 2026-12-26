@@ -1,24 +1,21 @@
 import React from 'react';
 
-import coreUrl from '@effects-data/core.json?url';
-import detailsUrl from '@effects-data/card-details.json?url';
-import as2Url from '@effects-data/skills-as2.json?url';
-import asUrl from '@effects-data/skills-as.json?url';
-import exasUrl from '@effects-data/skills-exas.json?url';
-import ss2Url from '@effects-data/skills-ss2.json?url';
-import ssUrl from '@effects-data/skills-ss.json?url';
-
+import { DATA_FETCH, dataUrl } from '../data';
 import { createLoader } from './lib/loader.mjs';
+
+// effects-filter/ under the data root (src/data.js).
+const file = (name) => dataUrl(`effects-filter/${name}.json`);
+const SLOTS = ['as', 'as2', 'ss', 'ss2', 'exas'];
 
 // One loader for the page's lifetime: each part downloads once, and the data object is filled in place.
 let labels = [];
 const listeners = new Set();
 const loader = createLoader({
-  core: coreUrl, slots: { as: asUrl, as2: as2Url, ss: ssUrl, ss2: ss2Url, exas: exasUrl }, details: detailsUrl,
+  core: file('core'), slots: Object.fromEntries(SLOTS.map((s) => [s, file(`skills-${s}`)])), details: file('card-details'),
 }, (next) => {
   labels = next;
   listeners.forEach((l) => l());
-});
+}, DATA_FETCH);
 
 // What the view needs: the skills of `slot`, plus every slot and the card details when a card is open.
 // ready says whether that has arrived; data stays the same object, so `parts` changes when a part lands.
