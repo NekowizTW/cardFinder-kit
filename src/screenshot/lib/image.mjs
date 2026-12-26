@@ -43,7 +43,16 @@ function at(s, W, x, y) {
 
 // Area-average RGB of region [fx0,fx1) x [fy0,fy1) (fractions of the box x, y, s) on a gw x gh
 // grid. Returns Float32Array(gw * gh * 3), interleaved RGB.
-export function sampleBox(ii, x, y, s, [fx0, fy0, fx1, fy1], gw, gh, out = new Float32Array(gw * gh * 3)) {
+export function sampleBox(
+  ii,
+  x,
+  y,
+  s,
+  [fx0, fy0, fx1, fy1],
+  gw,
+  gh,
+  out = new Float32Array(gw * gh * 3),
+) {
   const { w, h, S } = ii;
   const W = w + 1;
   const X0 = x + fx0 * s;
@@ -69,7 +78,8 @@ export function sampleBox(ii, x, y, s, [fx0, fy0, fx1, fy1], gw, gh, out = new F
       const o = (j * gw + i) * 3;
       for (let c = 0; c < 3; c++) {
         const t = S[c];
-        out[o + c] = (at(t, W, xb, yb) - at(t, W, xa, yb) - at(t, W, xb, ya) + at(t, W, xa, ya)) / A;
+        const boxSum = at(t, W, xb, yb) - at(t, W, xa, yb) - at(t, W, xb, ya) + at(t, W, xa, ya);
+        out[o + c] = boxSum / A;
       }
     }
   }
@@ -111,7 +121,9 @@ export function prepare(image) {
   }
   const { w, h, data } = img;
   const gray = new Float32Array(w * h);
-  for (let i = 0; i < w * h; i++) gray[i] = 0.299 * data[4 * i] + 0.587 * data[4 * i + 1] + 0.114 * data[4 * i + 2];
+  for (let i = 0; i < w * h; i++) {
+    gray[i] = 0.299 * data[4 * i] + 0.587 * data[4 * i + 1] + 0.114 * data[4 * i + 2];
+  }
   return {
     w, h, data, gray, ii: integral(img), scale,
   };

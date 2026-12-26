@@ -12,7 +12,10 @@ export function md5(str) {
   words[n >> 2] |= 0x80 << ((n % 4) * 8);
   words[words.length - 2] = n * 8;
   const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
-  const K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0);
+  const K = Array.from(
+    { length: 64 },
+    (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0,
+  );
   let a0 = 0x67452301;
   let b0 = 0xefcdab89;
   let c0 = 0x98badcfe;
@@ -51,11 +54,14 @@ export function md5(str) {
     c0 = (c0 + c) >>> 0;
     d0 = (d0 + d) >>> 0;
   }
-  return [a0, b0, c0, d0].map((v) => Array.from({ length: 4 }, (_, i) => ((v >>> (8 * i)) & 255).toString(16).padStart(2, '0')).join('')).join('');
+  const byteHex = (v, i) => ((v >>> (8 * i)) & 255).toString(16).padStart(2, '0');
+  const wordHex = (v) => [0, 1, 2, 3].map((i) => byteHex(v, i)).join('');
+  return [a0, b0, c0, d0].map(wordHex).join('');
 }
 
 export function wikiIconUrl(filename) {
   const f = filename ? filename[0].toUpperCase() + filename.slice(1) : '';
   const h = md5(f);
-  return `https://static.wikia.nocookie.net/nekowiz/images/${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(f)}/revision/latest?path-prefix=zh`;
+  const base = 'https://static.wikia.nocookie.net/nekowiz/images';
+  return `${base}/${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(f)}/revision/latest?path-prefix=zh`;
 }

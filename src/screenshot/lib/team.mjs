@@ -35,7 +35,8 @@ export function classify(cells) {
   const xs = cells.map((c) => c.box[0]);
   const ys = cells.map((c) => c.box[1]).sort((a, b) => a - b);
   const gaps = ys.slice(1).map((y, i) => (y - ys[i]) / s);
-  if (cells.length >= 3 && Math.max(...xs) - Math.min(...xs) < 0.25 * s && gaps.every((g) => g > 1.3 && g < 1.8)) {
+  const column = Math.max(...xs) - Math.min(...xs) < 0.25 * s;
+  if (cells.length >= 3 && column && gaps.every((g) => g > 1.3 && g < 1.8)) {
     return { screen: 'detail', teams: [[...cells].sort((a, b) => a.box[1] - b.box[1])] };
   }
   const R = rows(cells);
@@ -43,7 +44,9 @@ export function classify(cells) {
     const d = (c.box[0] - r[i].box[0]) / s;
     return d > 0.95 && d < 1.2;
   });
-  if (R.length && R.every((r) => r.length <= 5) && R.filter(pitchOK).length >= Math.max(1, R.length - 1)) return { screen: 'list', teams: R };
+  const listLike = R.length && R.every((r) => r.length <= 5)
+    && R.filter(pitchOK).length >= Math.max(1, R.length - 1);
+  if (listLike) return { screen: 'list', teams: R };
   return { screen: 'other', teams: R };
 }
 
@@ -79,7 +82,9 @@ export function maskOutside(image, regions) {
     const x1 = Math.min(w, Math.ceil(r.x + r.w));
     const y0 = Math.max(0, Math.floor(r.y));
     const y1 = Math.min(h, Math.ceil(r.y + r.h));
-    for (let y = y0; y < y1; y++) data.set(image.data.subarray((y * w + x0) * 4, (y * w + x1) * 4), (y * w + x0) * 4);
+    for (let y = y0; y < y1; y++) {
+      data.set(image.data.subarray((y * w + x0) * 4, (y * w + x1) * 4), (y * w + x0) * 4);
+    }
   }
   return { w, h, data };
 }
@@ -98,7 +103,8 @@ function regionTeams(img, image, regions) {
       x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m,
     };
   };
-  const cells = locate(prepare(maskOutside(image, regions.map(pad)))).filter((o) => o.kind === 'cell');
+  const cells = locate(prepare(maskOutside(image, regions.map(pad))))
+    .filter((o) => o.kind === 'cell');
   const S = img.scale;
   const teams = [];
   for (const r of regions) {
@@ -168,7 +174,10 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
       teams = c.teams;
     }
   }
-  if (flip) img = prepare(flipBoxes(image, teams.flat().map((c) => c.box.map((v) => Math.round(v * img.scale)))));
+  if (flip) {
+    const boxes = teams.flat().map((c) => c.box.map((v) => Math.round(v * img.scale)));
+    img = prepare(flipBoxes(image, boxes));
+  }
   const t2 = performance.now();
   const S = img.scale;
   const up = (b) => b && b.map((v) => Math.round(v * S));
@@ -177,12 +186,15 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
   const ids = teams.map((cells) => cells.map((cell) => identifyBox(DB, img, cell.box)));
   const strong = ids.flat().filter((r) => r.level === 'high');
   if (strong.length >= 2) {
-    const dx = med(strong.map((r) => (r.refined[0] + r.refined[2] / 2 - r.box[0] - r.box[2] / 2) / r.box[2]));
-    const dy = med(strong.map((r) => (r.refined[1] + r.refined[2] / 2 - r.box[1] - r.box[2] / 2) / r.box[2]));
+    const offset = (r, a) => (r.refined[a] + r.refined[2] / 2 - r.box[a] - r.box[2] / 2) / r.box[2];
+    const dx = med(strong.map((r) => offset(r, 0)));
+    const dy = med(strong.map((r) => offset(r, 1)));
     const ks = med(strong.map((r) => r.refined[2] / r.box[2]));
     const rank = (r) => ['none', 'low', 'mid', 'high'].indexOf(r.level) + r.ncc / 10;
     ids.forEach((list) => list.forEach((r, i) => {
-      if (r.level === 'high' || Math.max(Math.abs(dx), Math.abs(dy), Math.abs(ks - 1)) < 0.02) return;
+      if (r.level === 'high' || Math.max(Math.abs(dx), Math.abs(dy), Math.abs(ks - 1)) < 0.02) {
+        return;
+      }
       const [x, y, s] = r.box;
       const s2 = s * ks;
       const b = [x + s / 2 + dx * s - s2 / 2, y + s / 2 + dy * s - s2 / 2, s2].map(Math.round);
@@ -210,7 +222,11 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
       });
       const card = r.cards[0];
       const m = {
-        slot, id: card?.id ?? null, name: card?.name ?? null, prop: card?.prop ?? null, level: r.level,
+        slot,
+        id: card?.id ?? null,
+        name: card?.name ?? null,
+        prop: card?.prop ?? null,
+        level: r.level,
       };
       if (r.cards.length > 1) m.ids = r.cards.map((c) => c.id);
       for (const k of ['hp', 'atk', 'cost']) if (k in nums) m[k] = nums[k];
@@ -225,7 +241,11 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
     teams: out,
     icons,
     timing: {
-      prepareMs: Math.round(t1 - t0), locateMs: Math.round(t2 - t1), identifyMs: Math.round(t3 - t2 - digitMs), digitsMs: Math.round(digitMs), totalMs: Math.round(t3 - t0),
+      prepareMs: Math.round(t1 - t0),
+      locateMs: Math.round(t2 - t1),
+      identifyMs: Math.round(t3 - t2 - digitMs),
+      digitsMs: Math.round(digitMs),
+      totalMs: Math.round(t3 - t0),
     },
   };
 }

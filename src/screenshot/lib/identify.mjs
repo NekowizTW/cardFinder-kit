@@ -13,12 +13,21 @@ import {
 } from './image.mjs';
 
 // regions (fractions of the icon box)
-export const ART = [18 / 128, 30 / 128, 84 / 128, 100 / 128]; // coarse art centre
-export const TPL_REGION = [0.15, 0.22, 0.65, 0.72];            // grey NCC region (original: art centre 15-65 % x 22-72 %)
-export const LUMR = [0.14, 0.23, 0.66, 0.78];                   // brightness ratio (dimmed team cells / shine)
-export const ORB = [0.05, 0.05, 0.25, 0.25];                    // attribute orb, top-left
+// coarse art centre
+export const ART = [18 / 128, 30 / 128, 84 / 128, 100 / 128];
+// grey NCC region (original: art centre 15-65 % x 22-72 %)
+export const TPL_REGION = [0.15, 0.22, 0.65, 0.72];
+// brightness ratio (dimmed team cells / shine)
+export const LUMR = [0.14, 0.23, 0.66, 0.78];
+// attribute orb, top-left
+export const ORB = [0.05, 0.05, 0.25, 0.25];
 // frame colour: thin strips on the left, top, bottom and right edges, clear of overlays
-export const STRIPS = [[0.005, 0.3, 0.045, 0.7], [0.3, 0.005, 0.62, 0.045], [0.3, 0.955, 0.55, 0.995], [0.955, 0.3, 0.995, 0.55]];
+export const STRIPS = [
+  [0.005, 0.3, 0.045, 0.7],
+  [0.3, 0.005, 0.62, 0.045],
+  [0.3, 0.955, 0.55, 0.995],
+  [0.955, 0.3, 0.995, 0.55],
+];
 export const QSCALE = 32; // int8 quantisation of z-normalised features (|z| <= 3.97)
 
 const CLOSE = 0.05;
@@ -27,7 +36,9 @@ const SHINE_LUM = 1.15;
 const NONE_NCC = 0.6;
 const NONE_RGB = 0.5;
 const J1 = [[1, 0, 0]];
-const J6 = [[1, 0, 0], [1.05, 0, 0], [0.95, 0, 0], [1, 0.03, 0.03], [1, -0.03, -0.03], [1.05, 0, 0.03]];
+const J6 = [
+  [1, 0, 0], [1.05, 0, 0], [0.95, 0, 0], [1, 0.03, 0.03], [1, -0.03, -0.03], [1.05, 0, 0.03],
+];
 const JF = [[0.94, 0, 0], [0.88, 0, 0], [1, 0, 0], [0.94, 0.03, 0.03], [0.94, -0.03, -0.03]];
 
 // ---------- database ----------
@@ -36,12 +47,17 @@ const JF = [[0.94, 0, 0], [0.88, 0, 0], [1, 0, 0], [0.94, 0.03, 0.03], [0.94, -0
 export function iconFeatures(ii64, iiGrey, greySide, { gw, gh, T }) {
   const z = znorm(sampleBox(ii64, 0, 0, 64, ART, gw, gh));
   const coarse = new Int8Array(z.length);
-  for (let t = 0; t < z.length; t++) coarse[t] = Math.max(-127, Math.min(127, Math.round(z[t] * QSCALE)));
+  for (let t = 0; t < z.length; t++) {
+    coarse[t] = Math.max(-127, Math.min(127, Math.round(z[t] * QSCALE)));
+  }
   const g = sampleBox(iiGrey, 0, 0, greySide, TPL_REGION, T, T);
   const tpl = new Uint8Array(T * T);
   for (let i = 0; i < T * T; i++) tpl[i] = Math.round(g[3 * i]);
   const orb = Uint8Array.from(sampleBox(ii64, 0, 0, 64, ORB, 4, 4), Math.round);
-  const frame = Uint8Array.from(STRIPS.flatMap((st) => [...sampleBox(ii64, 0, 0, 64, st, 1, 1)]), Math.round);
+  const frame = Uint8Array.from(
+    STRIPS.flatMap((st) => [...sampleBox(ii64, 0, 0, 64, st, 1, 1)]),
+    Math.round,
+  );
   return {
     z, coarse, tpl, orb, frame, lum: Math.round(mean(sampleBox(ii64, 0, 0, 64, LUMR, 13, 14))),
   };
@@ -54,7 +70,11 @@ export function packDB(feats, files, cards, { gw, gh, T }, extra = {}) {
   const D = gw * gh * 3;
   const TT = T * T;
   const sec = {
-    coarse: new Int8Array(n * D), tpl: new Uint8Array(n * TT), orb: new Uint8Array(n * 48), frame: new Uint8Array(n * 12), lum: new Uint8Array(n),
+    coarse: new Int8Array(n * D),
+    tpl: new Uint8Array(n * TT),
+    orb: new Uint8Array(n * 48),
+    frame: new Uint8Array(n * 12),
+    lum: new Uint8Array(n),
   };
   feats.forEach((f, j) => {
     sec.coarse.set(f.coarse, j * D);
@@ -70,16 +90,30 @@ export function packDB(feats, files, cards, { gw, gh, T }, extra = {}) {
     return s;
   });
   const bin = new Uint8Array(off);
-  Object.values(sec).forEach((a, i) => bin.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), layout[i].offset));
+  Object.values(sec).forEach((a, i) => {
+    bin.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), layout[i].offset);
+  });
   const meta = {
-    frameless: [], family: [], twins: [], propOrb: {}, ...extra, n, coarse: { gw, gh, qscale: QSCALE }, tpl: T, layout, icons: files, cards,
+    frameless: [],
+    family: [],
+    twins: [],
+    propOrb: {},
+    ...extra,
+    n,
+    coarse: { gw, gh, qscale: QSCALE },
+    tpl: T,
+    layout,
+    icons: files,
+    cards,
   };
   return { meta, bin };
 }
 // meta = icons.json, buf = ArrayBuffer of icons.bin
 export function loadDB(meta, buf) {
   const sec = Object.fromEntries(meta.layout.map((s) => [s.name, s]));
-  const view = (name, Type) => new Type(buf, sec[name].offset, sec[name].bytes / Type.BYTES_PER_ELEMENT);
+  const view = (name, Type) => (
+    new Type(buf, sec[name].offset, sec[name].bytes / Type.BYTES_PER_ELEMENT)
+  );
   const { n } = meta;
   const D = meta.coarse.gw * meta.coarse.gh * 3;
   const T = meta.tpl;
@@ -129,7 +163,22 @@ export function loadDB(meta, buf) {
   const byId = new Map();
   icons.forEach((ic, j) => ic.cards.forEach((c) => byId.set(c.id, { j, card: c })));
   return {
-    n, D, gw: meta.coarse.gw, gh: meta.coarse.gh, q, T, TT, M, M2, TZ, icons, fam, twin, frameless: meta.frameless, propOrb: meta.propOrb, byId,
+    n,
+    D,
+    gw: meta.coarse.gw,
+    gh: meta.coarse.gh,
+    q,
+    T,
+    TT,
+    M,
+    M2,
+    TZ,
+    icons,
+    fam,
+    twin,
+    frameless: meta.frameless,
+    propOrb: meta.propOrb,
+    byId,
   };
 }
 
@@ -203,7 +252,9 @@ function sampleZ(DB, img, bx, by, sz) {
   let z = cache.get(key);
   if (z !== undefined) return z;
   const [fx0, fy0, fx1, fy1] = TPL_REGION;
-  if (bx + fx0 * sz < 0 || by + fy0 * sz < 0 || bx + fx1 * sz > img.w || by + fy1 * sz > img.h) z = null;
+  const outside = bx + fx0 * sz < 0 || by + fy0 * sz < 0
+    || bx + fx1 * sz > img.w || by + fy1 * sz > img.h;
+  if (outside) z = null;
   else {
     const v = sampleBox(img.ii, bx, by, sz, TPL_REGION, DB.T, DB.T);
     const { TT } = DB;
@@ -232,7 +283,10 @@ function ncc(DB, img, j, bx, by, sz) {
   for (let i = 0, o = j * TT; i < TT; i++) d += z[i] * TZ[o + i];
   return d / TT;
 }
-const MOVES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1], [0, 0, 2], [0, 0, -2], [-1, -1, 2], [1, 1, -2], [-1, -1, 1], [1, 1, -1]];
+const MOVES = [
+  [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
+  [0, 0, 2], [0, 0, -2], [-1, -1, 2], [1, 1, -2], [-1, -1, 1], [1, 1, -1],
+];
 function climb(DB, img, j, [x, y, s], maxIt = 40) {
   let cur = [x, y, s];
   let r = ncc(DB, img, j, x, y, s);
@@ -250,7 +304,9 @@ function climb(DB, img, j, [x, y, s], maxIt = 40) {
   return { r, box: cur };
 }
 // grid search (step ~2.8 % of the box, as 4 px on the original 145 px icons) then 1 px hill-climb
-function refine(DB, img, j, [x, y, s], { pad = 0.08, step = 0.0276, scales = [0.94, 1, 1.06] } = {}) {
+function refine(DB, img, j, [x, y, s], {
+  pad = 0.08, step = 0.0276, scales = [0.94, 1, 1.06],
+} = {}) {
   const P = Math.round(s * pad);
   const st = Math.max(1, Math.round(s * step));
   let best = { r: -1, box: [x, y, s] };
@@ -275,10 +331,14 @@ const orbOf = (img, [x, y, s]) => sampleBox(img.ii, x, y, s, ORB, 4, 4);
 // real clear-team screenshots measured >= 0.17 (水 lowest), the grey 無屬性 frames <= 0.04.
 const satOf = (r, g, b) => (Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(r, g, b, 1);
 const greyFrame = (f) => {
-  const s = [0, 1, 2, 3].map((k) => satOf(f[k * 3], f[k * 3 + 1], f[k * 3 + 2])).sort((a, b) => a - b);
+  const s = [0, 1, 2, 3]
+    .map((k) => satOf(f[k * 3], f[k * 3 + 1], f[k * 3 + 2]))
+    .sort((a, b) => a - b);
   return (s[1] + s[2]) / 2 < 0.1;
 };
-const frameOf = (img, [x, y, s]) => Float32Array.from(STRIPS.flatMap((st) => [...sampleBox(img.ii, x, y, s, st, 1, 1)]));
+const frameOf = (img, [x, y, s]) => Float32Array.from(
+  STRIPS.flatMap((st) => [...sampleBox(img.ii, x, y, s, st, 1, 1)]),
+);
 
 export function identifyBox(DB, img, box) {
   const t0 = performance.now();
@@ -302,16 +362,23 @@ export function identifyBox(DB, img, box) {
     //    scales
     stage = 'fallback';
     dmin = coarseMin(DB, img, box, J6);
-    for (const j of topK(dmin, 8)) add(j, refine(DB, img, j, box, { pad: 0.12, step: 0.0138, scales: [0.9, 0.94, 0.97, 1, 1.03] }));
+    const wideRefine = { pad: 0.12, step: 0.0138, scales: [0.9, 0.94, 0.97, 1, 1.03] };
+    for (const j of topK(dmin, 8)) add(j, refine(DB, img, j, box, wideRefine));
     const df = coarseMin(DB, img, box, JF, DB.frameless);
-    for (const j of topK(df, 4)) add(j, refine(DB, img, j, box, { pad: 0.1, step: 0.0138, scales: [0.86, 0.9, 0.94, 0.98, 1.02] }));
+    const framelessRefine = { pad: 0.1, step: 0.0138, scales: [0.86, 0.9, 0.94, 0.98, 1.02] };
+    for (const j of topK(df, 4)) add(j, refine(DB, img, j, box, framelessRefine));
     [top] = ranked();
     fam = new Set(famOf(top.j));
   }
   // 3. look-alikes: same-art family (attribute variants) plus different art within CLOSE grey NCC
-  for (const j of fam) if (!R.has(j) || R.get(j).r < top.r - 0.02) add(j, climb(DB, img, j, top.box));
-  const inGroup = (c) => c.j === top.j || (top.r - c.r < 0.1 && (fam.has(c.j) || top.r - c.r < CLOSE));
-  if (!ranked().some((c) => !inGroup(c))) for (const j of topK(dmin, 3, new Set(R.keys()))) add(j, refine(DB, img, j, box));
+  for (const j of fam) {
+    if (!R.has(j) || R.get(j).r < top.r - 0.02) add(j, climb(DB, img, j, top.box));
+  }
+  const inGroup = (c) => c.j === top.j
+    || (top.r - c.r < 0.1 && (fam.has(c.j) || top.r - c.r < CLOSE));
+  if (!ranked().some((c) => !inGroup(c))) {
+    for (const j of topK(dmin, 3, new Set(R.keys()))) add(j, refine(DB, img, j, box));
+  }
   const members = ranked().filter(inGroup);
   const rival = ranked().find((c) => !inGroup(c));
   const ev = new Map();
@@ -319,7 +386,10 @@ export function identifyBox(DB, img, box) {
     const k = b.join();
     if (!ev.has(k)) {
       ev.set(k, {
-        art: artFeat(DB, img, ...b), orb: orbOf(img, b), frame: frameOf(img, b), lum: mean(sampleBox(img.ii, ...b, LUMR, 13, 14)),
+        art: artFeat(DB, img, ...b),
+        orb: orbOf(img, b),
+        frame: frameOf(img, b),
+        lum: mean(sampleBox(img.ii, ...b, LUMR, 13, 14)),
       });
     }
     return ev.get(k);
@@ -336,7 +406,9 @@ export function identifyBox(DB, img, box) {
   const { lum } = members[0];
   const dimmed = lum < TEAM_LUM;
   const grey = greyFrame(evAt(top.box).frame);
-  const orbAttr = Object.entries(DB.propOrb).map(([k, m]) => [k, mad(gOrb, m)]).sort((a, b) => a[1] - b[1])[0]?.[0] ?? '';
+  const orbAttr = Object.entries(DB.propOrb)
+    .map(([k, m]) => [k, mad(gOrb, m)])
+    .sort((a, b) => a[1] - b[1])[0]?.[0] ?? '';
   const orbOK = !!orbAttr && !dimmed && !grey && !icons[top.j].frameless;
   const orbSet = orbAttr.split('/');
   const attrFits = (c) => orbSet.includes(icons[c.j].cards[0].prop.split('/')[0]);
@@ -352,15 +424,20 @@ export function identifyBox(DB, img, box) {
   const famMargin = others.length ? score(pick) - Math.max(...others.map(score)) : null;
   const gap = rival ? pick.r - rival.r : 1;
   const cards = [];
-  for (const c of [pick, ...twins]) for (const k of icons[c.j].cards) if (!cards.some((x) => x.id === k.id)) cards.push(k);
+  for (const c of [pick, ...twins]) {
+    for (const k of icons[c.j].cards) if (!cards.some((x) => x.id === k.id)) cards.push(k);
+  }
   // 4. level
   const notes = [];
   const frameless = !!icons[pick.j].frameless;
   const famOK = (m) => famMargin == null || famMargin >= m;
+  const framelessMid = (pick.r >= 0.8 && gap >= 0.1) || (pick.r >= 0.65 && gap >= 0.04);
+  const highOK = pick.r >= 0.85 && gap >= 0.1
+    && (!orbOK || pick.orb < 40) && famOK(orbOK ? 0.05 : 0.1);
   let level;
   if ((pick.r < NONE_NCC || pick.rgb < NONE_RGB) && !frameless) level = 'none';
-  else if (frameless) level = (pick.r >= 0.8 && gap >= 0.1) || (pick.r >= 0.65 && gap >= 0.04) ? 'mid' : 'low';
-  else if (pick.r >= 0.85 && gap >= 0.1 && (!orbOK || pick.orb < 40) && famOK(orbOK ? 0.05 : 0.1)) level = 'high';
+  else if (frameless) level = framelessMid ? 'mid' : 'low';
+  else if (highOK) level = 'high';
   else if (pick.r >= 0.75 && gap >= 0.05 && famOK(0.02)) level = 'mid';
   else level = 'low';
   const attrMismatch = orbOK && !attrFits(pick);
@@ -374,7 +451,11 @@ export function identifyBox(DB, img, box) {
   else if (orbOK && pick.orb >= 40) notes.push(`屬性球差異 ${pick.orb.toFixed(1)}`);
   if (twins.length) notes.push(`像素相同的頭像：${cards.map((c) => c.id).join(' / ')}`);
   else if (cards.length > 1) notes.push(`共用頭像：${cards.map((c) => c.id).join(' / ')}`);
-  if (others.length) notes.push(`同圖不同屬性 ${others.map((c) => icons[c.j].cards[0].id).join('/')}，以${orbOK ? '顏色＋屬性球＋框色' : '顏色'}決定，差距 ${famMargin.toFixed(3)}`);
+  if (others.length) {
+    const ids = others.map((c) => icons[c.j].cards[0].id).join('/');
+    const by = orbOK ? '顏色＋屬性球＋框色' : '顏色';
+    notes.push(`同圖不同屬性 ${ids}，以${by}決定，差距 ${famMargin.toFixed(3)}`);
+  }
   const fx = (v, d = 3) => (v == null ? null : +v.toFixed(d));
   return {
     box,
@@ -393,7 +474,10 @@ export function identifyBox(DB, img, box) {
     orbAttr,
     famMargin: fx(famMargin),
     alt: ranked().filter((c) => c.j !== pick.j && !twins.includes(c)).slice(0, 3).map((c) => ({
-      ids: icons[c.j].cards.map((k) => k.id), name: icons[c.j].cards[0].name, icon: icons[c.j].f, ncc: fx(c.r),
+      ids: icons[c.j].cards.map((k) => k.id),
+      name: icons[c.j].cards[0].name,
+      icon: icons[c.j].f,
+      ncc: fx(c.r),
     })),
     note: notes.join('；'),
     stage,

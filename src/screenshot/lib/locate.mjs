@@ -10,7 +10,8 @@
 import { resampleRect } from './image.mjs';
 
 const THR = 70;
-const WORK_W = 540; // working width for a 1080 px phone screenshot (original locate-binary: half resolution)
+// working width for a 1080 px phone screenshot (original locate-binary: half resolution)
+const WORK_W = 540;
 
 // Binary mask + components at work scale. Returns { w, h, k, rgb, m, comps } with k = original px
 // per work px.
@@ -135,7 +136,8 @@ function mainBand(m, w, c) {
   }
   if (!best) return null;
   const rest = fill.filter((_, i) => i < best.i0 || i >= best.i0 + best.h);
-  return { y0: c.y0 + best.i0, h: best.h, outside: rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : 0 };
+  const outside = rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : 0;
+  return { y0: c.y0 + best.i0, h: best.h, outside };
 }
 
 // Boxes [x, y, s] in image px with a kind: 'cell' (square icons) or 'tall' (team-edit card: top
@@ -160,7 +162,9 @@ export function locate(img, { workW = WORK_W } = {}) {
     // are sparse (glow, label): an icon with a dark stripe through its art also has a band, but
     // dense rows around it.
     const band = mainBand(m, w, c);
-    const bandY0 = band && band.h >= lo && band.h <= hi && band.h < bh * 0.9 && bw >= band.h * 1.5 && band.outside < 0.35 ? band.y0 : null;
+    const bandOK = band && band.h >= lo && band.h <= hi && band.h < bh * 0.9
+      && bw >= band.h * 1.5 && band.outside < 0.35;
+    const bandY0 = bandOK ? band.y0 : null;
     if (bandY0 != null) bh = band.h;
     let grid = null;
     if (bh >= lo && fill >= 0.6) {
@@ -186,7 +190,9 @@ export function locate(img, { workW = WORK_W } = {}) {
           if (cw >= lo && cw <= hi && bh > cw * 1.05 && bh < cw * 1.6) {
             const fillAt = (yy) => {
               let s = 0;
-              for (let y = yy; y < yy + cw; y++) for (let x = c.x0; x <= c.x1; x++) s += m[y * w + x];
+              for (let y = yy; y < yy + cw; y++) {
+                for (let x = c.x0; x <= c.x1; x++) s += m[y * w + x];
+              }
               return s;
             };
             const yb = Math.round(c.y1 + 1 - cw);
@@ -222,7 +228,9 @@ export function locate(img, { workW = WORK_W } = {}) {
       const bx = Math.round(c.x0 + (bw - bs) / 2);
       const by = Math.round(c.y0 + (bw - bs) / 2);
       if (boxSd(C, bx, by, bs) < 35) continue;
-      out.push({ kind: 'tall', box: [bx * k, by * k, bs * k], card: [c.x0 * k, c.y0 * k, bw * k, bh * k] });
+      out.push({
+        kind: 'tall', box: [bx * k, by * k, bs * k], card: [c.x0 * k, c.y0 * k, bw * k, bh * k],
+      });
     }
   }
   // one screen normally uses one icon size: keep the dominant size; tall cards win when there are
@@ -246,7 +254,8 @@ export function pageBoxes(img) {
   const k = img.w / 1080;
   const out = [];
   for (let i = 0; i < 15; i++) {
-    const b = [99.3 + 180.75 * (i % 5), 914.4 + 180.85 * Math.floor(i / 5), 158].map((v) => Math.round(v * k));
+    const b = [99.3 + 180.75 * (i % 5), 914.4 + 180.85 * Math.floor(i / 5), 158]
+      .map((v) => Math.round(v * k));
     let s = 0;
     let s2 = 0;
     let n = 0;
@@ -341,7 +350,9 @@ export function findPanels(img, workW = WORK_W) {
     }
     const bw = x1 - x0 + 1;
     const bh = y1 - y0 + 1;
-    if (bw > 20 && bh > 12 && bw / bh > 1.1 && bw / bh < 3 && n / (bw * bh) > 0.75) panels.push([x0 * k, y0 * k, bw * k, bh * k]);
+    if (bw > 20 && bh > 12 && bw / bh > 1.1 && bw / bh < 3 && n / (bw * bh) > 0.75) {
+      panels.push([x0 * k, y0 * k, bw * k, bh * k]);
+    }
   }
   // rows: same top (within 10 % of the width) and width (within 12 %); the biggest row with >= 3
   // panels whose width is 0.76-0.9 x the pitch (team-edit: 0.82-0.84) wins. The beige 問答 / COST
@@ -353,7 +364,9 @@ export function findPanels(img, workW = WORK_W) {
   };
   let best = [];
   for (const p of panels) {
-    const row = panels.filter((q) => Math.abs(q[1] - p[1]) < 0.1 * p[2] && Math.abs(q[2] - p[2]) < 0.12 * p[2]).sort((a, b) => a[0] - b[0]);
+    const row = panels
+      .filter((q) => Math.abs(q[1] - p[1]) < 0.1 * p[2] && Math.abs(q[2] - p[2]) < 0.12 * p[2])
+      .sort((a, b) => a[0] - b[0]);
     if (row.length < 3 || row.length <= best.length) continue;
     const pitch = Math.min(...row.slice(1).map((q, i) => q[0] - row[i][0]));
     const ratio = med(row.map((q) => q[2])) / pitch;

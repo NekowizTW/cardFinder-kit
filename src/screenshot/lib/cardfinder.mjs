@@ -25,6 +25,8 @@ export function helperId(members) {
   return m?.id != null && SURE.has(m.level) ? m.id : null;
 }
 
-export const teamCode = (ids, helper = null) => ids.map((id) => `T${id || 0}M${DEFAULT_MANA}`).join('')
-  + (helper ? `H${helper}M${DEFAULT_MANA}` : '');
+export const teamCode = (ids, helper = null) => (
+  ids.map((id) => `T${id || 0}M${DEFAULT_MANA}`).join('')
+  + (helper ? `H${helper}M${DEFAULT_MANA}` : '')
+);
 export const teamUrl = (ids, helper = null) => CARDFINDER_TEAM + teamCode(ids, helper);

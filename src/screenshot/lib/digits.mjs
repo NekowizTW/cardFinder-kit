@@ -16,22 +16,44 @@ const GH = 24;
 // k = S0 / s. lines: expected text lines (edit: HP, 攻擊, COST). counts: digit counts tried per line.
 export const FIELDS = {
   edit: {
-    font: 'edit', ink: 'dark', S0: 300, rect: [0.42, 1.5, 0.53, 0.58], keys: ['hp', 'atk', 'cost'], counts: [[4, 5], [4, 5], [2, 3]],
+    font: 'edit',
+    ink: 'dark',
+    S0: 300,
+    rect: [0.42, 1.5, 0.53, 0.58],
+    keys: ['hp', 'atk', 'cost'],
+    counts: [[4, 5], [4, 5], [2, 3]],
   },
   edit2: {
-    font: 'edit', ink: 'dark', S0: 300, rect: [0.42, 1.5, 0.53, 0.42], keys: ['hp', 'atk'], counts: [[4, 5], [4, 5]],
+    font: 'edit',
+    ink: 'dark',
+    S0: 300,
+    rect: [0.42, 1.5, 0.53, 0.42],
+    keys: ['hp', 'atk'],
+    counts: [[4, 5], [4, 5]],
   },
   detailHp: {
-    font: 'detail', ink: 'light', S0: 140, rect: [1.72, 0.9, 1.9, 0.33], keys: ['hp'], counts: [[4, 5]],
+    font: 'detail',
+    ink: 'light',
+    S0: 140,
+    rect: [1.72, 0.9, 1.9, 0.33],
+    keys: ['hp'],
+    counts: [[4, 5]],
   },
   detailAtk: {
-    font: 'detail', ink: 'light', S0: 140, rect: [3.95, 0.9, 1.8, 0.33], keys: ['atk'], counts: [[4, 5]],
+    font: 'detail',
+    ink: 'light',
+    S0: 140,
+    rect: [3.95, 0.9, 1.8, 0.33],
+    keys: ['atk'],
+    counts: [[4, 5]],
   },
 };
 
 const minch = (c) => {
   const g = new Float32Array(c.w * c.h);
-  for (let i = 0; i < c.w * c.h; i++) g[i] = Math.min(c.rgb[3 * i], c.rgb[3 * i + 1], c.rgb[3 * i + 2]);
+  for (let i = 0; i < c.w * c.h; i++) {
+    g[i] = Math.min(c.rgb[3 * i], c.rgb[3 * i + 1], c.rgb[3 * i + 2]);
+  }
   return g;
 };
 function otsu(g) {
@@ -74,7 +96,9 @@ export function cropScale(img, [x0, y0, cw, ch], k) {
       const ay = fy - yi;
       for (let c = 0; c < 3; c++) {
         const p = (xx, yy) => d[(yy * img.w + xx) * 4 + c];
-        out[(j * W + i) * 3 + c] = (p(xi, yi) * (1 - ax) + p(xi + 1, yi) * ax) * (1 - ay) + (p(xi, yi + 1) * (1 - ax) + p(xi + 1, yi + 1) * ax) * ay;
+        const top = p(xi, yi) * (1 - ax) + p(xi + 1, yi) * ax;
+        const bottom = p(xi, yi + 1) * (1 - ax) + p(xi + 1, yi + 1) * ax;
+        out[(j * W + i) * 3 + c] = top * (1 - ay) + bottom * ay;
       }
     }
   }
@@ -319,11 +343,17 @@ export function readNumber(T, C, band, counts) {
         e = bk[k][e];
       }
       res.push({
-        n, text: gl.map((g) => g.d).join(''), glyphs: gl.map((g) => ({ d: g.d, ncc: +g.ncc.toFixed(3) })), minNcc: Math.min(...gl.map((g) => g.ncc)), mean: f[n][W - 1] / n,
+        n,
+        text: gl.map((g) => g.d).join(''),
+        glyphs: gl.map((g) => ({ d: g.d, ncc: +g.ncc.toFixed(3) })),
+        minNcc: Math.min(...gl.map((g) => g.ncc)),
+        mean: f[n][W - 1] / n,
       });
     }
     res.sort((a, b) => b.mean - a.mean);
-    return res.length ? { ...res[0], alt: res.slice(1).map((r) => ({ n: r.n, text: r.text, mean: +r.mean.toFixed(3) })) } : empty;
+    if (!res.length) return empty;
+    const alt = res.slice(1).map((r) => ({ n: r.n, text: r.text, mean: +r.mean.toFixed(3) }));
+    return { ...res[0], alt };
   };
   // cuts only where the column has little ink or a local ink minimum (touching glyphs in blurry
   // screenshots); a cut through the dense middle of a glyph rarely wins and skipping those makes
@@ -331,7 +361,9 @@ export function readNumber(T, C, band, counts) {
   // (the original search).
   const cutOK = new Uint8Array(W).fill(1);
   const c = (e) => col[xa + e - 1] ?? 0;
-  for (let e = 1; e < W - 1; e++) cutOK[e] = c(e) <= 0.45 * lineH || (c(e) <= c(e - 1) && c(e) <= c(e + 1)) ? 1 : 0;
+  for (let e = 1; e < W - 1; e++) {
+    cutOK[e] = c(e) <= 0.45 * lineH || (c(e) <= c(e - 1) && c(e) <= c(e + 1)) ? 1 : 0;
+  }
   const r1 = dp(cutOK);
   return r1.text ? r1 : dp(new Uint8Array(W).fill(1));
 }
@@ -344,7 +376,14 @@ export function readField(templates, img, box, field) {
   const C = inkCrop(img, box, field);
   let L = lines(C);
   // keep the expected number of lines: the tallest bands (labels and specks are thinner)
-  if (L.length > f.keys.length) L = L.map((b, i) => [b, i]).sort((a, b) => (b[0][1] - b[0][0]) - (a[0][1] - a[0][0])).slice(0, f.keys.length).sort((a, b) => a[1] - b[1]).map(([b]) => b);
+  if (L.length > f.keys.length) {
+    const height = (band) => band[1] - band[0];
+    L = L.map((b, i) => [b, i])
+      .sort((a, b) => height(b[0]) - height(a[0]))
+      .slice(0, f.keys.length)
+      .sort((a, b) => a[1] - b[1])
+      .map(([b]) => b);
+  }
   const out = { conf: {} };
   f.keys.forEach((key, i) => {
     const band = L.length === f.keys.length ? L[i] : null;

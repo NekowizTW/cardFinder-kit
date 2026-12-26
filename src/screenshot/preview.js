@@ -9,7 +9,15 @@ const LEVEL_COLOR = {
   none: { box: '#888', text: '#ddd' },
 };
 
-export function drawPreview(canvas, bmp, result, regions = [], drag = null, active = -1, maxW = 680) {
+export function drawPreview(
+  canvas,
+  bmp,
+  result,
+  regions = [],
+  drag = null,
+  active = -1,
+  maxW = 680,
+) {
   const k = Math.min(1, maxW / bmp.width);
   canvas.width = Math.round(bmp.width * k);
   canvas.height = Math.round(bmp.height * k);
@@ -33,7 +41,7 @@ export function drawPreview(canvas, bmp, result, regions = [], drag = null, acti
   if (r) {
     // handles: corners and edge midpoints, sized for fingers (scaled to the displayed canvas size)
     const css = canvas.getBoundingClientRect().width || canvas.width;
-    const hs = Math.max(8, 14 * canvas.width / css);
+    const hs = Math.max(8, (14 * canvas.width) / css);
     ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#1e64d0';
     ctx.lineWidth = 2;
