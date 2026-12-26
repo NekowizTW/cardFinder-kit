@@ -16,7 +16,7 @@
 ```sh
 pnpm install
 pnpm dev        # http://localhost:5173/
-pnpm test       # node --test src/
+pnpm test       # node --test src/（只用合成資料，不需要其他資料夾）
 ```
 
 開發時，dev／preview 伺服器的 `/kit-data/` 提供 `../cardfinder-kit-data/dist/`，也就是資料 repo `pnpm build` 的產物，和 Cloudflare 上的內容相同（`KIT_DATA_DIR` 可以改路徑）。範例截圖不在裡面：要在 `.env.local`（git 忽略）設 `KIT_SAMPLES_DIR` 指向範例資料夾，才會出現範例按鈕。
@@ -29,7 +29,7 @@ pnpm test       # node --test src/
 1. **資料（每次快照更新後）：** 在 `../cardfinder-kit-data` 跑 `pnpm upload`，見那邊的 README。
    - 資料網址：`https://cardfinder-kit-data.s890081tonyhsu-game.workers.dev/`，底下是 `screenshot-team/`、`effects-filter/`。
    - 檔名每次相同，頁面抓資料時用 `cache: 'no-cache'` 向伺服器確認，資料沒變只回 304。
-2. **網頁（程式改了才需要）：** 推到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會建置並發佈到 `https://nekowiztw.github.io/cardFinder-kit/`；repo 的 Settings → Pages 要把 Source 設成 GitHub Actions。CI 只建置不跑測試（測試讀 `../cardFinderV2`），推之前先在本機 `pnpm test`。本機建置一樣是 `pnpm build`。`.env.production` 把 `VITE_KIT_DATA` 設成上面的資料網址；`dist/` 約 360 KB，不含任何資料。
+2. **網頁（程式改了才需要）：** 推到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會建置並發佈到 `https://nekowiztw.github.io/cardFinder-kit/`；repo 的 Settings → Pages 要把 Source 設成 GitHub Actions。CI 先跑 `pnpm test` 再建置。本機建置一樣是 `pnpm build`。`.env.production` 把 `VITE_KIT_DATA` 設成上面的資料網址；`dist/` 約 360 KB，不含任何資料。
    - 資料站的 CORS 只允許 `https://nekowiztw.github.io`，所以在本機 `pnpm preview` 正式版時要用 `VITE_KIT_DATA= pnpm build`（清空），改讀本機的 `/kit-data/`；也可以在 `.env.production.local`（git 忽略）寫 `VITE_KIT_DATA=`。
 3. 2026-12-26 用「資料和網頁在不同 port、只開 CORS」模擬過：效果篩選、頭像資料庫和截圖辨識都正常，範例按鈕在正式版自動隱藏（找不到範例清單）。
 
@@ -44,7 +44,7 @@ pnpm test       # node --test src/
 | `src/screenshot/worker.js` | Web Worker：載入資料庫、解碼截圖、執行辨識 |
 | `src/screenshot/teams.mjs` | 結果的檢視模型：候選卡、使用者選擇、輸出 JSON |
 | `src/views/Screenshot/` | 隊伍辨識頁面（React） |
-| `src/effects/lib/` | 效果篩選的邏輯（純 JS，從 cardFinderV2 `web/src/` 原樣搬來）：篩選、資料拆分格式、分段載入、回報表單連結 |
+| `src/effects/lib/` | 效果篩選的邏輯（純 JS，從 cardFinderV2 `web/src/` 原樣搬來；對真實資料的測試在 `../cardfinder-kit-data`）：篩選、資料拆分格式、分段載入、回報表單連結 |
 | `src/effects/format.js`、`useEffectsData.js` | 效果標籤文字、網址參數；依畫面需要載入資料 |
 | `src/views/Effects/` | 效果篩選頁面（React） |
 

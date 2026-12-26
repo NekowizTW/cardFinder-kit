@@ -1,6 +1,6 @@
 # Build the app and publish dist/ to GitHub Pages on every push to main.
 # The snapshot data is not part of this build: .env.production points the app at the cardfinder-kit-data Worker.
-# Tests are not run here because they read ../cardFinderV2, which only exists locally.
+# The tests here are self-contained; tests that need local data live in cardfinder-kit-data.
 name: Deploy to GitHub Pages
 
 on:
@@ -28,6 +28,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm test
       - run: pnpm build
       - uses: actions/upload-pages-artifact@v4
         with:
