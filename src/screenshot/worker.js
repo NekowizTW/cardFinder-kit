@@ -64,8 +64,12 @@ self.onmessage = async ({ data: msg }) => {
       const t0 = performance.now();
       const image = await decode(msg.blob);
       const decodeMs = Math.round(performance.now() - t0);
-      const { layout, regions, flip } = msg;
-      const result = analyze(DB, digits, image, { layout, regions, flip });
+      const {
+        layout, regions, flip, propSwap,
+      } = msg;
+      const result = analyze(DB, digits, image, {
+        layout, regions, flip, propSwap,
+      });
       result.timing.decodeMs = decodeMs;
       self.postMessage({ id: msg.id, result });
     }

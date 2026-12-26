@@ -340,7 +340,9 @@ const frameOf = (img, [x, y, s]) => Float32Array.from(
   STRIPS.flatMap((st) => [...sampleBox(img.ii, x, y, s, st, 1, 1)]),
 );
 
-export function identifyBox(DB, img, box) {
+// propSwap: 屬性反轉 swaps every card's main and sub attribute, so the orb and frame colours no longer
+// match the wiki icon; they are left out, as on dimmed or grey cells.
+export function identifyBox(DB, img, box, { propSwap = false } = {}) {
   const t0 = performance.now();
   const { icons } = DB;
   const R = new Map();
@@ -409,7 +411,7 @@ export function identifyBox(DB, img, box) {
   const orbAttr = Object.entries(DB.propOrb)
     .map(([k, m]) => [k, mad(gOrb, m)])
     .sort((a, b) => a[1] - b[1])[0]?.[0] ?? '';
-  const orbOK = !!orbAttr && !dimmed && !grey && !icons[top.j].frameless;
+  const orbOK = !!orbAttr && !dimmed && !grey && !icons[top.j].frameless && !propSwap;
   const orbSet = orbAttr.split('/');
   const attrFits = (c) => orbSet.includes(icons[c.j].cards[0].prop.split('/')[0]);
   const attrPenalty = (c) => {
@@ -446,6 +448,7 @@ export function identifyBox(DB, img, box) {
   if (frameless) notes.push('wiki 頭像是無框放大圖，屬性球和框色不能用');
   if (grey && !frameless) notes.push('外框和屬性球是灰色（無屬性狀態？），不用屬性判斷');
   if (dimmed) notes.push('格子變暗（已在隊伍中），屬性球和框色不能用');
+  if (propSwap) notes.push('屬性反轉（主副屬性對調），屬性球和框色不能用');
   if (lum >= SHINE_LUM) notes.push(`光效洗白（亮度 ×${lum.toFixed(2)}）`);
   if (attrMismatch) notes.push(`屬性不符：屬性球像 ${orbAttr}，卡片是 ${icons[pick.j].cards[0].prop}`);
   else if (orbOK && pick.orb >= 40) notes.push(`屬性球差異 ${pick.orb.toFixed(1)}`);

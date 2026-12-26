@@ -18,7 +18,9 @@ const rect = (a, b) => ({
 // can also drag on empty space to draw a frame; touch cannot (fat-finger slips). Touch radius ~28
 // CSS px.
 export default function FrameEditor({
-  bmp, result, regions: initial, start = null, flip: initialFlip, n: initialN, onCancel, onDone,
+  bmp, result, regions: initial, start = null,
+  flip: initialFlip, n: initialN, propSwap: initialPropSwap,
+  onCancel, onDone,
 }) {
   const W = bmp.width;
   const H = bmp.height;
@@ -27,6 +29,7 @@ export default function FrameEditor({
   const [active, setActive] = React.useState(regions.length - 1);
   const [drawing, setDrawing] = React.useState(null);
   const [flip, setFlip] = React.useState(initialFlip);
+  const [propSwap, setPropSwap] = React.useState(initialPropSwap);
   const [n, setN] = React.useState(initialN);
   const [scale, setScale] = React.useState(0); // canvas CSS scale: a new size redraws the canvas
   const canvas = React.useRef(null);
@@ -145,6 +148,15 @@ export default function FrameEditor({
           />
           法則反轉（人物圖上下顛倒）
         </label>
+        <label className="kit-flipopt" htmlFor="kit-editor-propswap">
+          <input
+            checked={propSwap}
+            id="kit-editor-propswap"
+            onChange={(e) => setPropSwap(e.target.checked)}
+            type="checkbox"
+          />
+          屬性反轉（主副屬性對調）
+        </label>
         <button onClick={addFrame} type="button">加一個框</button>
         <button
           type="button"
@@ -158,7 +170,7 @@ export default function FrameEditor({
         <button onClick={onCancel} type="button">取消</button>
         <button
           className="kit-done"
-          onClick={() => onDone(regions, flip, n)}
+          onClick={() => onDone(regions, flip, n, propSwap)}
           type="button"
         >
           完成並辨識
