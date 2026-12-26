@@ -9,7 +9,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/"
+    "test": "node --test src/",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "dependencies": {
     "purecss": "3.0.0",
@@ -18,7 +20,13 @@
     "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
+    "@eslint/compat": "^2.1.1",
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^6.0.2",
+    "eslint": "^9.39.5",
+    "eslint-config-airbnb-extended": "^3.3.0",
+    "eslint-plugin-react-refresh": "^0.4.26",
+    "globals": "^17.15.1",
     "sass": "^1.80.5",
     "vite": "^8.4.4"
   }
