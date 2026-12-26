@@ -9,7 +9,7 @@
 | 隊伍辨識（`#/`） | 從遊戲截圖辨識隊伍成員，輸出 JSON 與 cardFinder 隊伍頁面連結 |
 | 效果篩選（`#/effects`） | 依技能效果找卡（從 cardFinderV2 的 `web/` 搬來）；`?card=<卡號>` 顯示單張卡的技能 |
 
-**隊伍辨識只在本機使用。** 圖示資料庫衍生自黑貓 wikia（Fandom）的圖片，放在 repo 外，只由開發伺服器提供，不會打包進 `dist/`，也不會發佈。效果篩選的資料是 wiki 文字（CC BY-SA），會打包進 `dist/`。
+程式放在這個 repo；會隨 wiki 快照更新的資料（頭像資料庫、效果篩選資料）放在 Cloudflare，不進 repo，也不打包進 `dist/`（見「部署」）。範例截圖是使用者自己的截圖，只在本機開發時使用，不上傳。
 
 ## 執行
 
@@ -19,18 +19,26 @@ pnpm dev        # http://localhost:5173/
 pnpm test       # node --test src/
 ```
 
-需要的本機資料（資料夾由 `WEBDEMO_DATA_DIR` 指定）：
+開發時，dev／preview 伺服器的 `/kit-data/` 提供 `../cardfinder-kit-data/dist/`，也就是資料 repo `pnpm build` 的產物，和 Cloudflare 上的內容相同（`KIT_DATA_DIR` 可以改路徑）。範例截圖不在裡面：要在 `.env.local`（git 忽略）設 `KIT_SAMPLES_DIR` 指向範例資料夾，才會出現範例按鈕。
 
-- `screenshot-team/`：`icons.bin`、`icons.json`、`digits.json`、`samples/`
-- `results/effects-filter/`：效果篩選的資料（`core.json`、`skills-*.json`、`card-details.json`），由 cardFinderV2 的 `node tools/build-effects-filter-data.mjs` 產生。建置時以 `?url` 匯入，檔名帶內容 hash，資料沒變就沿用瀏覽器快取。放在別處時設定 `EFFECTS_DATA_DIR=<資料夾>`。
+- 重建頭像資料庫、數字範本，準確度評估，以及要讀本機資料和範例截圖的測試，都在另一個 repo `../cardfinder-kit-data`（見那邊的 README）。
+- 效果篩選資料由 cardFinderV2 的 `node tools/build-effects-filter-data.mjs` 產生。
 
-資料庫改放遠端時（例如 Cloudflare dev），建置前設定 `VITE_KIT_DATA=<資料夾網址>/`。該位置要提供 `icons.json`、`icons.bin`、`digits.json`，並允許本頁來源的 CORS。範例截圖是使用者自己的截圖，一律只從本機讀，不放遠端。
+## 部署
+
+1. **資料（每次快照更新後）：** `pnpm stage-data` 把兩組資料整理到 `kit-data/`（git 忽略；不含範例截圖），整個資料夾上傳到 Cloudflare，保持 `screenshot-team/`、`effects-filter/` 兩個子資料夾。
+   - 要允許網頁所在網域的 CORS（`Access-Control-Allow-Origin`）。
+   - 檔名每次相同，頁面抓資料時用 `cache: 'no-cache'` 向伺服器確認：伺服器要回 `ETag` 或 `Last-Modified`，資料沒變就只回 304。
+   - 同一次快照的檔案要一起換上：`core.json` 和 `skills-*.json` 版本不一致時，部分卡片的技能會對不上。
+2. **網頁（程式改了才需要）：** `VITE_KIT_DATA=<Cloudflare 資料夾網址>/ pnpm build`，`dist/` 約 350 KB，不含任何資料。沒有設定 `VITE_KIT_DATA` 時，網頁會找同一網域的 `kit-data/`。
+3. 2026-12-26 用「資料和網頁在不同 port、只開 CORS」模擬過：效果篩選、頭像資料庫和截圖辨識都正常，範例按鈕在正式版自動隱藏（找不到範例清單）。
 
 ## 結構
 
 | 路徑 | 內容 |
 |---|---|
 | `src/App.jsx` | 路由；每個工具一條，`title` 用在標題與選單 |
+| `src/data.js` | 資料位置（`VITE_KIT_DATA` 或本機的 `/kit-data/`） |
 | `src/components/Layout.jsx` | cardFinder 的側邊選單版面 |
 | `src/screenshot/lib/` | 辨識核心（純 JS，瀏覽器與 Node 共用）：定位、辨識、數字、手動框、cardFinder 分享碼 |
 | `src/screenshot/worker.js` | Web Worker：載入資料庫、解碼截圖、執行辨識 |
@@ -76,12 +84,12 @@ pnpm test       # node --test src/
 
 | 請求 | 對象 | 帶出去的資訊 |
 |---|---|---|
-| 頭像資料庫（icons.json、icons.bin、digits.json） | 本機開發伺服器；設定 `VITE_KIT_DATA` 時是那個位置 | 只有「有人載入頁面」。整頁只下載一次，取消辨識重啟 worker 時直接把同一份資料交給新的 worker，所以載入後可以離線使用 |
+| 頭像資料庫（icons.json、icons.bin、digits.json） | 資料位置（`VITE_KIT_DATA`，開發時是本機的 `/kit-data/`） | 只有「有人載入頁面」。整頁只下載一次，取消辨識重啟 worker 時直接把同一份資料交給新的 worker，所以載入後可以離線使用 |
 | wiki 頭像（結果表右邊那張） | Fandom 的圖片 CDN | 辨識出的卡號（圖片檔名）；不帶頁面網址（no-referrer），不帶截圖 |
 
 ### 效果篩選
 
-只下載自己的資料檔（同一來源，每個檔案整頁只下載一次），不帶使用者輸入。點「⚑」或「回報」時才在新分頁開 Google 表單，網址帶著資料版本、卡號、技能段、效果編號與目前的篩選條件（預先填好，送不送由使用者決定）。
+只下載自己的資料檔（資料位置的 `effects-filter/`，每個檔案整頁只下載一次），不帶使用者輸入。點「⚑」或「回報」時才在新分頁開 Google 表單，網址帶著資料版本、卡號、技能段、效果編號與目前的篩選條件（預先填好，送不送由使用者決定）。
 
 樣式（Pure.css）跟著程式一起打包，不從 CDN 載入。
 
