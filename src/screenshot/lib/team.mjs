@@ -144,9 +144,12 @@ export function flipBoxes(image, boxes) {
 
 // image: { w, h, data } RGBA. Returns { screen, teams: [{ team, members: [...] }], icons, timing }.
 // flip: art is upside down (法則反轉): locate on the screenshot as is, identify on flipBoxes(...).
+// propSwap: main and sub attributes are swapped (屬性反轉): identify without the orb and frame colours.
 // regions: optional user-drawn rectangles; the locator runs only inside them (see regionTeams); a
 // fixed n forces the split.
-export function analyze(DB, digits, image, { layout = 'auto', regions = null, flip = false } = {}) {
+export function analyze(DB, digits, image, {
+  layout = 'auto', regions = null, flip = false, propSwap = false,
+} = {}) {
   const t0 = performance.now();
   let img = prepare(image);
   const t1 = performance.now();
@@ -183,7 +186,8 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
   const up = (b) => b && b.map((v) => Math.round(v * S));
   const icons = [];
   // identify every box, then retry the weak ones at the geometry the confident ones agree on
-  const ids = teams.map((cells) => cells.map((cell) => identifyBox(DB, img, cell.box)));
+  const identifyCell = (cell) => identifyBox(DB, img, cell.box, { propSwap });
+  const ids = teams.map((cells) => cells.map(identifyCell));
   const strong = ids.flat().filter((r) => r.level === 'high');
   if (strong.length >= 2) {
     const offset = (r, a) => (r.refined[a] + r.refined[2] / 2 - r.box[a] - r.box[2] / 2) / r.box[2];
@@ -198,7 +202,7 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
       const [x, y, s] = r.box;
       const s2 = s * ks;
       const b = [x + s / 2 + dx * s - s2 / 2, y + s / 2 + dy * s - s2 / 2, s2].map(Math.round);
-      const r2 = identifyBox(DB, img, b);
+      const r2 = identifyBox(DB, img, b, { propSwap });
       if (rank(r2) > rank(r)) list[i] = { ...r2, box: r.box, retried: b };
     }));
   }

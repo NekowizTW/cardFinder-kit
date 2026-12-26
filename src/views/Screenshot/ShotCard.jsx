@@ -39,7 +39,9 @@ export default function ShotCard({
   const battle = layout === 'battle';
   // n: 固定張數 per frame (0 = let the locator count); set in the frame editor, a battle party is 5
   // cards
-  const [run, setRun] = React.useState({ regions: [], flip: false, n: battle ? 5 : 0 });
+  const [run, setRun] = React.useState({
+    regions: [], flip: false, propSwap: false, n: battle ? 5 : 0,
+  });
   // { busy: start ms, cancel } | { needFrame } | { cancelled } | { error } | { result }
   const [jobState, setJobState] = React.useState(() => (
     battle ? NEED_FRAME : { busy: Date.now(), cancel: null }
@@ -74,7 +76,7 @@ export default function ShotCard({
     }));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
     const job = call({
-      type: 'analyze', blob: file, flip: run.flip, ...msg,
+      type: 'analyze', blob: file, flip: run.flip, propSwap: run.propSwap, ...msg,
     });
     // The job starts here; its busy state and cancel handle belong to it.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -168,7 +170,8 @@ export default function ShotCard({
             )}
             {run.n > 0 && <span className="kit-tag">{`固定 ${run.n} 張`}</span>}
             {run.flip ? <span className="kit-flip-on">法則反轉：開</span> : null}
-            固定張數與「法則反轉」（戰鬥中人物圖上下顛倒、外框不變）都在框選畫面設定。
+            {run.propSwap ? <span className="kit-flip-on">屬性反轉：開</span> : null}
+            固定張數、「法則反轉」（戰鬥中人物圖上下顛倒、外框不變）和「屬性反轉」（主副屬性對調）都在框選畫面設定。
           </div>
         </div>
       </div>
@@ -265,12 +268,15 @@ export default function ShotCard({
           flip={run.flip}
           n={run.n}
           onCancel={() => setEditing(false)}
+          propSwap={run.propSwap}
           regions={run.regions}
           result={result ?? NO_RESULT}
           start={battle ? battleStart(bmp.width, bmp.height) : null}
-          onDone={(regions, flip, n) => {
+          onDone={(regions, flip, n, propSwap) => {
             setEditing(false);
-            setRun({ regions, flip, n });
+            setRun({
+              regions, flip, n, propSwap,
+            });
           }}
         />
       ) : null}

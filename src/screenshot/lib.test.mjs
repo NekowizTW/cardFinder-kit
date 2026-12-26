@@ -197,6 +197,11 @@ test('identify picks the rendered icon from a small DB at another scale and offs
     Math.abs(rx - 120) <= 3 && Math.abs(ry - 90) <= 3 && Math.abs(rs - 150) <= 4,
     `refined ${r.refined}`,
   );
+  // 屬性反轉: same pick, but the orb is left out and the note says why
+  const swapped = identifyBox(DB, prepare(shot), [124, 86, 146], { propSwap: true });
+  assert.deepEqual(swapped.ids, ['1007']);
+  assert.equal(swapped.orb, null);
+  assert.ok(swapped.note.includes('屬性反轉'), swapped.note);
 });
 
 test('digit reader: templates from one line read a different number, '
