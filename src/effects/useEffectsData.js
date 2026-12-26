@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { DATA_FETCH, dataUrl } from '../data';
-import { createLoader } from './lib/loader.mjs';
+import createLoader from './lib/loader.mjs';
 
 // effects-filter/ under the data root (src/data.js).
 const file = (name) => dataUrl(`effects-filter/${name}.json`);

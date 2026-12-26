@@ -18,8 +18,7 @@ export function splitData(data) {
   const slots = {};
   for (const [slot, col] of Object.entries(SLOT_COLUMNS)) {
     const part = {};
-    for (const c of cards) {
-      if (!c[col]) continue;
+    for (const c of cards.filter((row) => row[col])) {
       part[c[col]] ??= { ...skills[c[col]], c: [] };
       part[c[col]].c.push(col === SLOT_COLUMNS.exas ? [c[0], c[EXAS_TRIGGER]] : c[0]);
     }
@@ -49,6 +48,8 @@ const rowOf = (data, id) => {
 export function addSlot(data, slot, part) {
   const col = SLOT_COLUMNS[slot];
   for (const [hash, { c: users, ...skill }] of Object.entries(part)) {
+    // addSlot fills the loader's one data object in place (see fromCore).
+    // eslint-disable-next-line no-param-reassign
     data.skills[hash] = skill;
     for (const user of users) {
       const [id, trigger] = Array.isArray(user) ? user : [user];

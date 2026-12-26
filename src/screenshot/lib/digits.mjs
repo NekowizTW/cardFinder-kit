@@ -146,7 +146,10 @@ export function readNumber(T, C, band, counts) {
   // trimmed ink extent (many cut pairs trim to the same glyph)
   const nextInk = new Int32Array(col.length + 1).fill(col.length), prevInk = new Int32Array(col.length).fill(-1);
   for (let x = col.length - 1; x >= 0; x--) nextInk[x] = col[x] ? x : nextInk[x + 1];
-  for (let x = 0; x < col.length; x++) prevInk[x] = col[x] ? x : x > 0 ? prevInk[x - 1] : -1;
+  for (let x = 0; x < col.length; x++) {
+    if (col[x]) prevInk[x] = x;
+    else prevInk[x] = x > 0 ? prevInk[x - 1] : -1;
+  }
   const piece = (a, b) => {
     const x0 = nextInk[a], x1 = prevInk[b];
     const key = x0 * 10000 + x1;

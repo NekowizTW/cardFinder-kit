@@ -51,7 +51,7 @@ export function packDB(feats, files, cards, { gw, gh, T }, extra = {}) {
 export function loadDB(meta, buf) {
   const sec = Object.fromEntries(meta.layout.map((s) => [s.name, s]));
   const view = (name, Type) => new Type(buf, sec[name].offset, sec[name].bytes / Type.BYTES_PER_ELEMENT);
-  const n = meta.n, D = meta.coarse.gw * meta.coarse.gh * 3, T = meta.tpl, TT = T * T, q = meta.coarse.qscale;
+  const { n } = meta, D = meta.coarse.gw * meta.coarse.gh * 3, T = meta.tpl, TT = T * T, q = meta.coarse.qscale;
   const M = view('coarse', Int8Array), M2 = new Float32Array(n);
   for (let j = 0; j < n; j++) { let s = 0; for (let t = j * D; t < (j + 1) * D; t++) s += M[t] * M[t]; M2[j] = s / (q * q); }
   // grey templates, z-normalised once
@@ -78,16 +78,15 @@ export function loadDB(meta, buf) {
 
 // ---------- coarse ----------
 const artFeat = (DB, img, x, y, s) => znorm(sampleBox(img.ii, x, y, s, ART, DB.gw, DB.gh));
-function coarseDist(DB, qv, subset, out) {
+function coarseDist(DB, qv, subset, out = new Float32Array(DB.M2.length).fill(Infinity)) {
   const { M, M2, D, q } = DB, n = M2.length;
   let q2 = 0; for (const t of qv) q2 += t * t;
-  out ??= new Float32Array(n).fill(Infinity);
   const one = (j) => { let dot = 0; const o = j * D; for (let t = 0; t < D; t++) dot += qv[t] * M[o + t]; return (q2 + M2[j] - (2 * dot) / q) / D; };
   if (subset) for (const j of subset) out[j] = one(j); else for (let j = 0; j < n; j++) out[j] = one(j);
   return out;
 }
 function coarseMin(DB, img, [x, y, s], jit, subset) {
-  const n = DB.n, dmin = new Float32Array(n).fill(Infinity), d = new Float32Array(n).fill(Infinity);
+  const { n } = DB, dmin = new Float32Array(n).fill(Infinity), d = new Float32Array(n).fill(Infinity);
   for (const [k, dx, dy] of jit) {
     const ss = s * k, xx = x + s * dx - (ss - s) / 2, yy = y + s * dy - (ss - s) / 2;
     coarseDist(DB, artFeat(DB, img, xx, yy, ss), subset, d);
@@ -122,7 +121,7 @@ function sampleZ(DB, img, bx, by, sz) {
   const [fx0, fy0, fx1, fy1] = TPL_REGION;
   if (bx + fx0 * sz < 0 || by + fy0 * sz < 0 || bx + fx1 * sz > img.w || by + fy1 * sz > img.h) z = null;
   else {
-    const v = sampleBox(img.ii, bx, by, sz, TPL_REGION, DB.T, DB.T), TT = DB.TT;
+    const v = sampleBox(img.ii, bx, by, sz, TPL_REGION, DB.T, DB.T), { TT } = DB;
     z = new Float32Array(TT);
     let s = 0, s2 = 0;
     for (let i = 0; i < TT; i++) { const g = 0.299 * v[3 * i] + 0.587 * v[3 * i + 1] + 0.114 * v[3 * i + 2]; z[i] = g; s += g; s2 += g * g; }
@@ -198,7 +197,7 @@ export function identifyBox(DB, img, box) {
     for (const j of topK(dmin, 8)) add(j, refine(DB, img, j, box, { pad: 0.12, step: 0.0138, scales: [0.9, 0.94, 0.97, 1, 1.03] }));
     const df = coarseMin(DB, img, box, JF, DB.frameless);
     for (const j of topK(df, 4)) add(j, refine(DB, img, j, box, { pad: 0.1, step: 0.0138, scales: [0.86, 0.9, 0.94, 0.98, 1.02] }));
-    top = ranked()[0]; fam = new Set(famOf(top.j));
+    [top] = ranked(); fam = new Set(famOf(top.j));
   }
   // 3. look-alikes: same-art family (attribute variants) plus different art within CLOSE grey NCC
   for (const j of fam) if (!R.has(j) || R.get(j).r < top.r - 0.02) add(j, climb(DB, img, j, top.box));
@@ -217,12 +216,16 @@ export function identifyBox(DB, img, box) {
     c.rgb = artCorr(DB, e.art, c.j);
     c.orb = mad(e.orb, icons[c.j].orb); c.frame = mad(e.frame, icons[c.j].frame); c.lum = e.lum / Math.max(icons[c.j].lum, 1);
   }
-  const gOrb = evAt(top.box).orb, lum = members[0].lum, dimmed = lum < TEAM_LUM;
+  const gOrb = evAt(top.box).orb, { lum } = members[0], dimmed = lum < TEAM_LUM;
   const grey = greyFrame(evAt(top.box).frame);
   const orbAttr = Object.entries(DB.propOrb).map(([k, m]) => [k, mad(gOrb, m)]).sort((a, b) => a[1] - b[1])[0]?.[0] ?? '';
   const orbOK = !!orbAttr && !dimmed && !grey && !icons[top.j].frameless;
   const orbSet = orbAttr.split('/'), attrFits = (c) => orbSet.includes(icons[c.j].cards[0].prop.split('/')[0]);
-  const score = (c) => c.rgb - (orbOK ? (c.orb + c.frame) / 150 + (icons[c.j].cards[0].prop === orbAttr ? 0 : attrFits(c) ? 0.03 : 0.1) : 0);
+  const attrPenalty = (c) => {
+    if (icons[c.j].cards[0].prop === orbAttr) return 0;
+    return attrFits(c) ? 0.03 : 0.1;
+  };
+  const score = (c) => c.rgb - (orbOK ? (c.orb + c.frame) / 150 + attrPenalty(c) : 0);
   const pick = members.slice().sort((a, b) => score(b) - score(a))[0];
   const twinSet = new Set(DB.twin.get(pick.j) ?? []);
   const twins = members.filter((c) => c !== pick && twinSet.has(c.j));
@@ -236,7 +239,7 @@ export function identifyBox(DB, img, box) {
   const famOK = (m) => famMargin == null || famMargin >= m;
   let level;
   if ((pick.r < NONE_NCC || pick.rgb < NONE_RGB) && !frameless) level = 'none';
-  else if (frameless) level = pick.r >= 0.8 && gap >= 0.1 ? 'mid' : pick.r >= 0.65 && gap >= 0.04 ? 'mid' : 'low';
+  else if (frameless) level = (pick.r >= 0.8 && gap >= 0.1) || (pick.r >= 0.65 && gap >= 0.04) ? 'mid' : 'low';
   else if (pick.r >= 0.85 && gap >= 0.1 && (!orbOK || pick.orb < 40) && famOK(orbOK ? 0.05 : 0.1)) level = 'high';
   else if (pick.r >= 0.75 && gap >= 0.05 && famOK(0.02)) level = 'mid';
   else level = 'low';

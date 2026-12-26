@@ -170,17 +170,15 @@ export function query(data, params) {
   const pending = [];
   let withSlot = 0;
 
-  for (const card of data.cards) {
-    const hash = card[slotIndex];
-    if (!hash) continue;
-    withSlot += 1;
+  // One card with this slot: every guard returns as soon as the card is out.
+  const consider = (card, hash) => {
     const skill = data.skills[hash];
     // Players know skills by type ("融合", "爆裂連鎖", "提昇"), which only the wiki skill type names.
-    if (p.cardElements.length && !p.cardElements.includes(card[2]) && !(p.withSub && p.cardElements.includes(card[12]?.p2))) continue;
-    if (needle && !skill.i.includes(needle) && !card[1].includes(needle) && !skill.w?.includes(needle)) continue;
-    if (p.era && skill.era !== p.era) continue;
+    if (p.cardElements.length && !p.cardElements.includes(card[2]) && !(p.withSub && p.cardElements.includes(card[12]?.p2))) return;
+    if (needle && !skill.i.includes(needle) && !card[1].includes(needle) && !skill.w?.includes(needle)) return;
+    if (p.era && skill.era !== p.era) return;
     const slots = crystalSlots(card);
-    if (p.boostable && (!skill.b || slots === 'no')) continue;
+    if (p.boostable && (!skill.b || slots === 'no')) return;
     const row = {
       id: card[0], name: card[1], prop: card[2], ...(card[12]?.p2 ? { prop2: card[12].p2 } : {}), rank: card[3], info: skill.i, hash, era: skill.era, eraBy: skill.eraBy,
       ...(p.slot === 'exas' ? { trigger: data.triggers?.[card[7]]?.c, timing: skill.tm } : {}),
@@ -190,23 +188,23 @@ export function query(data, params) {
     };
     if (!skill.e) {
       pending.push(row);
-      continue;
+      return;
     }
-    if (p.blockedCosts.length && skill.e.some((e) => p.blockedCosts.includes(e.k))) continue;
+    if (p.blockedCosts.length && skill.e.some((e) => p.blockedCosts.includes(e.k))) return;
     const usable = skill.e.filter((e) => conditionsPass(e, blocked, p.chainMax) && detailPasses(e, p, blocked));
     // A chosen spend (解放結晶, 消耗連鎖…) also counts the effects it pays for (requires).
     const chosen = (e) => p.kinds.includes(e.k) || p.kinds.includes(e.rq?.k);
     const propHolders = p.kinds.length ? usable.filter(chosen) : usable;
-    if (!p.props.every((prop) => propHolders.some((e) => e.p?.includes(prop)))) continue;
-    if (!p.needConditions.every((type) => propHolders.some((e) => hasCondition(e, type, blocked, p.chainMax)))) continue;
-    if (p.crystalTrend && !propHolders.some((e) => e.cr === CRYSTAL_TREND[p.crystalTrend])) continue;
+    if (!p.props.every((prop) => propHolders.some((e) => e.p?.includes(prop)))) return;
+    if (!p.needConditions.every((type) => propHolders.some((e) => hasCondition(e, type, blocked, p.chainMax)))) return;
+    if (p.crystalTrend && !propHolders.some((e) => e.cr === CRYSTAL_TREND[p.crystalTrend])) return;
     const dispels = usable.filter((e) => e.k === DISPEL && p.states.some((st) => e.s?.includes(st)));
-    if (!p.states.every((st) => dispels.some((e) => e.s.includes(st)))) continue;
+    if (!p.states.every((st) => dispels.some((e) => e.s.includes(st)))) return;
     const usableKinds = new Set(usable.map((e) => e.k));
-    if (!p.kinds.every((k) => usableKinds.has(k))) continue;
-    if (!usable.length) continue;
-    if (p.breedBuff && !usable.some((e) => isBreedBuff(e, p.breedBuff))) continue;
-    if (p.breedSpecial && !usable.some((e) => isBreedSpecial(e, p.breedSpecial))) continue;
+    if (!p.kinds.every((k) => usableKinds.has(k))) return;
+    if (!usable.length) return;
+    if (p.breedBuff && !usable.some((e) => isBreedBuff(e, p.breedBuff))) return;
+    if (p.breedSpecial && !usable.some((e) => isBreedSpecial(e, p.breedSpecial))) return;
 
     const hits = [...new Set([
       ...(p.kinds.length ? usable.filter(chosen) : usable),
@@ -221,6 +219,13 @@ export function query(data, params) {
     if (unit) {
       const best = Math.max(...hits.filter((e) => e.u === unit).map((e) => reachValue(e, blocked, p.chainMax) ?? -Infinity));
       if (Number.isFinite(best)) values.push(best);
+    }
+  };
+  for (const card of data.cards) {
+    const hash = card[slotIndex];
+    if (hash) {
+      withSlot += 1;
+      consider(card, hash);
     }
   }
 

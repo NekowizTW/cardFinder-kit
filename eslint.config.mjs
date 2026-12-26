@@ -99,9 +99,12 @@ export default defineConfig([
     rules: { 'no-restricted-globals': 'off' },
   },
   {
-    // Pixel loops: counters, bit packing and early skips are the clearest way to write them.
+    // Pixel and canvas code: counters, bit packing and early skips are the clearest way to write the loops, and
+    // functions fill the output buffers and canvases they are given (the parameters themselves are not reassigned).
     name: 'kit/image-code',
-    files: ['src/screenshot/lib/**/*.mjs'],
-    rules: { 'no-plusplus': 'off', 'no-bitwise': 'off', 'no-continue': 'off' },
+    files: ['src/screenshot/lib/**/*.mjs', 'src/screenshot/preview.js'],
+    rules: {
+      'no-plusplus': 'off', 'no-bitwise': 'off', 'no-continue': 'off', 'no-param-reassign': ['error', { props: false }],
+    },
   },
 ]);

@@ -15,9 +15,9 @@ import {
 } from './lib/cardfinder.mjs';
 
 // ---------- helpers ----------
-const blank = (w, h, v = 20) => { const data = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i++) { data.set([v, v, v + 5, 255], 4 * i); } return { w, h, data }; };
+const blank = (w, h, v = 20) => { const data = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i += 1) { data.set([v, v, v + 5, 255], 4 * i); } return { w, h, data }; };
 const fill = (img, x0, y0, w, h, f) => {
-  for (let y = Math.max(0, y0); y < Math.min(img.h, y0 + h); y++) for (let x = Math.max(0, x0); x < Math.min(img.w, x0 + w); x++) {
+  for (let y = Math.max(0, y0); y < Math.min(img.h, y0 + h); y += 1) for (let x = Math.max(0, x0); x < Math.min(img.w, x0 + w); x += 1) {
     const c = f((x - x0) / w, (y - y0) / h);
     img.data.set([c[0], c[1], c[2], 255], 4 * (y * img.w + x));
   }
@@ -30,14 +30,14 @@ function art(seed) {
   const base = [60 + rnd() * 150, 60 + rnd() * 150, 60 + rnd() * 150];
   return (u, v) => {
     const c = [...base];
-    for (const b of blobs) { const w = Math.exp(-((u - b.x) ** 2 + (v - b.y) ** 2) / (b.r * b.r)); for (let k = 0; k < 3; k++) c[k] = c[k] * (1 - w) + b.c[k] * w; }
+    for (const b of blobs) { const w = Math.exp(-((u - b.x) ** 2 + (v - b.y) ** 2) / (b.r * b.r)); for (let k = 0; k < 3; k += 1) c[k] = c[k] * (1 - w) + b.c[k] * w; }
     return c.map((x) => Math.max(0, Math.min(255, Math.round(x))));
   };
 }
 
 test('sampleBox averages areas exactly, also across pixel borders', () => {
   const img = blank(4, 4, 0);
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) img.data.set([x * 10, y * 10, 100, 255], 4 * (y * 4 + x));
+  for (let y = 0; y < 4; y += 1) for (let x = 0; x < 4; x += 1) img.data.set([x * 10, y * 10, 100, 255], 4 * (y * 4 + x));
   const v = sampleBox(integral(img), 0, 0, 4, [0, 0, 1, 1], 2, 2);
   assert.deepEqual(Array.from(v), [5, 5, 100, 25, 5, 100, 5, 25, 100, 25, 25, 100]);
   const half = sampleBox(integral(img), 0.5, 0, 1, [0, 0, 1, 1], 1, 1); // half of pixel 0 and half of pixel 1
@@ -77,7 +77,7 @@ test('locate finds a row of touching icons and places boxes at the cell centres'
   const img = blank(1080, 700);
   // card art has fine detail (luminance sd >= 35): smooth blobs plus a checker texture
   const textured = (f) => (u, v) => f(u, v).map((c) => Math.max(0, Math.min(255, c + ((Math.floor(u * 12) + Math.floor(v * 12)) % 2 ? 60 : -60))));
-  for (let i = 0; i < 5; i++) fill(img, 143 + 156 * i - 5, 200 - 5, 155, 155, (u, v) => (u < 0.03 || v < 0.03 || u > 0.97 || v > 0.97 ? [230, 190, 60] : textured(art(i + 1))(u, v)));
+  for (let i = 0; i < 5; i += 1) fill(img, 143 + 156 * i - 5, 200 - 5, 155, 155, (u, v) => (u < 0.03 || v < 0.03 || u > 0.97 || v > 0.97 ? [230, 190, 60] : textured(art(i + 1))(u, v)));
   const boxes = locate(prepare(img)).map((o) => o.box);
   assert.equal(boxes.length, 5);
   boxes.forEach(([x, y, s], i) => {
@@ -89,7 +89,7 @@ test('locate finds a row of touching icons and places boxes at the cell centres'
 
 test('team-edit stat panels give icon boxes; the beige COST boxes of clear-team screens do not', () => {
   const s = 170, pitch = 1.128 * s, edit = blank(1000, 500, 60);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 5; i += 1) {
     const cx = 20 + s / 2 + pitch * i, pw = Math.round(0.93 * s);
     fill(edit, Math.round(cx - pw / 2), Math.round(20 + 1.5 * s), pw, Math.round(0.59 * s), (u, v) => (u > 0.5 && u < 0.9 && (v * 3) % 1 > 0.3 && (v * 3) % 1 < 0.7 && (u * 20) % 1 < 0.5 ? [40, 160, 40] : [225, 228, 230]));
   }
@@ -120,10 +120,10 @@ test('classify: one column is a detail screen, rows of five are a clear-team lis
 test('identify picks the rendered icon from a small DB at another scale and offset', () => {
   const N = 30, opts = { gw: 11, gh: 12, T: 24 };
   const feats = [], files = [], cards = [];
-  for (let j = 0; j < N; j++) {
+  for (let j = 0; j < N; j += 1) {
     const icon = blank(64, 64); fill(icon, 0, 0, 64, 64, art(100 + j));
     const grey = blank(64, 64);
-    for (let i = 0; i < 64 * 64; i++) { const g = Math.round(0.299 * icon.data[4 * i] + 0.587 * icon.data[4 * i + 1] + 0.114 * icon.data[4 * i + 2]); grey.data.set([g, g, g, 255], 4 * i); }
+    for (let i = 0; i < 64 * 64; i += 1) { const g = Math.round(0.299 * icon.data[4 * i] + 0.587 * icon.data[4 * i + 1] + 0.114 * icon.data[4 * i + 2]); grey.data.set([g, g, g, 255], 4 * i); }
     feats.push(iconFeatures(integral(icon), integral(grey), 64, opts));
     files.push(`${j}.png`); cards.push([[String(1000 + j), `card ${j}`, '火', 'SS', 30, 3000, 3000]]);
   }
@@ -141,7 +141,7 @@ test('digit reader: templates from one line read a different number, also with t
   const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
   const crop = (text, gap) => {
     const w = 10 + text.length * (14 + gap) + 10, h = 40, C = { w, h, dark: new Float32Array(w * h), mask: new Uint8Array(w * h) };
-    const put = (x0, y0, ww, hh) => { for (let y = y0; y < y0 + hh; y++) for (let x = x0; x < x0 + ww; x++) { C.dark[y * w + x] = 1; C.mask[y * w + x] = 1; } };
+    const put = (x0, y0, ww, hh) => { for (let y = y0; y < y0 + hh; y += 1) for (let x = x0; x < x0 + ww; x += 1) { C.dark[y * w + x] = 1; C.mask[y * w + x] = 1; } };
     [...text].forEach((d, i) => {
       const x = 10 + i * (14 + gap), y = 8;
       for (const s of SEG[d]) ({ a: () => put(x, y, 14, 3), b: () => put(x + 11, y, 3, 12), c: () => put(x + 11, y + 12, 3, 12), d: () => put(x, y + 21, 14, 3), e: () => put(x, y + 12, 3, 12), f: () => put(x, y, 3, 12), g: () => put(x, y + 11, 14, 3) })[s]();

@@ -63,7 +63,7 @@ function Hint({ children }) {
 export default function FilterPanel({
   data, used, params: p, result, set, reset, onClose,
 }) {
-  const vocab = data.vocab;
+  const { vocab } = data;
   const categories = React.useMemo(() => [...kindsByCategory(data)].filter(([cat]) => cat !== '代價'), [data]);
   const condGroups = React.useMemo(() => [...conditionTypesByGroup(data)], [data]);
   const allConds = React.useMemo(() => condGroups.flatMap(([, types]) => types), [condGroups]);

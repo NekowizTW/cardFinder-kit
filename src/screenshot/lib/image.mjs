@@ -23,7 +23,9 @@ function at(s, W, x, y) {
   const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
   const a = s[y0 * W + x0];
   if (!fx && !fy) return a;
-  const b = fx ? s[y0 * W + x0 + 1] : a, c = fy ? s[(y0 + 1) * W + x0] : a, d = fx && fy ? s[(y0 + 1) * W + x0 + 1] : fx ? b : c;
+  const b = fx ? s[y0 * W + x0 + 1] : a, c = fy ? s[(y0 + 1) * W + x0] : a;
+  let d = fx ? b : c;
+  if (fx && fy) d = s[(y0 + 1) * W + x0 + 1];
   return a + fx * (b - a) + fy * (c - a) + fx * fy * (d - b - c + a);
 }
 

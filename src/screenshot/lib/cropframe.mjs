@@ -9,7 +9,11 @@ export function hitTest(r, [px, py], tol) {
   const near = (a, b) => Math.abs(a - b) <= tol;
   const inX = px >= L - tol && px <= R + tol, inY = py >= T - tol && py <= B + tol;
   if (!inX || !inY) return null;
-  const v = near(py, T) ? 'n' : near(py, B) ? 's' : '', h = near(px, L) ? 'w' : near(px, R) ? 'e' : '';
+  const side = (p, lo, hi, a, b) => {
+    if (near(p, lo)) return a;
+    return near(p, hi) ? b : '';
+  };
+  const v = side(py, T, B, 'n', 's'), h = side(px, L, R, 'w', 'e');
   if (v || h) return v + h;
   return px > L && px < R && py > T && py < B ? 'move' : null;
 }

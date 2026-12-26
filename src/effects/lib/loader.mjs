@@ -5,7 +5,7 @@ import { fromCore, addSlot, addDetails, SLOT_COLUMNS } from './data-format.mjs';
 
 const SLOT_LABEL = { as: 'AS', as2: 'AS2', ss: 'SS', ss2: 'SS2', exas: 'EXAS' };
 
-export function createLoader(urls, onStatus = () => {}, fetchInit = undefined) {
+export default function createLoader(urls, onStatus = () => {}, fetchInit = undefined) {
   let data;
   const pending = new Map();
   const active = new Set();

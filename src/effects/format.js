@@ -128,8 +128,7 @@ export function filterQuery(p, defaults) {
 // Back from the URL: each key takes the type of its default.
 export function parseQuery(search, defaults) {
   const p = { ...defaults };
-  for (const [k, d] of Object.entries(defaults)) {
-    if (!search.has(k)) continue;
+  for (const [k, d] of Object.entries(defaults).filter(([key]) => search.has(key))) {
     const v = search.get(k);
     if (Array.isArray(d)) p[k] = v.split(',').filter(Boolean);
     else if (typeof d === 'boolean') p[k] = v === 'true';
