@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "cardFinder 的增補工具：截圖辨識隊伍、效果篩選。會隨快照更新的資料放在 cardfinder-kit-data（Cloudflare），不在這個 repo。",
   "type": "module",
+  "packageManager": "pnpm@12.14.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

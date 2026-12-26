@@ -1,2 +1,5 @@
 node_modules/
 dist/
+# Vite env overrides that stay on this machine (.env.production is the committed one)
+.env.local
+.env.*.local

@@ -29,8 +29,8 @@ pnpm test       # node --test src/
 1. **資料（每次快照更新後）：** 在 `../cardfinder-kit-data` 跑 `pnpm upload`，見那邊的 README。
    - 資料網址：`https://cardfinder-kit-data.s890081tonyhsu-game.workers.dev/`，底下是 `screenshot-team/`、`effects-filter/`。
    - 檔名每次相同，頁面抓資料時用 `cache: 'no-cache'` 向伺服器確認，資料沒變只回 304。
-2. **網頁（程式改了才需要）：** `pnpm build`。`.env.production` 把 `VITE_KIT_DATA` 設成上面的資料網址；`dist/` 約 360 KB，不含任何資料。
-   - 資料站的 CORS 只允許 `https://nekowiztw.github.io`，所以在本機 `pnpm preview` 正式版時要用 `VITE_KIT_DATA= pnpm build`（清空），改讀本機的 `/kit-data/`。
+2. **網頁（程式改了才需要）：** 推到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會建置並發佈到 `https://nekowiztw.github.io/cardFinder-kit/`；repo 的 Settings → Pages 要把 Source 設成 GitHub Actions。CI 只建置不跑測試（測試讀 `../cardFinderV2`），推之前先在本機 `pnpm test`。本機建置一樣是 `pnpm build`。`.env.production` 把 `VITE_KIT_DATA` 設成上面的資料網址；`dist/` 約 360 KB，不含任何資料。
+   - 資料站的 CORS 只允許 `https://nekowiztw.github.io`，所以在本機 `pnpm preview` 正式版時要用 `VITE_KIT_DATA= pnpm build`（清空），改讀本機的 `/kit-data/`；也可以在 `.env.production.local`（git 忽略）寫 `VITE_KIT_DATA=`。
 3. 2026-12-26 用「資料和網頁在不同 port、只開 CORS」模擬過：效果篩選、頭像資料庫和截圖辨識都正常，範例按鈕在正式版自動隱藏（找不到範例清單）。
 
 ## 結構
