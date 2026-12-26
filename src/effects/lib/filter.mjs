@@ -52,6 +52,8 @@ export const defaultParams = () => ({
   blockedCosts: [],
   // Properties some selected-or-any effect must have (無視技能反彈, 爆擊, 永續…).
   props: [],
+  // Condition types some selected-or-any effect must have (任務中的累計或蓄積, 連鎖…): the skill leans on them.
+  needConditions: [],
   // Enemy states every one of which some usable 解除狀態 effect must remove (防禦, 阻隔傷害…).
   states: [],
   // 'fewer': some selected-or-any effect is stronger with fewer equipped crystals; 'more': with more.
@@ -75,7 +77,7 @@ export const costKinds = (data) => Object.entries(data.vocab.kinds).filter(([, c
 // material: 1 a material card (素材), 2 maybe one, 0 not.
 export const SLOT_INDEX = { as: 4, as2: 5, ss: 8, ss2: 9, exas: 6 };
 
-const conditionTypesOf = (e) => [...e.c.map((c) => c.type), ...(e.tr ?? []).map((t) => t.w.type), ...(e.team ? [TEAM_TARGET] : [])];
+export const conditionTypesOf = (e) => [...e.c.map((c) => c.type), ...(e.tr ?? []).map((t) => t.w.type), ...(e.team ? [TEAM_TARGET] : [])];
 
 // A stepped value ("效果值：12，20次以上：21") gives the base below the first step and each step from its
 // count on. A step counts only when its condition is allowed and, for chain, within the chain limit.
@@ -88,6 +90,11 @@ export function reachValue(e, blocked = new Set(), chainMax = null) {
   const amounts = [e.b, ...e.tr.filter((t) => stepReachable(t, blocked, chainMax)).map((t) => t.a)].filter((n) => typeof n === 'number');
   return amounts.length ? Math.max(...amounts) : undefined;
 }
+
+// Whether the effect has the condition type, counting a step only while it is reachable under the filters.
+const hasCondition = (e, type, blocked, chainMax) => e.c.some((c) => c.type === type)
+  || (type === TEAM_TARGET && Boolean(e.team))
+  || Boolean(e.tr?.some((t) => t.w.type === type && stepReachable(t, blocked, chainMax)));
 
 function conditionsPass(e, blocked, chainMax) {
   for (const c of e.c) if (blocked.has(c.type)) return false;
@@ -176,6 +183,7 @@ export function query(data, params) {
     const chosen = (e) => p.kinds.includes(e.k) || p.kinds.includes(e.rq?.k);
     const propHolders = p.kinds.length ? usable.filter(chosen) : usable;
     if (!p.props.every((prop) => propHolders.some((e) => e.p?.includes(prop)))) continue;
+    if (!p.needConditions.every((type) => propHolders.some((e) => hasCondition(e, type, blocked, p.chainMax)))) continue;
     if (p.crystalTrend && !propHolders.some((e) => e.cr === CRYSTAL_TREND[p.crystalTrend])) continue;
     const dispels = usable.filter((e) => e.k === DISPEL && p.states.some((st) => e.s?.includes(st)));
     if (!p.states.every((st) => dispels.some((e) => e.s.includes(st)))) continue;
@@ -258,12 +266,15 @@ export function conditionTypesByGroup(data) {
 // What the chosen skill slot actually uses, so the page only offers options that can match.
 export function slotVocab(data, slot) {
   const index = SLOT_INDEX[slot] ?? 4;
-  const used = { kinds: new Set(), props: new Set(), states: new Set() };
+  const used = {
+    kinds: new Set(), props: new Set(), states: new Set(), conditions: new Set(),
+  };
   for (const hash of new Set(data.cards.map((c) => c[index]).filter(Boolean))) {
     for (const e of data.skills[hash]?.e ?? []) {
       used.kinds.add(e.k);
       for (const p of e.p ?? []) used.props.add(p);
       for (const st of e.s ?? []) used.states.add(st);
+      for (const type of conditionTypesOf(e)) used.conditions.add(type);
     }
   }
   return used;
