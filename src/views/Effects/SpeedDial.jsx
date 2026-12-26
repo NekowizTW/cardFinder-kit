@@ -8,7 +8,7 @@ const PATHS = {
   more: ['M5 12h14', 'M12 5v14'],
 };
 
-function Icon({ name }) {
+export function Icon({ name }) {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {PATHS[name].map((d) => <path key={d} d={d} />)}
@@ -16,12 +16,12 @@ function Icon({ name }) {
   );
 }
 
-// Floating button at the bottom right; opening it shows the actions above it. 篩選條件 only appears where the
-// filter panel is folded away (narrow screens).
+// Floating button at the bottom right of narrow screens, where the filter panel is folded away; opening it
+// shows the actions above it. Wide screens show the panel and a plain back-to-top button instead.
 export default function SpeedDial({ onFilters, onReset, onTop }) {
   const [open, setOpen] = React.useState(false);
   const actions = [
-    { key: 'filters', label: '篩選條件', run: onFilters, className: 'kit-fx-narrow-only' },
+    { key: 'filters', label: '篩選條件', run: onFilters },
     { key: 'reset', label: '清除篩選', run: onReset },
     { key: 'top', label: '回到頂端', run: onTop },
   ];
@@ -30,7 +30,7 @@ export default function SpeedDial({ onFilters, onReset, onTop }) {
       {open && (
         <ul>
           {actions.map((a) => (
-            <li key={a.key} className={a.className}>
+            <li key={a.key}>
               <span className="kit-fx-dial-label">{a.label}</span>
               <button
                 type="button"

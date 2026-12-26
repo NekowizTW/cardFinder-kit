@@ -10,7 +10,7 @@ import useEffectsData from '../../effects/useEffectsData';
 import CardView from './CardView';
 import FilterPanel from './FilterPanel';
 import Results, { Pending } from './Results';
-import SpeedDial from './SpeedDial';
+import SpeedDial, { Icon } from './SpeedDial';
 
 import '../../assets/scss/effects.scss';
 
@@ -128,6 +128,7 @@ export default function Effects() {
     window.scrollTo(0, 0);
   };
   const reset = () => write({ ...DEFAULTS, slot: params.slot }, cardId);
+  const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const filterBy = (slot, kinds) => {
     set({ slot, kinds });
     setFolded(true);
@@ -170,6 +171,9 @@ export default function Effects() {
           <Results data={data} result={result} query={rowQuery} slot={shown.params.slot} onOpen={openCard} />
           {result.pending.length > 0 && <Pending data={data} result={result} onOpen={openCard} />}
         </div>
+        <div className="kit-fx-top">
+          <button type="button" aria-label="回到頂端" title="回到頂端" onClick={toTop}><Icon name="top" /></button>
+        </div>
       </div>
       <aside ref={panel} className={`kit-fx-panel${panelOpen ? ' open' : ''}`} aria-label="篩選條件">
         <FilterPanel
@@ -186,7 +190,7 @@ export default function Effects() {
       <SpeedDial
         onFilters={() => setPanelOpen(true)}
         onReset={reset}
-        onTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        onTop={toTop}
       />
     </div>
   );

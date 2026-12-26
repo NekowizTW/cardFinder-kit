@@ -37,7 +37,6 @@ $wide: 1024px;
 
 .kit-fx-panel-close, .kit-fx-backdrop { display: none; }
 
-.kit-fx-narrow-only { display: none !important; }
 
 @media (max-width: $wide - 1px) {
   .kit-fx { grid-template-columns: minmax(0, 1fr); }
@@ -57,7 +56,8 @@ $wide: 1024px;
   }
   .kit-fx-panel-close { display: inline-block; }
   .kit-fx-backdrop { display: block; position: fixed; inset: 0; z-index: 1050; background: rgba(0, 0, 0, .3); }
-  .kit-fx-narrow-only { display: flex !important; }
+  .kit-fx .kit-fx-dial { display: flex; }
+  .kit-fx .kit-fx-top { display: none; }
 }
 
 .kit-fx-form {
@@ -176,13 +176,38 @@ $wide: 1024px;
   summary { cursor: pointer; }
 }
 
-// Speed dial: bottom right, above the page.
+// Wide screens: back to top at the bottom right of the results, clear of the filter panel. Sticky at the end
+// of the results column, so it stays in view while the results scroll.
+.kit-fx-top {
+  position: sticky;
+  bottom: 20px;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  pointer-events: none;
+  button {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: $accent;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+  }
+}
+
+// Speed dial (narrow screens): bottom right, above the page.
 .kit-fx-dial {
+  display: none;
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 1000;
-  display: flex;
   flex-direction: column;
   align-items: flex-end;
   ul { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
