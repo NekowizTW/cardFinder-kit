@@ -10,7 +10,7 @@ const PATHS = {
 
 export function Icon({ name }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg">
       {PATHS[name].map((d) => <path key={d} d={d} />)}
     </svg>
   );
@@ -33,9 +33,9 @@ export default function SpeedDial({ onFilters, onReset, onTop }) {
             <li key={a.key}>
               <span className="kit-fx-dial-label">{a.label}</span>
               <button
-                type="button"
-                className="kit-fx-dial-action"
                 aria-label={a.label}
+                className="kit-fx-dial-action"
+                type="button"
                 onClick={() => {
                   setOpen(false);
                   a.run();
@@ -47,7 +47,7 @@ export default function SpeedDial({ onFilters, onReset, onTop }) {
           ))}
         </ul>
       ) : null}
-      <button type="button" className="kit-fx-dial-main" aria-expanded={open} aria-label={open ? '收起動作' : '更多動作'} onClick={() => setOpen(!open)}>
+      <button aria-expanded={open} aria-label={open ? '收起動作' : '更多動作'} className="kit-fx-dial-main" onClick={() => setOpen(!open)} type="button">
         <Icon name="more" />
       </button>
     </div>

@@ -51,7 +51,7 @@ export default function ResultTable({
                   </div>
                 </td>
                 <td className="kit-c-card">
-                  <select className="kit-pick" value={i} onChange={(e) => onPick(team.team, m.slot, +e.target.value)}>
+                  <select className="kit-pick" onChange={(e) => onPick(team.team, m.slot, +e.target.value)} value={i}>
                     {cands.map((c, k) => (
                       <option key={c.icon ?? 'none'} value={k}>
                         {`${c.ids.join('/')} ${c.name ?? '（無）'}${k ? `（NCC ${c.ncc}）` : ''}`}
@@ -65,7 +65,7 @@ export default function ResultTable({
                   <div className="small">{`NCC ${o.ncc}`}</div>
                 </td>
                 {cols.map((k) => (
-                  <td key={k} data-label={COL[k]} className={`kit-c-num kit-num${m.digitConf?.[k] < DIGIT_CHECK ? ' kit-check' : ''}`} title={`字形相似度 ${m.digitConf?.[k] ?? ''}`}>
+                  <td key={k} className={`kit-c-num kit-num${m.digitConf?.[k] < DIGIT_CHECK ? ' kit-check' : ''}`} data-label={COL[k]} title={`字形相似度 ${m.digitConf?.[k] ?? ''}`}>
                     {m[k] ?? '–'}
                   </td>
                 ))}

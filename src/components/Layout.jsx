@@ -26,26 +26,32 @@ export default function Layout({ tools }) {
   }, [title]);
 
   return (
-    <div id="layout" className={active.trim()}>
+    <div className={active.trim()} id="layout">
       <ScrollRestoration />
-      <a href="#menu" id="menuLink" className={`menu-link${active}`} aria-label="選單" onClick={(e) => {
-        e.preventDefault();
-        setOpen(!open);
-      }}>
+      <a
+        aria-label="選單"
+        className={`menu-link${active}`}
+        href="#menu"
+        id="menuLink"
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen(!open);
+        }}
+      >
         <span />
       </a>
-      <div id="menu" className={active.trim()}>
+      <div className={active.trim()} id="menu">
         <div className="pure-menu">
           <a className="pure-menu-heading" href="http://nekowiztw.github.io/">NekowizTW</a>
           <ul className="pure-menu-list">
             {tools.map((t) => (
               <li key={t.path} className={`pure-menu-item${pathname === t.path ? ' pure-menu-selected menu-item-divided' : ''}`}>
-                <Link to={t.path} className="pure-menu-link" onClick={() => setOpen(false)}>{t.title}</Link>
+                <Link className="pure-menu-link" onClick={() => setOpen(false)} to={t.path}>{t.title}</Link>
               </li>
             ))}
             {LINKS.map((l) => (
               <li key={l.href} className="pure-menu-item">
-                <a className="pure-menu-link" href={l.href} target="_blank" rel="noreferrer">
+                <a className="pure-menu-link" href={l.href} rel="noreferrer" target="_blank">
                   {l.label}
                   {' '}
                   <ExternalIcon />
@@ -56,7 +62,7 @@ export default function Layout({ tools }) {
         </div>
       </div>
       {/* A tap on the page closes the menu on narrow screens; the menu button does the same for the keyboard. */}
-      <div id="main" role="presentation" onClick={() => open && setOpen(false)}>
+      <div id="main" onClick={() => open && setOpen(false)} role="presentation">
         <div className="header">
           <h1>
             黑貓

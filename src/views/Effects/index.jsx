@@ -43,7 +43,7 @@ function DataNote({ meta }) {
           <li>
             卡片資料與技能敘述來自
             {' '}
-            <a href="https://nekowiz.fandom.com/zh/" target="_blank" rel="noopener noreferrer">魔法使與黑貓維茲 中文 Wiki</a>
+            <a href="https://nekowiz.fandom.com/zh/" rel="noopener noreferrer" target="_blank">魔法使與黑貓維茲 中文 Wiki</a>
             ，依 CC BY-SA 授權使用。
           </li>
           <li>效果由規則從技能敘述自動解析，可能有錯；沒解析的技能不會出現在效果篩選結果，只有文字搜尋找得到。</li>
@@ -166,38 +166,38 @@ export default function Effects() {
         {cardId && parts.has('card') ? (
           <CardView
             data={data}
-            id={cardId}
             folded={folded}
-            onFold={setFolded}
+            id={cardId}
             onClose={() => write(params, null)}
             onFilter={filterBy}
+            onFold={setFolded}
             onOpen={openCard}
           />
         ) : null}
-        <p className="kit-fx-summary" aria-live="polite">
+        <p aria-live="polite" className="kit-fx-summary">
           {`符合 ${result.matched.length} 張${pendingNote}。搜尋範圍：有 ${SLOT_NAME[shown.params.slot]} 的卡片 ${result.withSlot} 張（篩選 ${shown.ms} ms）`}
         </p>
         <DataNote meta={data.meta} />
         <div className="kit-fx-results">
-          <Results data={data} result={result} query={rowQuery} slot={shown.params.slot} onOpen={openCard} />
-          {result.pending.length > 0 && <Pending data={data} result={result} onOpen={openCard} />}
+          <Results data={data} onOpen={openCard} query={rowQuery} result={result} slot={shown.params.slot} />
+          {result.pending.length > 0 && <Pending data={data} onOpen={openCard} result={result} />}
         </div>
         <div className="kit-fx-top">
-          <button type="button" aria-label="回到頂端" title="回到頂端" onClick={toTop}><Icon name="top" /></button>
+          <button aria-label="回到頂端" onClick={toTop} title="回到頂端" type="button"><Icon name="top" /></button>
         </div>
       </div>
-      <aside ref={panel} className={`kit-fx-panel${panelOpen ? ' open' : ''}`} aria-label="篩選條件">
+      <aside ref={panel} aria-label="篩選條件" className={`kit-fx-panel${panelOpen ? ' open' : ''}`}>
         <FilterPanel
           data={data}
-          used={shown.used}
+          onClose={() => setPanelOpen(false)}
           params={params}
+          reset={reset}
           result={view?.result ?? null}
           set={set}
-          reset={reset}
-          onClose={() => setPanelOpen(false)}
+          used={shown.used}
         />
       </aside>
-      {panelOpen ? <div className="kit-fx-backdrop" onClick={() => setPanelOpen(false)} aria-hidden="true" /> : null}
+      {panelOpen ? <div aria-hidden="true" className="kit-fx-backdrop" onClick={() => setPanelOpen(false)} /> : null}
       <SpeedDial
         onFilters={() => setPanelOpen(true)}
         onReset={reset}

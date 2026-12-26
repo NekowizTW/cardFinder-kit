@@ -18,7 +18,7 @@ export function ReportLink({
   meta, context, label = '⚑', title = '回報這裡的解析錯誤',
 }) {
   return (
-    <a className="kit-fx-report" href={reportUrl(meta, context)} target="_blank" rel="noopener noreferrer" title={`${title}（${REPORT_NOTE}）`}>
+    <a className="kit-fx-report" href={reportUrl(meta, context)} rel="noopener noreferrer" target="_blank" title={`${title}（${REPORT_NOTE}）`}>
       {label}
     </a>
   );
@@ -32,7 +32,7 @@ const Pieces = ({ pieces }) => pieces.map((s, i) => (i % 2 ? <mark key={i}>{s}</
 export function SkillText({ info, hits = [] }) {
   const { main, notes } = highlight(info, hits);
   return (
-    <>
+    <React.Fragment>
       <Pieces pieces={main} />
       {notes.map((n, i) => (
         // eslint-disable-next-line react/no-array-index-key -- a fixed list from the data, never reordered
@@ -41,7 +41,7 @@ export function SkillText({ info, hits = [] }) {
           <Pieces pieces={n} />
         </div>
       ))}
-    </>
+    </React.Fragment>
   );
 }
 
@@ -55,7 +55,7 @@ export function CrystalList({ list, unconfirmed, report = null }) {
       </summary>
       <ul>
         {list.map((c) => (
-          <li key={`${c.group}:${c.n}`} title={c.t} className={c.bonus ? 'bonus' : undefined}>
+          <li key={`${c.group}:${c.n}`} className={c.bonus ? 'bonus' : undefined} title={c.t}>
             {`${c.bonus ? '★' : ''}${c.n}${c.ally ? '（強化隊友）' : ''}${c.t !== c.n ? `：${c.t}` : ''}`}
           </li>
         ))}

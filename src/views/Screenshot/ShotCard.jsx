@@ -104,7 +104,7 @@ export default function ShotCard({
     <div className="kit-shot">
       <div className="kit-shot-head">
         <span className="kit-shot-name">{file.name || '貼上的圖片'}</span>
-        <button type="button" className="pure-button button-error button-small" onClick={onRemove}>✕ 移除</button>
+        <button className="pure-button button-error button-small" onClick={onRemove} type="button">✕ 移除</button>
       </div>
       <div className="kit-shot-side">
         <div className={`kit-preview-wrap${out.busy ? ' busy' : ''}`}>
@@ -113,8 +113,8 @@ export default function ShotCard({
         <div className="small kit-manual">
           沒抓到或抓錯時：點圖或按「框選」，在全螢幕畫面把框縮到罩住頭像。
           <div className="kit-btns">
-            <button type="button" className="pure-button button-small" disabled={locked} onClick={() => setEditing(true)}>框選</button>
-            <button type="button" className="pure-button button-small" disabled={locked || !run.regions.length} onClick={() => setRun((r) => ({ ...r, regions: [] }))}>清除框</button>
+            <button className="pure-button button-small" disabled={locked} onClick={() => setEditing(true)} type="button">框選</button>
+            <button className="pure-button button-small" disabled={locked || !run.regions.length} onClick={() => setRun((r) => ({ ...r, regions: [] }))} type="button">清除框</button>
           </div>
           <div className="kit-flip-note">
             {run.regions.length > 0 && <span className="kit-tag">{`已框 ${run.regions.length} 個`}</span>}
@@ -126,30 +126,30 @@ export default function ShotCard({
       </div>
       <div className="kit-result">
         {out.busy ? (
-          <>
+          <React.Fragment>
             <div className="kit-busy-row">
               <Busy since={out.busy}>{run.regions.length ? '依框選重新辨識中…' : '辨識中…'}</Busy>
-              <button type="button" className="pure-button button-xsmall" onClick={out.cancel}>取消</button>
+              <button className="pure-button button-xsmall" onClick={out.cancel} type="button">取消</button>
             </div>
             <p className="small">多張截圖會依序處理。辨識中不能改設定；覺得會讀錯就先取消，再框選。</p>
-          </>
+          </React.Fragment>
         ) : null}
         {out.needFrame ? (
           <p className="kit-need-frame">
             戰鬥畫面不會自動找頭像：請按「框選」框住隊伍的頭像（預設 5 張）；人物圖上下顛倒時，在框選畫面勾選「法則反轉」。
             {' '}
-            <button type="button" className="pure-button pure-button-primary button-small" disabled={!bmp} onClick={() => setEditing(true)}>框選</button>
+            <button className="pure-button pure-button-primary button-small" disabled={!bmp} onClick={() => setEditing(true)} type="button">框選</button>
           </p>
         ) : null}
         {(out.cancelled || out.error) ? (
           <p>
             {out.cancelled ? '已取消。可以用「框選」重新框，或直接重新辨識。' : `失敗：${out.error}`}
             {' '}
-            <button type="button" className="pure-button button-small" onClick={rerun}>重新辨識</button>
+            <button className="pure-button button-small" onClick={rerun} type="button">重新辨識</button>
           </p>
         ) : null}
         {result && bmp ? (
-          <>
+          <React.Fragment>
             <div className="kit-meta">
               {`${result.size.join('×')} · 判定版面：`}
               <b>{SCREEN[result.screen]}</b>
@@ -160,30 +160,30 @@ export default function ShotCard({
                 大多數頭像認不出來，這張可能不是工具認得的畫面。請按「框選」框住要辨識的頭像；
                 如果人物圖上下顛倒（戰鬥中的「法則反轉」），記得在框選畫面勾選「法則反轉」。
                 {' '}
-                <button type="button" className="pure-button button-warning button-small" onClick={() => setEditing(true)}>框選</button>
+                <button className="pure-button button-warning button-small" onClick={() => setEditing(true)} type="button">框選</button>
               </div>
             ) : null}
             <p className="small">認錯的卡可在「卡片」的下拉選單改選其他候選卡。</p>
             {teams.map((tm) => (
               <React.Fragment key={tm.team}>
-                <ResultTable bmp={bmp} result={result} team={tm} cols={cols} many={teams.length > 1} picks={picks} onPick={pick} />
+                <ResultTable bmp={bmp} cols={cols} many={teams.length > 1} onPick={pick} picks={picks} result={result} team={tm} />
                 <CardFinderLinks result={result} team={tm} />
               </React.Fragment>
             ))}
-            <p><button type="button" className="pure-button button-small" onClick={() => navigator.clipboard.writeText(json)}>複製 JSON</button></p>
-            <textarea className="kit-json" readOnly value={json} />
-          </>
+            <p><button className="pure-button button-small" onClick={() => navigator.clipboard.writeText(json)} type="button">複製 JSON</button></p>
+            <textarea readOnly className="kit-json" value={json} />
+          </React.Fragment>
         ) : null}
       </div>
       {editing ? (
         <FrameEditor
           bmp={bmp}
-          result={result ?? NO_RESULT}
-          regions={run.regions}
-          start={battle ? battleStart(bmp.width, bmp.height) : null}
           flip={run.flip}
           n={run.n}
           onCancel={() => setEditing(false)}
+          regions={run.regions}
+          result={result ?? NO_RESULT}
+          start={battle ? battleStart(bmp.width, bmp.height) : null}
           onDone={(regions, flip, n) => {
             setEditing(false);
             setRun({ regions, flip, n });

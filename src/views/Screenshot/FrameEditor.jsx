@@ -105,27 +105,32 @@ export default function FrameEditor({
 
   return createPortal(
     <div className="kit-editor">
-      <div className="kit-stage" ref={stage}>
-        <canvas ref={canvas} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+      <div ref={stage} className="kit-stage">
+        <canvas ref={canvas} onPointerCancel={up} onPointerDown={down} onPointerMove={move} onPointerUp={up} />
       </div>
       <div className="kit-tools">
         <span className="kit-hint">拖框的四邊／四角往內縮到罩住頭像；框鬆一點沒關係，盡量不要切到頭像外框</span>
-        <label htmlFor="kit-editor-n" className="kit-flipopt" title="每個框裡的頭像數；0＝自動找">
+        <label className="kit-flipopt" htmlFor="kit-editor-n" title="每個框裡的頭像數；0＝自動找">
           固定張數
-          <input id="kit-editor-n" type="number" className="kit-editor-n" min="0" max="10" value={n} onChange={(e) => setN(Math.max(0, Math.min(10, +e.target.value || 0)))} />
+          <input className="kit-editor-n" id="kit-editor-n" max="10" min="0" onChange={(e) => setN(Math.max(0, Math.min(10, +e.target.value || 0)))} type="number" value={n} />
           （0＝自動）
         </label>
-        <label htmlFor="kit-editor-flip" className="kit-flipopt">
-          <input id="kit-editor-flip" type="checkbox" checked={flip} onChange={(e) => setFlip(e.target.checked)} />
+        <label className="kit-flipopt" htmlFor="kit-editor-flip">
+          <input checked={flip} id="kit-editor-flip" onChange={(e) => setFlip(e.target.checked)} type="checkbox" />
           法則反轉（人物圖上下顛倒）
         </label>
-        <button type="button" onClick={addFrame}>加一個框</button>
-        <button type="button" onClick={() => {
-          setRegions([]);
-          setActive(-1);
-        }}>清除</button>
-        <button type="button" onClick={onCancel}>取消</button>
-        <button type="button" className="kit-done" onClick={() => onDone(regions, flip, n)}>完成並辨識</button>
+        <button onClick={addFrame} type="button">加一個框</button>
+        <button
+          type="button"
+          onClick={() => {
+            setRegions([]);
+            setActive(-1);
+          }}
+        >
+          清除
+        </button>
+        <button onClick={onCancel} type="button">取消</button>
+        <button className="kit-done" onClick={() => onDone(regions, flip, n)} type="button">完成並辨識</button>
       </div>
     </div>,
     document.body,
