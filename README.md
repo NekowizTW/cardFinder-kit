@@ -9,7 +9,7 @@
 | 隊伍辨識（`#/`） | 從遊戲截圖辨識隊伍成員，輸出 JSON 與 cardFinder 隊伍頁面連結 |
 | 效果篩選（`#/effects`） | 依技能效果找卡（從 cardFinderV2 的 `web/` 搬來）；`?card=<卡號>` 顯示單張卡的技能 |
 
-程式放在這個 repo；會隨 wiki 快照更新的資料（頭像資料庫、效果篩選資料）放在 Cloudflare，不進 repo，也不打包進 `dist/`（見「部署」）。範例截圖是使用者自己的截圖，只在本機開發時使用，不上傳。
+程式放在這個 repo；會隨 wiki 快照更新的資料（頭像資料庫、效果篩選資料）放在另一個 repo `../cardfinder-kit-data`，部署到 Cloudflare Workers，不進這個 repo，也不打包進 `dist/`（見「部署」）。範例截圖是使用者自己的截圖，只在本機開發時使用，不上傳。
 
 ## 執行
 
@@ -26,11 +26,11 @@ pnpm test       # node --test src/
 
 ## 部署
 
-1. **資料（每次快照更新後）：** `pnpm stage-data` 把兩組資料整理到 `kit-data/`（git 忽略；不含範例截圖），整個資料夾上傳到 Cloudflare，保持 `screenshot-team/`、`effects-filter/` 兩個子資料夾。
-   - 要允許網頁所在網域的 CORS（`Access-Control-Allow-Origin`）。
-   - 檔名每次相同，頁面抓資料時用 `cache: 'no-cache'` 向伺服器確認：伺服器要回 `ETag` 或 `Last-Modified`，資料沒變就只回 304。
-   - 同一次快照的檔案要一起換上：`core.json` 和 `skills-*.json` 版本不一致時，部分卡片的技能會對不上。
-2. **網頁（程式改了才需要）：** `VITE_KIT_DATA=<Cloudflare 資料夾網址>/ pnpm build`，`dist/` 約 350 KB，不含任何資料。沒有設定 `VITE_KIT_DATA` 時，網頁會找同一網域的 `kit-data/`。
+1. **資料（每次快照更新後）：** 在 `../cardfinder-kit-data` 跑 `pnpm upload`，見那邊的 README。
+   - 資料網址：`https://cardfinder-kit-data.s890081tonyhsu-game.workers.dev/`，底下是 `screenshot-team/`、`effects-filter/`。
+   - 檔名每次相同，頁面抓資料時用 `cache: 'no-cache'` 向伺服器確認，資料沒變只回 304。
+2. **網頁（程式改了才需要）：** `pnpm build`。`.env.production` 把 `VITE_KIT_DATA` 設成上面的資料網址；`dist/` 約 360 KB，不含任何資料。
+   - 資料站的 CORS 只允許 `https://nekowiztw.github.io`，所以在本機 `pnpm preview` 正式版時要用 `VITE_KIT_DATA= pnpm build`（清空），改讀本機的 `/kit-data/`。
 3. 2026-12-26 用「資料和網頁在不同 port、只開 CORS」模擬過：效果篩選、頭像資料庫和截圖辨識都正常，範例按鈕在正式版自動隱藏（找不到範例清單）。
 
 ## 結構

@@ -2,7 +2,7 @@
   "name": "cardfinder-kit",
   "private": true,
   "version": "0.1.0",
-  "description": "cardFinder 的增補工具：截圖辨識隊伍等。只在本機使用（圖示資料庫來自 Fandom，不發佈）。",
+  "description": "cardFinder 的增補工具：截圖辨識隊伍、效果篩選。會隨快照更新的資料放在 cardfinder-kit-data（Cloudflare），不在這個 repo。",
   "type": "module",
   "scripts": {
     "dev": "vite",
