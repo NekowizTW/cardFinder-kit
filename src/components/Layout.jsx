@@ -11,8 +11,12 @@ const LINKS = [
   { label: '黑貓wikia', href: 'https://nekowiz.fandom.com/zh' },
 ];
 
-// cardFinder's side-menu layout (Pure.css "side-menu"), with the menu state and page title kept in React
-// instead of the inline script of cardFinder's index.html.
+// cardFinder's side-menu layout (Pure.css "side-menu"), with the menu state and page title kept in
+// React instead of the inline script of cardFinder's index.html.
+const itemClass = (selected) => (
+  `pure-menu-item${selected ? ' pure-menu-selected menu-item-divided' : ''}`
+);
+
 export default function Layout({ tools }) {
   const [open, setOpen] = React.useState(false);
   const handle = useMatches().map((m) => m.handle).filter(Boolean).at(-1) ?? {};
@@ -20,29 +24,48 @@ export default function Layout({ tools }) {
   const { pathname } = useLocation();
   const active = open ? ' active' : '';
 
-  // Tab title: {功能}-cardFinder-kit-NekowizTW, the same pattern as cardFinder ({功能}-cardFinder-NekowizTW).
+  // Tab title: {功能}-cardFinder-kit-NekowizTW, the same pattern as cardFinder
+  // ({功能}-cardFinder-NekowizTW).
   React.useEffect(() => {
     document.title = [title, 'cardFinder-kit', 'NekowizTW'].filter(Boolean).join('-');
   }, [title]);
 
   return (
-    <div id="layout" className={active.trim()}>
+    <div className={active.trim()} id="layout">
       <ScrollRestoration />
-      <a href="#menu" id="menuLink" className={`menu-link${active}`} aria-label="選單" onClick={(e) => { e.preventDefault(); setOpen(!open); }}>
+      <a
+        aria-label="選單"
+        className={`menu-link${active}`}
+        href="#menu"
+        id="menuLink"
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen(!open);
+        }}
+      >
         <span />
       </a>
-      <div id="menu" className={active.trim()}>
+      <div className={active.trim()} id="menu">
         <div className="pure-menu">
           <a className="pure-menu-heading" href="http://nekowiztw.github.io/">NekowizTW</a>
           <ul className="pure-menu-list">
             {tools.map((t) => (
-              <li key={t.path} className={`pure-menu-item${pathname === t.path ? ' pure-menu-selected menu-item-divided' : ''}`}>
-                <Link to={t.path} className="pure-menu-link" onClick={() => setOpen(false)}>{t.title}</Link>
+              <li
+                key={t.path}
+                className={itemClass(pathname === t.path)}
+              >
+                <Link
+                  className="pure-menu-link"
+                  onClick={() => setOpen(false)}
+                  to={t.path}
+                >
+                  {t.title}
+                </Link>
               </li>
             ))}
             {LINKS.map((l) => (
               <li key={l.href} className="pure-menu-item">
-                <a className="pure-menu-link" href={l.href} target="_blank" rel="noreferrer">
+                <a className="pure-menu-link" href={l.href} rel="noreferrer" target="_blank">
                   {l.label}
                   {' '}
                   <ExternalIcon />
@@ -52,7 +75,9 @@ export default function Layout({ tools }) {
           </ul>
         </div>
       </div>
-      <div id="main" onClick={() => open && setOpen(false)}>
+      {/* A tap on the page closes the menu on narrow screens; the menu button does the same for
+          the keyboard. */}
+      <div id="main" onClick={() => open && setOpen(false)} role="presentation">
         <div className="header">
           <h1>
             黑貓

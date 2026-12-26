@@ -8,11 +8,21 @@ import { candidates, iconAt } from '../../screenshot/teams.mjs';
 
 const A = ({
   ids, helper, className, children,
-}) => <a href={teamUrl(ids, helper)} className={className} target="_blank" rel="noreferrer">{children}</a>;
+}) => (
+  <a
+    className={className}
+    href={teamUrl(ids, helper)}
+    rel="noreferrer"
+    target="_blank"
+  >
+    {children}
+  </a>
+);
 
-// "Open in cardFinder" for one team: sure slots (high / mid / picked by hand) by id, others as T0 (an empty slot in cardFinder
-// that keeps the later cards in place); each empty slot lists the identifier's candidates as links with that slot filled in.
-// A 6th card (quest screen) is the helper: added as H when sure, otherwise left out with its candidates listed.
+// "Open in cardFinder" for one team: sure slots (high / mid / picked by hand) by id, others as T0
+// (an empty slot in cardFinder that keeps the later cards in place); each empty slot lists the
+// identifier's candidates as links with that slot filled in. A 6th card (quest screen) is the
+// helper: added as H when sure, otherwise left out with its candidates listed.
 export default function CardFinderLinks({ result, team }) {
   const ids = slotIds(team.members);
   if (!ids.length) return null;
@@ -25,18 +35,27 @@ export default function CardFinderLinks({ result, team }) {
   const list = (slot, linkIds) => cands(slot).map((c, k) => (
     <React.Fragment key={c.ids[0]}>
       {k > 0 && '、'}
-      <A ids={linkIds(c.ids[0])} helper={slot === 6 ? c.ids[0] : helper}>{`${c.ids[0]} ${c.name ?? '（最像，但信心不足）'}`}</A>
+      <A
+        helper={slot === 6 ? c.ids[0] : helper}
+        ids={linkIds(c.ids[0])}
+      >
+        {`${c.ids[0]} ${c.name ?? '（最像，但信心不足）'}`}
+      </A>
     </React.Fragment>
   ));
   return (
     <div className="kit-cflink">
       <div className="kit-cf-open">
-        <A ids={ids} helper={helper} className="pure-button pure-button-primary">
+        <A className="pure-button pure-button-primary" helper={helper} ids={ids}>
           在 cardFinder 開啟
           {' '}
           <ExternalIcon />
         </A>
-        <span className="small">{`瑪娜一律 +${DEFAULT_MANA}；不確定的格子留空，可在 cardFinder 補上${hasHelper ? '；第 6 張當作幫手' : ''}`}</span>
+        <span
+          className="small"
+        >
+          {`瑪娜一律 +${DEFAULT_MANA}；不確定的格子留空，可在 cardFinder 補上${hasHelper ? '；第 6 張當作幫手' : ''}`}
+        </span>
       </div>
       {ids.map((id, i) => (id ? null : (
         <div key={`slot-${i + 1}`}>
@@ -45,13 +64,13 @@ export default function CardFinderLinks({ result, team }) {
           {list(i + 1, (c) => ids.map((v, j) => (j === i ? c : v)))}
         </div>
       )))}
-      {hasHelper && !helper && (
+      {hasHelper && !helper ? (
         <div>
           幫手不確定（先不放）
           {cands(6).length > 0 && '，候選：'}
           {list(6, () => ids)}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

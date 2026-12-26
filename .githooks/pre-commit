@@ -1,0 +1,5 @@
+#!/bin/sh
+# Lint the staged JS files before each commit. `pnpm install` turns this folder on (prepare script).
+# ESLint reads the files as they are in the working tree, so a partly staged file is linted whole.
+git diff --cached --name-only --diff-filter=ACMR -z -- '*.js' '*.jsx' '*.mjs' \
+  | xargs -0 -r pnpm exec eslint --no-warn-ignored

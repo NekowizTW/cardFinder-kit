@@ -1,16 +1,21 @@
 import React from 'react';
 
-import Busy from '../../components/Busy';
-import ShotCard from './ShotCard';
-import { call, samplesUrl } from '../../screenshot/recognizer';
 import '../../assets/scss/screenshot.scss';
+import Busy from '../../components/Busy';
+import { call, samplesUrl } from '../../screenshot/recognizer';
+import ShotCard from './ShotCard';
 
 const images = (files) => [...files].filter((f) => f.type.startsWith('image/'));
 
 function statusText(r) {
   if (r.error) return `資料載入失敗（${r.error}）。`;
-  const { icons, binBytes, fetchMs, parseMs, built, digits } = r.info;
-  return `頭像資料庫：${icons} 張最終型態頭像，${(binBytes / 1048576).toFixed(1)} MiB（下載 ${fetchMs} ms、解析 ${parseMs} ms），建立於 ${built.slice(0, 10)}；數字範本${digits ? '已載入' : '沒有（不讀數字）'}`;
+  const {
+    icons, binBytes, fetchMs, parseMs, built, digits,
+  } = r.info;
+  const size = (binBytes / 1048576).toFixed(1);
+  const digitsNote = digits ? '已載入' : '沒有（不讀數字）';
+  return `頭像資料庫：${icons} 張最終型態頭像，${size} MiB（下載 ${fetchMs} ms、解析 ${parseMs} ms），`
+    + `建立於 ${built.slice(0, 10)}；數字範本${digitsNote}`;
 }
 
 export default function Screenshot() {
@@ -19,12 +24,17 @@ export default function Screenshot() {
   const [layout, setLayout] = React.useState('auto');
   const [shots, setShots] = React.useState([]); // newest first: { key, file, layout }
   const [over, setOver] = React.useState(false);
+  // eslint-disable-next-line react/hook-use-state -- the page's start time never changes
   const [loadStart] = React.useState(() => Date.now());
   const opts = React.useRef({ layout });
-  opts.current = { layout };
+  React.useEffect(() => {
+    opts.current = { layout };
+  }, [layout]);
 
   const add = React.useCallback((files) => {
-    const list = images(files).map((file) => ({ key: `${Date.now()}-${Math.random()}`, file, ...opts.current }));
+    const list = images(files).map((file) => ({
+      key: `${Date.now()}-${Math.random()}`, file, ...opts.current,
+    }));
     if (list.length) setShots((s) => [...list.reverse(), ...s]);
   }, []);
 
@@ -47,18 +57,38 @@ export default function Screenshot() {
         <label htmlFor="kit-layout">
           版面
           {' '}
-          <select id="kit-layout" value={layout} onChange={(e) => setLayout(e.target.value)}>
+          <select id="kit-layout" onChange={(e) => setLayout(e.target.value)} value={layout}>
             <option value="auto">自動（編組隊伍／通關隊伍一覽／詳情）</option>
             <option value="pages">持有卡列表（固定 5×3 格）</option>
             <option value="battle">戰鬥畫面（自己框選隊伍頭像）</option>
           </select>
         </label>
-        <input type="file" accept="image/*" multiple onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+        <input
+          multiple
+          accept="image/*"
+          type="file"
+          onChange={(e) => {
+            add(e.target.files);
+            e.target.value = '';
+          }}
+        />
         {shots.length > 0 && (
-          <button type="button" className="pure-button button-error button-small" onClick={() => setShots([])}>全部移除</button>
+          <button
+            className="pure-button button-error button-small"
+            onClick={() => setShots([])}
+            type="button"
+          >
+            全部移除
+          </button>
         )}
         {samples.map((s) => (
-          <button key={s.file} type="button" className="pure-button button-small" title={s.note ?? ''} onClick={() => loadSample(s)}>
+          <button
+            key={s.file}
+            className="pure-button button-small"
+            onClick={() => loadSample(s)}
+            title={s.note ?? ''}
+            type="button"
+          >
             範例：
             {s.label}
           </button>
@@ -67,9 +97,16 @@ export default function Screenshot() {
       <p className="kit-status">{status ?? <Busy since={loadStart}>載入頭像資料庫（約 6.5 MiB）…</Busy>}</p>
       <div
         className={`kit-drop${over ? ' over' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          add(e.dataTransfer.files);
+        }}
       >
         把截圖拖到這裡，或直接貼上（Ctrl+V）
       </div>

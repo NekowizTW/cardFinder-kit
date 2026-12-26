@@ -2,6 +2,7 @@ import React from 'react';
 
 import { useSearchParams } from 'react-router-dom';
 
+import '../../assets/scss/effects.scss';
 import Busy from '../../components/Busy';
 import { filterQuery, parseQuery } from '../../effects/format';
 import { defaultParams, query, slotVocab } from '../../effects/lib/filter.mjs';
@@ -12,9 +13,8 @@ import FilterPanel from './FilterPanel';
 import Results, { Pending } from './Results';
 import SpeedDial, { Icon } from './SpeedDial';
 
-import '../../assets/scss/effects.scss';
-
-// The era filter is cardFinderV2's spot-check tool and stays there: not offered, not read from the URL.
+// The era filter is cardFinderV2's spot-check tool and stays there: not offered, not read from the
+// URL.
 const { era, ...DEFAULTS } = defaultParams();
 const SLOT_NAME = {
   as: 'AS', as2: 'AS2', ss: 'SS', ss2: 'SS2', exas: 'EXAS',
@@ -43,11 +43,20 @@ function DataNote({ meta }) {
           <li>
             卡片資料與技能敘述來自
             {' '}
-            <a href="https://nekowiz.fandom.com/zh/" target="_blank" rel="noopener noreferrer">魔法使與黑貓維茲 中文 Wiki</a>
+            <a
+              href="https://nekowiz.fandom.com/zh/"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              魔法使與黑貓維茲 中文 Wiki
+            </a>
             ，依 CC BY-SA 授權使用。
           </li>
           <li>效果由規則從技能敘述自動解析，可能有錯；沒解析的技能不會出現在效果篩選結果，只有文字搜尋找得到。</li>
-          <li>{`資料時間是 wiki 資料快照的日期（${meta?.dataSha ?? '版本未知'}），資料建置於 ${meta?.builtAt ?? '（未知）'}。`}</li>
+          <li>
+            {`資料時間是 wiki 資料快照的日期（${meta?.dataSha ?? '版本未知'}），`}
+            {`資料建置於 ${meta?.builtAt ?? '（未知）'}。`}
+          </li>
           <li>{`解析有誤時，可以點效果旁的 ⚑ 或「回報」開啟回報表單；${REPORT_NOTE}`}</li>
         </ul>
       </details>
@@ -55,8 +64,8 @@ function DataNote({ meta }) {
   );
 }
 
-// The effects filter from cardFinderV2/web. The filter lives in the URL (?slot=…&kinds=…), so links share it;
-// ?card=<id> opens a card above the results.
+// The effects filter from cardFinderV2/web. The filter lives in the URL (?slot=…&kinds=…), so links
+// share it; ?card=<id> opens a card above the results.
 export default function Effects() {
   const [search, setSearch] = useSearchParams();
   const params = React.useMemo(() => parseQuery(search, DEFAULTS), [search]);
@@ -69,30 +78,36 @@ export default function Effects() {
   const slotChanged = React.useRef(false);
   const panel = React.useRef(null);
 
-  const write = (p, card) => {
+  const write = React.useCallback((p, card) => {
     const q = filterQuery(p, DEFAULTS);
     if (card) q.set('card', card);
     setSearch(q, { replace: true });
-  };
+  }, [setSearch]);
   const set = (patch) => {
     if (patch.slot && patch.slot !== params.slot) slotChanged.current = true;
     write({ ...params, ...patch }, cardId);
   };
 
   // Results while the needed part loads stay those of the last ready state, dimmed.
-  const last = React.useRef(null);
   const view = React.useMemo(() => {
     if (!ready) return null;
+    // The timing is only displayed (「篩選 N ms」), so a second render measuring again does no harm.
+    // eslint-disable-next-line react-hooks/purity
     const t0 = performance.now();
     const result = query(data, params);
+    // eslint-disable-next-line react-hooks/purity
+    const ms = (performance.now() - t0).toFixed(1);
     return {
-      result, ms: (performance.now() - t0).toFixed(1), used: slotVocab(data, params.slot), params,
+      result, ms, used: slotVocab(data, params.slot), params,
     };
-  }, [ready, data, parts, params]);
-  if (view) last.current = view;
-  const shown = view ?? last.current;
+  }, [ready, data, params]);
+  const [lastView, setLastView] = React.useState(null);
+  if (view && view !== lastView) setLastView(view);
+  const shown = view ?? lastView;
+  const hasShown = Boolean(shown);
 
-  // The sticky panel starts below the header until the page scrolls; fit it to the window from where it is.
+  // The sticky panel starts below the header until the page scrolls; fit it to the window from
+  // where it is.
   React.useEffect(() => {
     const el = panel.current;
     if (!el) return undefined;
@@ -100,12 +115,15 @@ export default function Effects() {
     const fit = () => {
       frame = 0;
       const top = Math.max(el.getBoundingClientRect().top, 8);
-      // Near the end of the page the results stop and the footer comes up: end with the results so the
-      // sticky panel isn't pushed up out of view.
-      const bottom = Math.min(window.innerHeight, el.parentElement.getBoundingClientRect().bottom) - 8;
+      // Near the end of the page the results stop and the footer comes up: end with the results so
+      // the sticky panel isn't pushed up out of view.
+      const parentBottom = el.parentElement.getBoundingClientRect().bottom;
+      const bottom = Math.min(window.innerHeight, parentBottom) - 8;
       el.style.setProperty('--fx-panel-max', `${Math.max(bottom - top, 200)}px`);
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(fit); };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
     fit();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
@@ -114,14 +132,15 @@ export default function Effects() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [Boolean(shown)]);
+  }, [hasShown]);
 
   React.useEffect(() => {
     if (!view || !slotChanged.current) return;
     slotChanged.current = false;
     const pruned = pruneForSlot(params, view.used);
-    if (filterQuery(pruned, DEFAULTS).toString() !== filterQuery(params, DEFAULTS).toString()) write(pruned, cardId);
-  }, [view]);
+    const qs = (p) => filterQuery(p, DEFAULTS).toString();
+    if (qs(pruned) !== qs(params)) write(pruned, cardId);
+  }, [view, params, cardId, write]);
 
   const openCard = (id) => {
     write(params, id);
@@ -133,7 +152,10 @@ export default function Effects() {
   // The segment's conditions come along (蓄積, 連鎖…): its effects lean on them. Properties do not.
   const filterBy = (slot, kinds, conds) => {
     set({
-      slot, kinds, needConditions: conds, blockedConditions: params.blockedConditions.filter((t) => !conds.includes(t)),
+      slot,
+      kinds,
+      needConditions: conds,
+      blockedConditions: params.blockedConditions.filter((t) => !conds.includes(t)),
     });
     setFolded(true);
   };
@@ -156,41 +178,61 @@ export default function Effects() {
         {loading.length > 0 && (
           <div className="kit-fx-loading"><Busy>{`載入中：${loading.join('、')}…`}</Busy></div>
         )}
-        {cardId && parts.has('card') && (
+        {cardId && parts.has('card') ? (
           <CardView
             data={data}
-            id={cardId}
             folded={folded}
-            onFold={setFolded}
+            id={cardId}
             onClose={() => write(params, null)}
             onFilter={filterBy}
+            onFold={setFolded}
             onOpen={openCard}
           />
-        )}
-        <p className="kit-fx-summary" aria-live="polite">
-          {`符合 ${result.matched.length} 張${pendingNote}。搜尋範圍：有 ${SLOT_NAME[shown.params.slot]} 的卡片 ${result.withSlot} 張（篩選 ${shown.ms} ms）`}
+        ) : null}
+        <p aria-live="polite" className="kit-fx-summary">
+          {`符合 ${result.matched.length} 張${pendingNote}。`}
+          {`搜尋範圍：有 ${SLOT_NAME[shown.params.slot]} 的卡片 ${result.withSlot} 張（篩選 ${shown.ms} ms）`}
         </p>
         <DataNote meta={data.meta} />
         <div className="kit-fx-results">
-          <Results data={data} result={result} query={rowQuery} slot={shown.params.slot} onOpen={openCard} />
-          {result.pending.length > 0 && <Pending data={data} result={result} onOpen={openCard} />}
+          <Results
+            data={data}
+            onOpen={openCard}
+            query={rowQuery}
+            result={result}
+            slot={shown.params.slot}
+          />
+          {result.pending.length > 0 && <Pending data={data} onOpen={openCard} result={result} />}
         </div>
         <div className="kit-fx-top">
-          <button type="button" aria-label="回到頂端" title="回到頂端" onClick={toTop}><Icon name="top" /></button>
+          <button
+            aria-label="回到頂端"
+            onClick={toTop}
+            title="回到頂端"
+            type="button"
+          >
+            <Icon name="top" />
+          </button>
         </div>
       </div>
-      <aside ref={panel} className={`kit-fx-panel${panelOpen ? ' open' : ''}`} aria-label="篩選條件">
+      <aside ref={panel} aria-label="篩選條件" className={`kit-fx-panel${panelOpen ? ' open' : ''}`}>
         <FilterPanel
           data={data}
-          used={shown.used}
+          onClose={() => setPanelOpen(false)}
           params={params}
+          reset={reset}
           result={view?.result ?? null}
           set={set}
-          reset={reset}
-          onClose={() => setPanelOpen(false)}
+          used={shown.used}
         />
       </aside>
-      {panelOpen && <div className="kit-fx-backdrop" onClick={() => setPanelOpen(false)} aria-hidden="true" />}
+      {panelOpen ? (
+        <div
+          aria-hidden="true"
+          className="kit-fx-backdrop"
+          onClick={() => setPanelOpen(false)}
+        />
+      ) : null}
       <SpeedDial
         onFilters={() => setPanelOpen(true)}
         onReset={reset}

@@ -14,7 +14,7 @@ function useElapsed(since) {
 export default function Busy({ children, since = null }) {
   return (
     <span className="kit-busy" role="status">
-      <span className="kit-spinner" aria-hidden="true" />
+      <span aria-hidden="true" className="kit-spinner" />
       {children}
       {since != null && <Elapsed since={since} />}
     </span>
