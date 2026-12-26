@@ -20,6 +20,8 @@ pnpm test       # node --test src/（只用合成資料，不需要其他資料�
 pnpm lint       # ESLint：cardFinder 的設定，加上 kit 需要的幾條例外（見 eslint.config.mjs）
 ```
 
+`pnpm install` 會把 git hook 指向 `.githooks/`：每次 commit 前對要 commit 的 JS 檔跑 ESLint，有錯誤就不會 commit（警告不擋）。
+
 開發時，dev／preview 伺服器的 `/kit-data/` 提供 `../cardfinder-kit-data/dist/`，也就是資料 repo `pnpm build` 的產物，和 Cloudflare 上的內容相同（`KIT_DATA_DIR` 可以改路徑）。範例截圖不在裡面：要在 `.env.local`（git 忽略）設 `KIT_SAMPLES_DIR` 指向範例資料夾，才會出現範例按鈕。
 
 - 重建頭像資料庫、數字範本，準確度評估，以及要讀本機資料和範例截圖的測試，都在另一個 repo `../cardfinder-kit-data`（見那邊的 README）。

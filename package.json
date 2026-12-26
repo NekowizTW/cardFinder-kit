@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "node --test src/",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "purecss": "3.0.0",
