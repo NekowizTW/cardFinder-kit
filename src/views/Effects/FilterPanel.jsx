@@ -86,6 +86,18 @@ export default function FilterPanel({
         <button type="button" className="pure-button button-xsmall kit-fx-push" onClick={reset}>清除篩選</button>
         {onClose && <button type="button" className="pure-button button-xsmall kit-fx-panel-close" onClick={onClose}>收起</button>}
       </div>
+      <div className="kit-fx-row">
+        <span>卡片屬性</span>
+        <span className="kit-fx-chips">
+          {ELEMENTS.map((el) => (
+            <Chip key={el} checked={p.cardElements.includes(el)} onChange={() => set({ cardElements: toggle(p.cardElements, el) })}>{el}</Chip>
+          ))}
+        </span>
+        <label title="勾選後，副屬性符合也算">
+          <input type="checkbox" checked={p.withSub} onChange={(ev) => set({ withSub: ev.target.checked })} />
+          {' 含副屬性'}
+        </label>
+      </div>
       <input
         type="search"
         className="pure-input-1"
@@ -135,7 +147,7 @@ export default function FilterPanel({
       <Hint>套用在符合的效果上。</Hint>
       <div className="kit-fx-row">
         <label>
-          對象屬性
+          效果對象屬性
           {' '}
           <select value={p.element} onChange={(ev) => set({ element: ev.target.value })}>
             <option value="">不限</option>

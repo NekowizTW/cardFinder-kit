@@ -85,7 +85,7 @@ export default function Results({
 export function Pending({ data, result, onOpen }) {
   return (
     <details className="kit-fx-pending">
-      <summary>{`技能尚未解析的卡片 ${result.pending.length} 張（只套用文字搜尋，不套用效果篩選）`}</summary>
+      <summary>{`技能尚未解析的卡片 ${result.pending.length} 張（只套用文字搜尋與卡片屬性，不套用效果篩選）`}</summary>
       <table className="pure-table pure-table-horizontal kit-fx-table">
         <colgroup>
           <col className="card" />
