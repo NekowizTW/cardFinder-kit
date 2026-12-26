@@ -25,7 +25,7 @@ const fill = (img, x0, y0, w, h, f) => {
 // smooth random "card art": a few colour blobs, defined on [0,1)^2 so it renders identically at any size
 function art(seed) {
   let s = seed * 9301 + 49297;
-  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
   const blobs = Array.from({ length: 6 }, () => ({ x: rnd(), y: rnd(), r: 0.1 + 0.25 * rnd(), c: [rnd() * 255, rnd() * 255, rnd() * 255] }));
   const base = [60 + rnd() * 150, 60 + rnd() * 150, 60 + rnd() * 150];
   return (u, v) => {

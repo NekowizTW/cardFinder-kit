@@ -86,7 +86,7 @@ function coarseDist(DB, qv, subset, out) {
   if (subset) for (const j of subset) out[j] = one(j); else for (let j = 0; j < n; j++) out[j] = one(j);
   return out;
 }
-function coarse(DB, img, [x, y, s], jit, subset) {
+function coarseMin(DB, img, [x, y, s], jit, subset) {
   const n = DB.n, dmin = new Float32Array(n).fill(Infinity), d = new Float32Array(n).fill(Infinity);
   for (const [k, dx, dy] of jit) {
     const ss = s * k, xx = x + s * dx - (ss - s) / 2, yy = y + s * dy - (ss - s) / 2;
@@ -111,10 +111,12 @@ function artCorr(DB, qv, j) {
 }
 
 // ---------- grey NCC on the art centre ----------
-// Screenshot side: area-sampled T x T grey of the region, z-normalised; cached per box on the image object.
+// Screenshot side: area-sampled T x T grey of the region, z-normalised; cached per image and box.
+const zCaches = new WeakMap();
 function sampleZ(DB, img, bx, by, sz) {
   const key = `${bx},${by},${sz}`;
-  const cache = (img.zcache ??= new Map());
+  let cache = zCaches.get(img);
+  if (!cache) { cache = new Map(); zCaches.set(img, cache); }
   let z = cache.get(key);
   if (z !== undefined) return z;
   const [fx0, fy0, fx1, fy1] = TPL_REGION;
@@ -177,14 +179,13 @@ const greyFrame = (f) => {
   return (s[1] + s[2]) / 2 < 0.1;
 };
 const frameOf = (img, [x, y, s]) => Float32Array.from(STRIPS.flatMap((st) => [...sampleBox(img.ii, x, y, s, st, 1, 1)]));
-const msd = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += (a[i] - b[i]) ** 2; return d / a.length; };
 
 export function identifyBox(DB, img, box) {
   const t0 = performance.now(), { icons } = DB, R = new Map();
   const add = (j, res) => { const o = R.get(j); if (!o || res.r > o.r) R.set(j, { j, r: res.r, box: res.box }); };
   const famOf = (j) => DB.fam.get(j) ?? [];
   // 1. fast path: coarse without jitter, refine the top 4
-  let dmin = coarse(DB, img, box, J1);
+  let dmin = coarseMin(DB, img, box, J1);
   for (const j of topK(dmin, 4)) add(j, refine(DB, img, j, box));
   const ranked = () => [...R.values()].sort((a, b) => b.r - a.r);
   let top = ranked()[0], fam = new Set(famOf(top.j));
@@ -193,9 +194,9 @@ export function identifyBox(DB, img, box) {
   if (!(top.r >= 0.85 && (!first || top.r - first.r >= 0.1))) {
     // 2. fallback: jittered coarse + wider refine of the top 8, and the frameless sweep at reduced scales
     stage = 'fallback';
-    dmin = coarse(DB, img, box, J6);
+    dmin = coarseMin(DB, img, box, J6);
     for (const j of topK(dmin, 8)) add(j, refine(DB, img, j, box, { pad: 0.12, step: 0.0138, scales: [0.9, 0.94, 0.97, 1, 1.03] }));
-    const df = coarse(DB, img, box, JF, DB.frameless);
+    const df = coarseMin(DB, img, box, JF, DB.frameless);
     for (const j of topK(df, 4)) add(j, refine(DB, img, j, box, { pad: 0.1, step: 0.0138, scales: [0.86, 0.9, 0.94, 0.98, 1.02] }));
     top = ranked()[0]; fam = new Set(famOf(top.j));
   }

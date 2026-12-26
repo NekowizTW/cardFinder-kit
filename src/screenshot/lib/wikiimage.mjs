@@ -2,12 +2,6 @@
 // static.wikia.nocookie.net answers with Access-Control-Allow-Origin: * (checked 2026-12-24), so the page could
 // also read these images into a canvas; the demo only displays them next to the screenshot crop.
 
-export function wikiIconUrl(filename) {
-  const f = filename ? filename[0].toUpperCase() + filename.slice(1) : '';
-  const h = md5(f);
-  return `https://static.wikia.nocookie.net/nekowiz/images/${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(f)}/revision/latest?path-prefix=zh`;
-}
-
 // Compact MD5 (RFC 1321) of a UTF-8 string, hex output.
 export function md5(str) {
   const bytes = new TextEncoder().encode(str), n = bytes.length;
@@ -34,4 +28,10 @@ export function md5(str) {
     a0 = (a0 + a) >>> 0; b0 = (b0 + b) >>> 0; c0 = (c0 + c) >>> 0; d0 = (d0 + d) >>> 0;
   }
   return [a0, b0, c0, d0].map((v) => Array.from({ length: 4 }, (_, i) => ((v >>> (8 * i)) & 255).toString(16).padStart(2, '0')).join('')).join('');
+}
+
+export function wikiIconUrl(filename) {
+  const f = filename ? filename[0].toUpperCase() + filename.slice(1) : '';
+  const h = md5(f);
+  return `https://static.wikia.nocookie.net/nekowiz/images/${h[0]}/${h.slice(0, 2)}/${encodeURIComponent(f)}/revision/latest?path-prefix=zh`;
 }

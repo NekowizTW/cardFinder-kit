@@ -28,23 +28,21 @@ let running = null; // { id, msg, resolve }
 const queue = [];
 let seq = 0;
 
-function spawn() {
-  const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-  worker = w;
-  // copied, not transferred: the page keeps the buffer for the next worker
-  loadData().then((d) => w.postMessage({ type: 'load', ...d }), (err) => w.postMessage({ type: 'load', error: String(err?.message ?? err) }));
-  worker.onmessage = ({ data }) => {
-    if (data.id !== running?.id) return;
-    const job = running;
-    running = null;
-    job.resolve(data);
-    next();
-  };
-}
-
 function next() {
   if (running || !queue.length) return;
-  if (!worker) spawn();
+  if (!worker) {
+    const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    worker = w;
+    // copied, not transferred: the page keeps the buffer for the next worker
+    loadData().then((d) => w.postMessage({ type: 'load', ...d }), (err) => w.postMessage({ type: 'load', error: String(err?.message ?? err) }));
+    w.onmessage = ({ data: reply }) => {
+      if (reply.id !== running?.id) return;
+      const job = running;
+      running = null;
+      job.resolve(reply);
+      next();
+    };
+  }
   running = queue.shift();
   worker.postMessage({ ...running.msg, id: running.id });
 }

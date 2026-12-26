@@ -161,8 +161,29 @@ export function readNumber(T, C, band, counts) {
     return r;
   };
   const cutPen = (c) => (0.6 * (col[c - 1] || 0)) / lineH;
-  const res = [];
   const W = xb - xa + 2;
+  const dp = (allowed) => {
+    const res = [];
+    for (const n of counts) {
+      const f = Array.from({ length: n + 1 }, () => new Float64Array(W).fill(-Infinity));
+      const bk = Array.from({ length: n + 1 }, () => new Int32Array(W).fill(-1)), pc = Array.from({ length: n + 1 }, () => new Array(W));
+      f[0][0] = 0;
+      for (let k = 1; k <= n; k++) for (let e = 1; e < W; e++) for (let w = minW; w <= maxW && w <= e; w++) {
+        const s = e - w;
+        if (!allowed[e] || !allowed[s] || f[k - 1][s] === -Infinity) continue;
+        const p = piece(xa + s, xa + e - 1);
+        if (!p) continue;
+        const v = f[k - 1][s] + p.sc - (e < W - 1 ? cutPen(xa + e) : 0);
+        if (v > f[k][e]) { f[k][e] = v; bk[k][e] = s; pc[k][e] = p; }
+      }
+      if (f[n][W - 1] === -Infinity) continue;
+      const gl = [];
+      for (let k = n, e = W - 1; k > 0; k--) { gl.unshift(pc[k][e]); e = bk[k][e]; }
+      res.push({ n, text: gl.map((g) => g.d).join(''), glyphs: gl.map((g) => ({ d: g.d, ncc: +g.ncc.toFixed(3) })), minNcc: Math.min(...gl.map((g) => g.ncc)), mean: f[n][W - 1] / n });
+    }
+    res.sort((a, b) => b.mean - a.mean);
+    return res.length ? { ...res[0], alt: res.slice(1).map((r) => ({ n: r.n, text: r.text, mean: +r.mean.toFixed(3) })) } : empty;
+  };
   // cuts only where the column has little ink or a local ink minimum (touching glyphs in blurry screenshots);
   // a cut through the dense middle of a glyph rarely wins and skipping those makes the DP several times faster.
   // If no partition exists with these cuts, every column is allowed (the original search).
@@ -171,29 +192,6 @@ export function readNumber(T, C, band, counts) {
   for (let e = 1; e < W - 1; e++) cutOK[e] = c(e) <= 0.45 * lineH || (c(e) <= c(e - 1) && c(e) <= c(e + 1)) ? 1 : 0;
   const r1 = dp(cutOK);
   return r1.text ? r1 : dp(new Uint8Array(W).fill(1));
-
-  function dp(cutOK) {
-  const res = [];
-  for (const n of counts) {
-    const f = Array.from({ length: n + 1 }, () => new Float64Array(W).fill(-Infinity));
-    const bk = Array.from({ length: n + 1 }, () => new Int32Array(W).fill(-1)), pc = Array.from({ length: n + 1 }, () => new Array(W));
-    f[0][0] = 0;
-    for (let k = 1; k <= n; k++) for (let e = 1; e < W; e++) for (let w = minW; w <= maxW && w <= e; w++) {
-      const s = e - w;
-      if (!cutOK[e] || !cutOK[s] || f[k - 1][s] === -Infinity) continue;
-      const p = piece(xa + s, xa + e - 1);
-      if (!p) continue;
-      const v = f[k - 1][s] + p.sc - (e < W - 1 ? cutPen(xa + e) : 0);
-      if (v > f[k][e]) { f[k][e] = v; bk[k][e] = s; pc[k][e] = p; }
-    }
-    if (f[n][W - 1] === -Infinity) continue;
-    const gl = [];
-    for (let k = n, e = W - 1; k > 0; k--) { gl.unshift(pc[k][e]); e = bk[k][e]; }
-    res.push({ n, text: gl.map((g) => g.d).join(''), glyphs: gl.map((g) => ({ d: g.d, ncc: +g.ncc.toFixed(3) })), minNcc: Math.min(...gl.map((g) => g.ncc)), mean: f[n][W - 1] / n });
-  }
-  res.sort((a, b) => b.mean - a.mean);
-  return res.length ? { ...res[0], alt: res.slice(1).map((r) => ({ n: r.n, text: r.text, mean: +r.mean.toFixed(3) })) } : empty;
-  }
 }
 
 // Read one field group (e.g. the team-edit panel or the detail HP bar) next to an icon box.
@@ -218,7 +216,7 @@ export function readField(templates, img, box, field) {
 // For template building: glyph vectors of a line when it splits into the expected digit count
 export function glyphVectors(C, band, text) {
   const { r, col } = runs(C, band), lineH = band[1] - band[0] + 1;
-  let gs = r.filter(([a, b]) => {
+  const gs = r.filter(([a, b]) => {
     let y0 = band[1], y1 = band[0];
     for (let x = a; x <= b; x++) for (let y = band[0]; y <= band[1]; y++) if (C.mask[y * C.w + x]) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     return !(b - a + 1 < 0.18 * lineH && y1 - y0 < 0.5 * lineH);

@@ -56,7 +56,8 @@ export function drawPreview(canvas, bmp, result, regions = [], drag = null, acti
 }
 
 export function cropCanvas(canvas, bmp, box, size = 112) {
-  canvas.width = canvas.height = size;
+  canvas.width = size;
+  canvas.height = size;
   const [x, y, s] = box;
   canvas.getContext('2d').drawImage(bmp, x, y, s, s, 0, 0, size, size);
 }

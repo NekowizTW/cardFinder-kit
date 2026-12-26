@@ -145,6 +145,17 @@ function valueUnit(data, p, slotIndex) {
   return { unit: unitCounts.has(p.unit) ? p.unit : common, unitCounts };
 }
 
+// Which cards have crystal slots. Checked in game (player, 2026-11-28): L cards do (LtoL is an evolved L),
+// material cards (素材: evolution materials, money tokens, EXP fodder) do not. The player remembers SS cards at their final evolution having
+// them too, with no card to show it yet.
+export function crystalSlots(card) {
+  const [, , , rank, as, , , , ss, , finalEvolution, material] = card;
+  if ((!as && !ss) || material === 1) return 'no';
+  if (rank === 'L' || rank === 'LtoL') return 'yes';
+  if (rank === 'SS' && finalEvolution) return 'unconfirmed';
+  return 'no';
+}
+
 export function query(data, params) {
   const p = { ...defaultParams(), ...params };
   const slotIndex = SLOT_INDEX[p.slot] ?? 4;
@@ -226,17 +237,6 @@ export function query(data, params) {
       unit, n: values.length, min: values[0], median: values[Math.floor(values.length / 2)], max: values.at(-1),
     } : null,
   };
-}
-
-// Which cards have crystal slots. Checked in game (player, 2026-11-28): L cards do (LtoL is an evolved L),
-// material cards (素材: evolution materials, money tokens, EXP fodder) do not. The player remembers SS cards at their final evolution having
-// them too, with no card to show it yet.
-export function crystalSlots(card) {
-  const [, , , rank, as, , , , ss, , finalEvolution, material] = card;
-  if ((!as && !ss) || material === 1) return 'no';
-  if (rank === 'L' || rank === 'LtoL') return 'yes';
-  if (rank === 'SS' && finalEvolution) return 'unconfirmed';
-  return 'no';
 }
 
 // The crystals that raise a result row's skill. bonus: the card's main element gets the crystal's extra
