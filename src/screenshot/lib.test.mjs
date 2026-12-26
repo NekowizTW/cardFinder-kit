@@ -88,9 +88,12 @@ test('locate finds a row of touching icons and places boxes at the cell centres'
 });
 
 test('team-edit stat panels give icon boxes; the beige COST boxes of clear-team screens do not', () => {
-  const s = 170, pitch = 1.128 * s, edit = blank(1000, 500, 60);
+  const s = 170;
+  const pitch = 1.128 * s;
+  const edit = blank(1000, 500, 60);
   for (let i = 0; i < 5; i += 1) {
-    const cx = 20 + s / 2 + pitch * i, pw = Math.round(0.93 * s);
+    const cx = 20 + s / 2 + pitch * i;
+    const pw = Math.round(0.93 * s);
     fill(edit, Math.round(cx - pw / 2), Math.round(20 + 1.5 * s), pw, Math.round(0.59 * s), (u, v) => (u > 0.5 && u < 0.9 && (v * 3) % 1 > 0.3 && (v * 3) % 1 < 0.7 && (u * 20) % 1 < 0.5 ? [40, 160, 40] : [225, 228, 230]));
   }
   const P = findPanels(prepare(edit));
@@ -118,8 +121,11 @@ test('classify: one column is a detail screen, rows of five are a clear-team lis
 });
 
 test('identify picks the rendered icon from a small DB at another scale and offset', () => {
-  const N = 30, opts = { gw: 11, gh: 12, T: 24 };
-  const feats = [], files = [], cards = [];
+  const N = 30;
+  const opts = { gw: 11, gh: 12, T: 24 };
+  const feats = [];
+  const files = [];
+  const cards = [];
   for (let j = 0; j < N; j += 1) {
     const icon = blank(64, 64); fill(icon, 0, 0, 64, 64, art(100 + j));
     const grey = blank(64, 64);
@@ -140,15 +146,19 @@ test('digit reader: templates from one line read a different number, also with t
   // seven-segment glyphs, 14 x 24 px, drawn into an ink crop
   const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
   const crop = (text, gap) => {
-    const w = 10 + text.length * (14 + gap) + 10, h = 40, C = { w, h, dark: new Float32Array(w * h), mask: new Uint8Array(w * h) };
+    const w = 10 + text.length * (14 + gap) + 10;
+    const h = 40;
+    const C = { w, h, dark: new Float32Array(w * h), mask: new Uint8Array(w * h) };
     const put = (x0, y0, ww, hh) => { for (let y = y0; y < y0 + hh; y += 1) for (let x = x0; x < x0 + ww; x += 1) { C.dark[y * w + x] = 1; C.mask[y * w + x] = 1; } };
     [...text].forEach((d, i) => {
-      const x = 10 + i * (14 + gap), y = 8;
+      const x = 10 + i * (14 + gap);
+      const y = 8;
       for (const s of SEG[d]) ({ a: () => put(x, y, 14, 3), b: () => put(x + 11, y, 3, 12), c: () => put(x + 11, y + 12, 3, 12), d: () => put(x, y + 21, 14, 3), e: () => put(x, y + 12, 3, 12), f: () => put(x, y, 3, 12), g: () => put(x, y + 11, 14, 3) })[s]();
     });
     return C;
   };
-  const train = crop('0123456789', 6), band = lines(train)[0];
+  const train = crop('0123456789', 6);
+  const band = lines(train)[0];
   const T = glyphVectors(train, band, '0123456789');
   assert.equal(T.length, 10);
   // (a seven-segment 1 is a plain bar, which z-normalises to nothing; real game digits have serifs)

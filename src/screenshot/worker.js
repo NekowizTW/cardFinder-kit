@@ -17,7 +17,8 @@ function load({ meta, bin, digits, fetchMs }) {
 
 async function decode(blob) {
   const bmp = await createImageBitmap(blob);
-  const cv = new OffscreenCanvas(bmp.width, bmp.height), ctx = cv.getContext('2d', { willReadFrequently: true });
+  const cv = new OffscreenCanvas(bmp.width, bmp.height);
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(bmp, 0, 0);
   const { data } = ctx.getImageData(0, 0, bmp.width, bmp.height);
   bmp.close();

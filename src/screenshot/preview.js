@@ -26,9 +26,15 @@ export function drawPreview(canvas, bmp, result, regions = [], drag = null, acti
   const r = regions[active];
   if (r) {
     // handles: corners and edge midpoints, sized for fingers (scaled to the displayed canvas size)
-    const css = canvas.getBoundingClientRect().width || canvas.width, hs = Math.max(8, 14 * canvas.width / css);
+    const css = canvas.getBoundingClientRect().width || canvas.width;
+    const hs = Math.max(8, 14 * canvas.width / css);
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1e64d0'; ctx.lineWidth = 2;
-    const L = r.x * k, T = r.y * k, R = (r.x + r.w) * k, B = (r.y + r.h) * k, mx = (L + R) / 2, my = (T + B) / 2;
+    const L = r.x * k;
+    const T = r.y * k;
+    const R = (r.x + r.w) * k;
+    const B = (r.y + r.h) * k;
+    const mx = (L + R) / 2;
+    const my = (T + B) / 2;
     for (const [x, y] of [[L, T], [mx, T], [R, T], [R, my], [R, B], [mx, B], [L, B], [L, my]]) {
       ctx.fillRect(x - hs / 2, y - hs / 2, hs, hs); ctx.strokeRect(x - hs / 2, y - hs / 2, hs, hs);
     }
@@ -44,8 +50,12 @@ export function drawPreview(canvas, bmp, result, regions = [], drag = null, acti
     ctx.strokeRect(x, y, s, s);
     // label "team-slot": near-opaque dark plate with a border in the box colour, so it reads on bright art and
     // stays distinct from the translucent dark mask outside the focus frames
-    const label = `${o.team}-${o.slot}`, pad = Math.round(size * 0.2), w = ctx.measureText(label).width + pad * 2, h = size + pad;
-    const lx = x + 2, ly = y + s - h - 2;
+    const label = `${o.team}-${o.slot}`;
+    const pad = Math.round(size * 0.2);
+    const w = ctx.measureText(label).width + pad * 2;
+    const h = size + pad;
+    const lx = x + 2;
+    const ly = y + s - h - 2;
     ctx.fillStyle = 'rgba(17, 17, 17, 0.88)';
     ctx.fillRect(lx, ly, w, h);
     ctx.lineWidth = 1;

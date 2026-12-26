@@ -27,7 +27,8 @@ export function rows(cells) {
 export function classify(cells) {
   if (!cells.length) return { screen: 'other', teams: [] };
   const s = med(cells.map((c) => c.box[2]));
-  const xs = cells.map((c) => c.box[0]), ys = cells.map((c) => c.box[1]).sort((a, b) => a - b);
+  const xs = cells.map((c) => c.box[0]);
+  const ys = cells.map((c) => c.box[1]).sort((a, b) => a - b);
   const gaps = ys.slice(1).map((y, i) => (y - ys[i]) / s);
   if (cells.length >= 3 && Math.max(...xs) - Math.min(...xs) < 0.25 * s && gaps.every((g) => g > 1.3 && g < 1.8)) {
     return { screen: 'detail', teams: [[...cells].sort((a, b) => a.box[1] - b.box[1])] };
@@ -43,9 +44,11 @@ export function classify(cells) {
 // The cell box is slightly smaller than the cell (users draw around the glow); identifyBox refines offset/scale.
 export function regionBoxes({ x, y, w, h, n }) {
   const vertical = h > w;
-  const long = vertical ? h : w, short = vertical ? w : h;
+  const long = vertical ? h : w;
+  const short = vertical ? w : h;
   const count = Math.max(1, Math.round(n || long / short));
-  const pitch = long / count, side = Math.min(pitch, short) * 0.97;
+  const pitch = long / count;
+  const side = Math.min(pitch, short) * 0.97;
   return Array.from({ length: count }, (_, i) => {
     const cx = vertical ? x + w / 2 : x + pitch * (i + 0.5);
     const cy = vertical ? y + pitch * (i + 0.5) : y + h / 2;
@@ -56,11 +59,14 @@ export function regionBoxes({ x, y, w, h, n }) {
 // Copy of the screenshot with everything outside the regions painted black (like a crop on a dark canvas):
 // the locator's foreground is "bright or saturated", so a black surround leaves only the boxed icons.
 export function maskOutside(image, regions) {
-  const { w, h } = image, data = new Uint8ClampedArray(w * h * 4);
+  const { w, h } = image;
+  const data = new Uint8ClampedArray(w * h * 4);
   for (let i = 3; i < data.length; i += 4) data[i] = 255;
   for (const r of regions) {
-    const x0 = Math.max(0, Math.floor(r.x)), x1 = Math.min(w, Math.ceil(r.x + r.w));
-    const y0 = Math.max(0, Math.floor(r.y)), y1 = Math.min(h, Math.ceil(r.y + r.h));
+    const x0 = Math.max(0, Math.floor(r.x));
+    const x1 = Math.min(w, Math.ceil(r.x + r.w));
+    const y0 = Math.max(0, Math.floor(r.y));
+    const y1 = Math.min(h, Math.ceil(r.y + r.h));
     for (let y = y0; y < y1; y++) data.set(image.data.subarray((y * w + x0) * 4, (y * w + x1) * 4), (y * w + x0) * 4);
   }
   return { w, h, data };
@@ -75,10 +81,12 @@ function regionTeams(img, image, regions) {
   // only cells centred inside the frame itself count
   const pad = (r) => { const m = Math.min(r.w, r.h) * 0.2; return { x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m }; };
   const cells = locate(prepare(maskOutside(image, regions.map(pad)))).filter((o) => o.kind === 'cell');
-  const S = img.scale, teams = [];
+  const S = img.scale;
+  const teams = [];
   for (const r of regions) {
     const inside = cells.filter(({ box: [x, y, s] }) => {
-      const cx = (x + s / 2) * S, cy = (y + s / 2) * S;
+      const cx = (x + s / 2) * S;
+      const cy = (y + s / 2) * S;
       return cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h;
     });
     if (r.split || !inside.length || (r.n && inside.length !== r.n)) { teams.push(regionBoxes(r).map((b) => ({ box: b.map((v) => Math.round(v / S)) }))); continue; }
@@ -92,9 +100,11 @@ function regionTeams(img, image, regions) {
 // locator boxes 5/5 correct; also restoring the unflipped top-left orb corner made it worse (cuts the art), so no orb fix.
 // boxes: [x, y, s] in full-image px; use the locator boxes (refined boxes were fitted to the unflipped image).
 export function flipBoxes(image, boxes) {
-  const { w, h } = image, data = new Uint8ClampedArray(image.data);
+  const { w, h } = image;
+  const data = new Uint8ClampedArray(image.data);
   for (const [bx, by, bs] of boxes) {
-    const x0 = Math.max(0, bx), x1 = Math.min(w, bx + bs);
+    const x0 = Math.max(0, bx);
+    const x1 = Math.min(w, bx + bs);
     for (let y = Math.max(0, by); y < Math.min(h, by + bs); y++) {
       const sy = 2 * by + bs - 1 - y; if (sy < 0 || sy >= h) continue;
       data.set(image.data.subarray((sy * w + x0) * 4, (sy * w + x1) * 4), (y * w + x0) * 4);
@@ -110,7 +120,9 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
   const t0 = performance.now();
   let img = prepare(image);
   const t1 = performance.now();
-  let screen, teams, field = null;
+  let screen;
+  let teams;
+  let field = null;
   if (regions && regions.length) {
     screen = 'manual';
     teams = regionTeams(img, image, regions);
@@ -132,7 +144,8 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
   }
   if (flip) img = prepare(flipBoxes(image, teams.flat().map((c) => c.box.map((v) => Math.round(v * img.scale)))));
   const t2 = performance.now();
-  const S = img.scale, up = (b) => b && b.map((v) => Math.round(v * S));
+  const S = img.scale;
+  const up = (b) => b && b.map((v) => Math.round(v * S));
   const icons = [];
   // identify every box, then retry the weak ones at the geometry the confident ones agree on
   const ids = teams.map((cells) => cells.map((cell) => identifyBox(DB, img, cell.box)));
@@ -144,7 +157,9 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
     const rank = (r) => ['none', 'low', 'mid', 'high'].indexOf(r.level) + r.ncc / 10;
     ids.forEach((list) => list.forEach((r, i) => {
       if (r.level === 'high' || Math.max(Math.abs(dx), Math.abs(dy), Math.abs(ks - 1)) < 0.02) return;
-      const [x, y, s] = r.box, s2 = s * ks, b = [x + s / 2 + dx * s - s2 / 2, y + s / 2 + dy * s - s2 / 2, s2].map(Math.round);
+      const [x, y, s] = r.box;
+      const s2 = s * ks;
+      const b = [x + s / 2 + dx * s - s2 / 2, y + s / 2 + dy * s - s2 / 2, s2].map(Math.round);
       const r2 = identifyBox(DB, img, b);
       if (rank(r2) > rank(r)) list[i] = { ...r2, box: r.box, retried: b };
     }));
@@ -159,7 +174,8 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
       let nums = {};
       if (screen === 'edit' && digits) nums = readField(digits, img, cell.box, field);
       if (screen === 'detail' && digits) {
-        const a = readField(digits, img, r.refined, 'detailHp'), b = readField(digits, img, r.refined, 'detailAtk');
+        const a = readField(digits, img, r.refined, 'detailHp');
+        const b = readField(digits, img, r.refined, 'detailAtk');
         nums = { hp: a.hp, atk: b.atk, conf: { hp: a.conf.hp, atk: b.conf.atk } };
       }
       digitMs += performance.now() - td;

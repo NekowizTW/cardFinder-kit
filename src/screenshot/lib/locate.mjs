@@ -14,11 +14,16 @@ const WORK_W = 540; // working width for a 1080 px phone screenshot (original lo
 // Binary mask + components at work scale. Returns { w, h, k, rgb, m, comps } with k = original px per work px.
 export function components(img, workW = WORK_W) {
   const k = Math.max(1, img.w / workW);
-  const w = Math.max(1, Math.round(img.w / k)), h = Math.max(1, Math.round(img.h / k));
+  const w = Math.max(1, Math.round(img.w / k));
+  const h = Math.max(1, Math.round(img.h / k));
   const rgb = resampleRect(img.ii, [0, 0, img.w, img.h], w, h);
   const bin = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) {
-    const r = rgb[3 * i], g = rgb[3 * i + 1], b = rgb[3 * i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const r = rgb[3 * i];
+    const g = rgb[3 * i + 1];
+    const b = rgb[3 * i + 2];
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
     bin[i] = mx > THR + 60 || (mx > THR && mx - mn > 60) ? 1 : 0;
   }
   const morph = (s, dil) => {
@@ -31,14 +36,22 @@ export function components(img, workW = WORK_W) {
     return o;
   };
   const m = morph(morph(bin, true), false);
-  const lab = new Int32Array(w * h).fill(-1), comps = [], st = [];
+  const lab = new Int32Array(w * h).fill(-1);
+  const comps = [];
+  const st = [];
   for (let s = 0; s < w * h; s++) {
     if (!m[s] || lab[s] >= 0) continue;
     const id = comps.length;
-    let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0;
+    let x0 = w;
+    let y0 = h;
+    let x1 = 0;
+    let y1 = 0;
+    let n = 0;
     st.length = 0; st.push(s); lab[s] = id;
     while (st.length) {
-      const p = st.pop(), x = p % w, y = (p / w) | 0;
+      const p = st.pop();
+      const x = p % w;
+      const y = (p / w) | 0;
       n++;
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       if (x > 0 && m[p - 1] && lab[p - 1] < 0) { lab[p - 1] = id; st.push(p - 1); }
@@ -53,10 +66,13 @@ export function components(img, workW = WORK_W) {
 
 // Luminance standard deviation inside a work-scale box (icons have texture; buttons and panels are flat).
 function boxSd({ w, rgb }, bx, by, bs) {
-  let s = 0, s2 = 0, n = 0;
+  let s = 0;
+  let s2 = 0;
+  let n = 0;
   const step = Math.max(1, Math.round(bs / 36));
   for (let y = by + 4; y < by + bs - 4; y += step) for (let x = bx + 4; x < bx + bs - 4; x += step) {
-    const p = 3 * (y * w + x), l = 0.3 * rgb[p] + 0.59 * rgb[p + 1] + 0.11 * rgb[p + 2];
+    const p = 3 * (y * w + x);
+    const l = 0.3 * rgb[p] + 0.59 * rgb[p + 1] + 0.11 * rgb[p + 2];
     s += l; s2 += l * l; n++;
   }
   return n ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) : 0;
@@ -65,9 +81,11 @@ function boxSd({ w, rgb }, bx, by, bs) {
 // Longest run of rows of component c whose mask covers >= 60 % of its width: { y0, h, outside } in work px, or
 // null; outside = mean coverage of the component's other rows.
 function mainBand(m, w, c) {
-  const bw = c.x1 - c.x0 + 1, fill = [];
+  const bw = c.x1 - c.x0 + 1;
+  const fill = [];
   for (let y = c.y0; y <= c.y1; y++) { let s = 0; for (let x = c.x0; x <= c.x1; x++) s += m[y * w + x]; fill.push(s / bw); }
-  let best = null, start = -1;
+  let best = null;
+  let start = -1;
   for (let i = 0; i <= fill.length; i++) {
     if (i < fill.length && fill[i] >= 0.6) { if (start < 0) start = i; continue; }
     if (start >= 0 && (!best || i - start > best.h)) best = { i0: start, h: i - start };
@@ -80,9 +98,12 @@ function mainBand(m, w, c) {
 
 // Boxes [x, y, s] in image px with a kind: 'cell' (square icons) or 'tall' (team-edit card: top square).
 export function locate(img, { workW = WORK_W } = {}) {
-  const C = components(img, workW), { m, w, k } = C;
+  const C = components(img, workW);
+  const { m, w, k } = C;
   // size limits in work px, relative to the 540 px working width of the original (50-110 px icons)
-  const rs = C.w / workW, lo = 50 * rs, hi = 110 * rs; // rs < 1 only when the image is narrower than workW
+  const rs = C.w / workW;
+  const lo = 50 * rs;
+  const hi = 110 * rs; // rs < 1 only when the image is narrower than workW
   const out = [];
   for (const c of C.comps) {
     const bw = c.x1 - c.x0 + 1;
@@ -101,7 +122,8 @@ export function locate(img, { workW = WORK_W } = {}) {
     if (bh >= lo && fill >= 0.6) {
       for (let r = 1; r <= 6; r++) for (let q = 1; q <= 6; q++) {
         if (bandY0 != null && r > 1) continue;
-        const cw = bw / q, ch = bh / r;
+        const cw = bw / q;
+        const ch = bh / r;
         if (ch < lo || ch > hi) continue;
         const err = Math.abs(cw / ch - 1);
         if (err < 0.15 && (!grid || err < grid.err)) grid = { q, r, cw, ch, err, ...(bandY0 != null ? { y0: bandY0 } : {}) };
@@ -120,10 +142,13 @@ export function locate(img, { workW = WORK_W } = {}) {
       for (let j = 0; j < grid.r; j++) for (let i = 0; i < grid.q; i++) {
         // cell-centre placement: blobs include a ~5 px glow, so the icon is 0.93 x pitch in multi-cell strips
         // and 0.965 x side for a single icon (offset/NOTES.md)
-        const multi = grid.q > 1 || grid.r > 1, pitch = Math.min(grid.cw, grid.ch);
+        const multi = grid.q > 1 || grid.r > 1;
+        const pitch = Math.min(grid.cw, grid.ch);
         const bs = Math.round(pitch * (multi ? 0.93 : 0.965));
-        const cx = c.x0 + grid.cw * (i + 0.5), cy = (grid.y0 ?? c.y0) + grid.ch * (j + 0.5);
-        const bx = Math.round(cx - bs / 2), by = Math.round(cy - bs / 2);
+        const cx = c.x0 + grid.cw * (i + 0.5);
+        const cy = (grid.y0 ?? c.y0) + grid.ch * (j + 0.5);
+        const bx = Math.round(cx - bs / 2);
+        const by = Math.round(cy - bs / 2);
         if (boxSd(C, bx, by, bs) < 35) continue;
         out.push({ kind: 'cell', box: [bx * k, by * k, bs * k] });
       }
@@ -131,7 +156,9 @@ export function locate(img, { workW = WORK_W } = {}) {
     }
     // team-edit card: icon on top of the crystal and stat panels -> tall component, about 2-2.8 x its width
     if (bw >= lo && bw <= hi * 1.3 && bh > bw * 1.75 && bh < bw * 3.2 && fill >= 0.55) {
-      const bs = Math.round(bw * 0.965), bx = Math.round(c.x0 + (bw - bs) / 2), by = Math.round(c.y0 + (bw - bs) / 2);
+      const bs = Math.round(bw * 0.965);
+      const bx = Math.round(c.x0 + (bw - bs) / 2);
+      const by = Math.round(c.y0 + (bw - bs) / 2);
       if (boxSd(C, bx, by, bs) < 35) continue;
       out.push({ kind: 'tall', box: [bx * k, by * k, bs * k], card: [c.x0 * k, c.y0 * k, bw * k, bh * k] });
     }
@@ -149,10 +176,13 @@ export function locate(img, { workW = WORK_W } = {}) {
 
 // Owned-card list page (1080 x 2160 layout): fixed 5 x 3 grid, empty cells (flat) dropped; slots stay 1..15.
 export function pageBoxes(img) {
-  const k = img.w / 1080, out = [];
+  const k = img.w / 1080;
+  const out = [];
   for (let i = 0; i < 15; i++) {
     const b = [99.3 + 180.75 * (i % 5), 914.4 + 180.85 * Math.floor(i / 5), 158].map((v) => Math.round(v * k));
-    let s = 0, s2 = 0, n = 0;
+    let s = 0;
+    let s2 = 0;
+    let n = 0;
     for (let y = b[1] + 16; y < b[1] + b[2] - 16; y += 2) for (let x = b[0] + 16; x < b[0] + b[2] - 16; x += 2) { const l = img.gray[y * img.w + x]; s += l; s2 += l * l; n++; }
     if (Math.sqrt(s2 / n - (s / n) ** 2) >= 12) out.push({ kind: 'page', slot: i + 1, box: b });
   }
@@ -163,40 +193,64 @@ export function pageBoxes(img) {
 // Returns the largest row of similar panels as icon boxes: the icon is centred above the panel, its side is
 // card pitch / 1.128 and its top 1.5 sides above the panel (measured on 28 team-edit screenshots).
 export function findPanels(img, workW = WORK_W) {
-  const k = Math.max(1, img.w / workW), w = Math.max(1, Math.round(img.w / k)), h = Math.max(1, Math.round(img.h / k));
+  const k = Math.max(1, img.w / workW);
+  const w = Math.max(1, Math.round(img.w / k));
+  const h = Math.max(1, Math.round(img.h / k));
   const rgb = resampleRect(img.ii, [0, 0, img.w, img.h], w, h);
   const bin = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) {
-    const r = rgb[3 * i], g = rgb[3 * i + 1], b = rgb[3 * i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const r = rgb[3 * i];
+    const g = rgb[3 * i + 1];
+    const b = rgb[3 * i + 2];
+    const mx = Math.max(r, g, b);
+    const mn = Math.min(r, g, b);
     bin[i] = mn > 170 && mx - mn < 45 ? 1 : 0;
   }
   // closing with radius 3 (text inside the panel becomes part of it), separable max / min filters
   const filt = (s, dil, R) => {
-    const t = new Uint8Array(w * h), o = new Uint8Array(w * h);
+    const t = new Uint8Array(w * h);
+    const o = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       let v = dil ? 0 : 1;
-      for (let d = -R; d <= R; d++) { const xx = x + d, p = xx < 0 || xx >= w ? 0 : s[y * w + xx]; v = dil ? v | p : v & p; }
+      for (let d = -R; d <= R; d++) {
+        const xx = x + d;
+        const p = xx < 0 || xx >= w ? 0 : s[y * w + xx];
+        v = dil ? v | p : v & p;
+      }
       t[y * w + x] = v;
     }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       let v = dil ? 0 : 1;
-      for (let d = -R; d <= R; d++) { const yy = y + d, p = yy < 0 || yy >= h ? 0 : t[yy * w + x]; v = dil ? v | p : v & p; }
+      for (let d = -R; d <= R; d++) {
+        const yy = y + d;
+        const p = yy < 0 || yy >= h ? 0 : t[yy * w + x];
+        v = dil ? v | p : v & p;
+      }
       o[y * w + x] = v;
     }
     return o;
   };
   const m = filt(filt(bin, true, 3), false, 3);
-  const lab = new Int32Array(w * h).fill(-1), panels = [], st = [];
+  const lab = new Int32Array(w * h).fill(-1);
+  const panels = [];
+  const st = [];
   for (let s = 0; s < w * h; s++) {
     if (!m[s] || lab[s] >= 0) continue;
-    let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0;
+    let x0 = w;
+    let y0 = h;
+    let x1 = 0;
+    let y1 = 0;
+    let n = 0;
     st.length = 0; st.push(s); lab[s] = 1;
     while (st.length) {
-      const p = st.pop(), x = p % w, y = (p / w) | 0;
+      const p = st.pop();
+      const x = p % w;
+      const y = (p / w) | 0;
       n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) if (q >= 0 && q < w * h && m[q] && lab[q] < 0) { lab[q] = 1; st.push(q); }
     }
-    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const bw = x1 - x0 + 1;
+    const bh = y1 - y0 + 1;
     if (bw > 20 && bh > 12 && bw / bh > 1.1 && bw / bh < 3 && n / (bw * bh) > 0.75) panels.push([x0 * k, y0 * k, bw * k, bh * k]);
   }
   // rows: same top (within 10 % of the width) and width (within 12 %); the biggest row with >= 3 panels whose
@@ -207,11 +261,14 @@ export function findPanels(img, workW = WORK_W) {
   for (const p of panels) {
     const row = panels.filter((q) => Math.abs(q[1] - p[1]) < 0.1 * p[2] && Math.abs(q[2] - p[2]) < 0.12 * p[2]).sort((a, b) => a[0] - b[0]);
     if (row.length < 3 || row.length <= best.length) continue;
-    const pitch = Math.min(...row.slice(1).map((q, i) => q[0] - row[i][0])), ratio = med(row.map((q) => q[2])) / pitch;
+    const pitch = Math.min(...row.slice(1).map((q, i) => q[0] - row[i][0]));
+    const ratio = med(row.map((q) => q[2])) / pitch;
     if (ratio >= 0.76 && ratio <= 0.9) best = row;
   }
   if (!best.length) return null;
-  const width = med(best.map((p) => p[2])), top = med(best.map((p) => p[1])), ph = med(best.map((p) => p[3]));
+  const width = med(best.map((p) => p[2]));
+  const top = med(best.map((p) => p[1]));
+  const ph = med(best.map((p) => p[3]));
   const pitch = Math.min(...best.slice(1).map((p, i) => p[0] - best[i][0]));
   // side from the card pitch (1.118-1.134 x side) when two cards are adjacent; the panel width (0.92-0.94 x side)
   // is less stable (a panel can merge with a light frame)
