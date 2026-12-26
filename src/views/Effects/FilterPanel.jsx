@@ -2,8 +2,14 @@ import React from 'react';
 
 import { kindLabel, unitLabel } from '../../effects/format';
 import {
-  COST_CATEGORIES, CONDITION_LABELS, GROUP_LABELS, PROPERTIES,
-  conditionTypesByGroup, costKinds, dispelStates, kindsByCategory,
+  CONDITION_LABELS,
+  conditionTypesByGroup,
+  COST_CATEGORIES,
+  costKinds,
+  dispelStates,
+  GROUP_LABELS,
+  kindsByCategory,
+  PROPERTIES,
 } from '../../effects/lib/filter.mjs';
 
 const SLOTS = [['as', 'AS'], ['as2', 'AS2（L 化後）'], ['ss', 'SS'], ['ss2', 'SS2（L 化後）'], ['exas', 'EXAS']];

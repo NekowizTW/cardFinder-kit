@@ -2,6 +2,7 @@ import React from 'react';
 
 import { useSearchParams } from 'react-router-dom';
 
+import '../../assets/scss/effects.scss';
 import Busy from '../../components/Busy';
 import { filterQuery, parseQuery } from '../../effects/format';
 import { defaultParams, query, slotVocab } from '../../effects/lib/filter.mjs';
@@ -11,8 +12,6 @@ import CardView from './CardView';
 import FilterPanel from './FilterPanel';
 import Results, { Pending } from './Results';
 import SpeedDial, { Icon } from './SpeedDial';
-
-import '../../assets/scss/effects.scss';
 
 // The era filter is cardFinderV2's spot-check tool and stays there: not offered, not read from the URL.
 const { era, ...DEFAULTS } = defaultParams();

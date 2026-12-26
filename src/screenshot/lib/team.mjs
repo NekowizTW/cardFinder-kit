@@ -5,10 +5,10 @@
 //   list    clear-team list (通關隊伍一覽): rows of 5 icons, one team per row; no per-card numbers
 //   pages   owned-card list (fixed 5 x 3 grid; only when asked for, the auto locator also sees other UI)
 //   other   anything else: icons grouped by row
-import { prepare } from './image.mjs';
-import { locate, findPanels, pageBoxes } from './locate.mjs';
-import { identifyBox } from './identify.mjs';
 import { readField } from './digits.mjs';
+import { identifyBox } from './identify.mjs';
+import { prepare } from './image.mjs';
+import { findPanels, locate, pageBoxes } from './locate.mjs';
 
 const med = (a) => {
   const b = [...a].sort((x, y) => x - y);

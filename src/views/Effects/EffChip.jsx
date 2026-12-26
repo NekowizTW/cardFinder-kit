@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { effText, highlight } from '../../effects/format';
-import { reportUrl, REPORT_NOTE } from '../../effects/lib/report.mjs';
+import { REPORT_NOTE, reportUrl } from '../../effects/lib/report.mjs';
 
 export function EffChip({ e, hit }) {
   const { label, conds } = effText(e);

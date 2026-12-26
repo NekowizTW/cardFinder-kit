@@ -1,8 +1,8 @@
 import React from 'react';
 
+import { wikiIconUrl } from '../../screenshot/lib/wikiimage.mjs';
 import { cropCanvas } from '../../screenshot/preview';
 import { candidates, iconAt, pickKey } from '../../screenshot/teams.mjs';
-import { wikiIconUrl } from '../../screenshot/lib/wikiimage.mjs';
 
 export const DIGIT_CHECK = 0.8; // glyph NCC below this: highlight the number for a manual check
 const LEVEL = {

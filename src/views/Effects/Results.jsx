@@ -1,7 +1,8 @@
 import React from 'react';
 
 import {
-  HINT_LABEL, LIMIT, elementsOf,
+  elementsOf,
+  HINT_LABEL, LIMIT,
 } from '../../effects/format';
 import { crystalsFor } from '../../effects/lib/filter.mjs';
 import {

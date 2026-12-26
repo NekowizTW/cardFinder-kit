@@ -1,12 +1,12 @@
 import React from 'react';
 
 import Busy from '../../components/Busy';
+import { drawPreview } from '../../screenshot/preview';
+import { call } from '../../screenshot/recognizer';
+import { pickedTeams, pickKey, teamJson } from '../../screenshot/teams.mjs';
 import CardFinderLinks from './CardFinderLinks';
 import FrameEditor from './FrameEditor';
 import ResultTable from './ResultTable';
-import { drawPreview } from '../../screenshot/preview';
-import { call } from '../../screenshot/recognizer';
-import { pickKey, pickedTeams, teamJson } from '../../screenshot/teams.mjs';
 
 const SCREEN = {
   edit: '編組隊伍', detail: '通關隊伍詳情', list: '通關隊伍一覽', pages: '持有卡列表', other: '其他（依列分組）', manual: '手動框選',

@@ -7,7 +7,8 @@
 //  - the RGB art evidence for look-alikes uses the coarse feature (same region, 22x24 instead of 26x28);
 //  - families, twins, frameless flags and per-attribute mean orbs are precomputed in icons.json.
 import {
-  sampleBox, znorm, mean, mad,
+  mad, mean,
+  sampleBox, znorm,
 } from './image.mjs';
 
 // regions (fractions of the icon box)

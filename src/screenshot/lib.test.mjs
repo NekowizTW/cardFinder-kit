@@ -1,20 +1,22 @@
 // node --test src/  (run in cardFinder-kit)
 // Self-contained tests: synthetic images only, no local data.
-import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { integral, sampleBox, prepare } from './lib/image.mjs';
-import { locate, findPanels } from './lib/locate.mjs';
-import { classify, regionBoxes } from './lib/team.mjs';
+import { test } from 'node:test';
+
 import {
-  iconFeatures, packDB, loadDB, identifyBox,
-} from './lib/identify.mjs';
-import { readNumber, glyphVectors, lines } from './lib/digits.mjs';
-import { md5, wikiIconUrl } from './lib/wikiimage.mjs';
-import { hitTest, dragFrame, initialFrame } from './lib/cropframe.mjs';
-import {
-  slotIds, teamCode, teamUrl, helperId,
+  helperId,
+  slotIds, teamCode, teamUrl,
 } from './lib/cardfinder.mjs';
+import { dragFrame, hitTest, initialFrame } from './lib/cropframe.mjs';
+import { glyphVectors, lines, readNumber } from './lib/digits.mjs';
+import {
+  iconFeatures, identifyBox, loadDB, packDB,
+} from './lib/identify.mjs';
+import { integral, prepare, sampleBox } from './lib/image.mjs';
+import { findPanels, locate } from './lib/locate.mjs';
+import { classify, regionBoxes } from './lib/team.mjs';
+import { md5, wikiIconUrl } from './lib/wikiimage.mjs';
 
 // ---------- helpers ----------
 const blank = (w, h, v = 20) => {

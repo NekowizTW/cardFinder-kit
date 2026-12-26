@@ -2,7 +2,8 @@
 // onStatus([label…]) tells the page what is still loading (empty when done), so it can show a hint.
 // fetchInit goes to every fetch (the kit passes { cache: 'no-cache' }: its files keep their names across snapshots).
 import {
-  fromCore, addSlot, addDetails, SLOT_COLUMNS,
+  addDetails, addSlot,
+  fromCore, SLOT_COLUMNS,
 } from './data-format.mjs';
 
 const SLOT_LABEL = {

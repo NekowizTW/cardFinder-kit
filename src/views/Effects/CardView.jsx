@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { CARDFINDER_CARD } from '../../screenshot/lib/cardfinder.mjs';
 import { elementsOf } from '../../effects/format';
 import { cardView, conditionTypesOf } from '../../effects/lib/filter.mjs';
+import { CARDFINDER_CARD } from '../../screenshot/lib/cardfinder.mjs';
 import {
   CardLink, CrystalList, EffChip, ReportLink,
 } from './EffChip';

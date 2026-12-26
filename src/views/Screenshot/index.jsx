@@ -1,9 +1,9 @@
 import React from 'react';
 
-import Busy from '../../components/Busy';
-import ShotCard from './ShotCard';
-import { call, samplesUrl } from '../../screenshot/recognizer';
 import '../../assets/scss/screenshot.scss';
+import Busy from '../../components/Busy';
+import { call, samplesUrl } from '../../screenshot/recognizer';
+import ShotCard from './ShotCard';
 
 const images = (files) => [...files].filter((f) => f.type.startsWith('image/'));
 
