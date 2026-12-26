@@ -38,7 +38,8 @@ export default function createLoader(urls, onStatus = () => {}, fetchInit = unde
   });
   const slot = async (name) => {
     await core();
-    await once(name, `${SLOT_LABEL[name]} 技能資料`, async () => addSlot(data, name, await fetchJson(urls.slots[name])));
+    const label = `${SLOT_LABEL[name]} 技能資料`;
+    await once(name, label, async () => addSlot(data, name, await fetchJson(urls.slots[name])));
     return data;
   };
   // The card view shows every slot, plus skill names and cooldowns.

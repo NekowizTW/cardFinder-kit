@@ -12,7 +12,9 @@ const SLOTS = ['as', 'as2', 'ss', 'ss2', 'exas'];
 let labels = [];
 const listeners = new Set();
 const loader = createLoader({
-  core: file('core'), slots: Object.fromEntries(SLOTS.map((s) => [s, file(`skills-${s}`)])), details: file('card-details'),
+  core: file('core'),
+  slots: Object.fromEntries(SLOTS.map((s) => [s, file(`skills-${s}`)])),
+  details: file('card-details'),
 }, (next) => {
   labels = next;
   listeners.forEach((l) => l());

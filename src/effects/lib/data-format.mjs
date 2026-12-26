@@ -18,7 +18,10 @@ const DETAILS = 12;
 
 export function splitData(data) {
   const { cards, skills, ...shared } = data;
-  const core = { ...shared, cards: cards.map((c) => [c[0], c[1], c[2], c[3], c[10], c[11], ...(c[DETAILS]?.p2 ? [c[DETAILS].p2] : [])]) };
+  const coreRow = (c) => [
+    c[0], c[1], c[2], c[3], c[10], c[11], ...(c[DETAILS]?.p2 ? [c[DETAILS].p2] : []),
+  ];
+  const core = { ...shared, cards: cards.map(coreRow) };
   const slots = {};
   for (const [slot, col] of Object.entries(SLOT_COLUMNS)) {
     const part = {};
@@ -28,7 +31,8 @@ export function splitData(data) {
     }
     slots[slot] = part;
   }
-  const details = Object.fromEntries(cards.filter((c) => c[DETAILS] && Object.keys(c[DETAILS]).length).map((c) => [c[0], c[DETAILS]]));
+  const withDetails = cards.filter((c) => c[DETAILS] && Object.keys(c[DETAILS]).length);
+  const details = Object.fromEntries(withDetails.map((c) => [c[0], c[DETAILS]]));
   return { core, slots, details };
 }
 
@@ -39,7 +43,10 @@ export function fromCore(core) {
   return {
     ...shared,
     skills: {},
-    cards: cards.map(([id, name, prop, rank, final, material, prop2]) => [id, name, prop, rank, null, null, null, null, null, null, final, material, prop2 ? { p2: prop2 } : null]),
+    cards: cards.map(([id, name, prop, rank, final, material, prop2]) => [
+      id, name, prop, rank, null, null, null, null, null, null,
+      final, material, prop2 ? { p2: prop2 } : null,
+    ]),
   };
 }
 

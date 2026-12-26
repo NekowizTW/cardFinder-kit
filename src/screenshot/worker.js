@@ -22,7 +22,12 @@ function load({
     DB,
     digits,
     info: {
-      icons: DB.n, built: meta.built, binBytes: bin.byteLength, fetchMs, parseMs: Math.round(performance.now() - t1), digits: !!digits,
+      icons: DB.n,
+      built: meta.built,
+      binBytes: bin.byteLength,
+      fetchMs,
+      parseMs: Math.round(performance.now() - t1),
+      digits: !!digits,
     },
   };
 }
@@ -59,7 +64,8 @@ self.onmessage = async ({ data: msg }) => {
       const t0 = performance.now();
       const image = await decode(msg.blob);
       const decodeMs = Math.round(performance.now() - t0);
-      const result = analyze(DB, digits, image, { layout: msg.layout, regions: msg.regions, flip: msg.flip });
+      const { layout, regions, flip } = msg;
+      const result = analyze(DB, digits, image, { layout, regions, flip });
       result.timing.decodeMs = decodeMs;
       self.postMessage({ id: msg.id, result });
     }

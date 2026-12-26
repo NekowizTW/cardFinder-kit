@@ -9,7 +9,9 @@ const UNIT_LABEL = {
 };
 // Players name the two damage reductions apart: a value over 100 is 定值減傷.
 const KIND_UNIT_LABEL = { 減輕傷害: { percent: '百分比減傷（%）', flat: '定值減傷（點）' } };
-export const unitLabel = (kinds, u) => (kinds.length === 1 && KIND_UNIT_LABEL[kinds[0]]?.[u]) || UNIT_LABEL[u] || u;
+export const unitLabel = (kinds, u) => (
+  (kinds.length === 1 && KIND_UNIT_LABEL[kinds[0]]?.[u]) || UNIT_LABEL[u] || u
+);
 
 // Main element, then the sub element as the card view writes it: 雷／闇.
 export const elementsOf = (c) => c.prop + (c.prop2 ? `／${c.prop2}` : '');
@@ -17,12 +19,20 @@ export const elementsOf = (c) => c.prop + (c.prop2 ? `／${c.prop2}` : '');
 export const kindLabel = (k) => (k.startsWith('other:') ? k.slice(6) : k);
 
 export const HINT_LABEL = {
-  neighbor: '相鄰', 'neighbor-rate-down': '降低相鄰倍率', 'not-stealable': '不可盜取', note: '補充', wiki: '含 wiki 補充',
+  neighbor: '相鄰',
+  'neighbor-rate-down': '降低相鄰倍率',
+  'not-stealable': '不可盜取',
+  note: '補充',
+  wiki: '含 wiki 補充',
 };
 
 // Short names for chips; the condition list keeps the full CONDITION_LABELS wording.
 const CHIP_NAMES = {
-  gauge: '計量表', teamElementCount: '隊伍屬性數', teamMainElementCount: '隊伍主屬性數', teamBreedCount: '隊伍種族數', teamComposition: '符合條件的隊友數',
+  gauge: '計量表',
+  teamElementCount: '隊伍屬性數',
+  teamMainElementCount: '隊伍主屬性數',
+  teamBreedCount: '隊伍種族數',
+  teamComposition: '符合條件的隊友數',
 };
 // What a counter counts, short: "任務中累計承受傷害次數" → 承受傷害次數. Amounts (傷害量, 回復量) are 蓄積.
 const whatOf = (w) => w.replace(/^任務中(?:的)?/, '').replace(/^(?:累計|累積)/, '');
@@ -68,7 +78,12 @@ export function effText(e) {
   });
   if (e.team) conds.push('隊伍配置');
   const u = `${UNIT_SUFFIX[e.u] ?? ''}${e.pm ? '／人' : ''}`;
-  const steps = e.tr?.map((t, i) => `${i === 0 || condName(e.tr[i - 1].w) !== condName(t.w) ? condName(t.w) : ''}${atOf(t.w)}：${t.h !== undefined ? `${t.h}次 ` : ''}${t.a}${u}`).join('、');
+  const stepText = (t, i) => {
+    const stepName = i === 0 || condName(e.tr[i - 1].w) !== condName(t.w) ? condName(t.w) : '';
+    const times = t.h !== undefined ? `${t.h}次 ` : '';
+    return `${stepName}${atOf(t.w)}：${times}${t.a}${u}`;
+  };
+  const steps = e.tr?.map(stepText).join('、');
   let value = '';
   if (steps) value = ` ${e.b !== undefined ? `${e.b}${u}` : ''}（${steps}）`;
   else if (e.v !== undefined) value = ` ${e.v}${u}`;
@@ -76,8 +91,15 @@ export function effText(e) {
   const stacks = e.sk !== undefined ? `（最多${e.sk}階段）` : '';
   const hits = e.h !== undefined ? ` ${e.inc ? '+' : ''}${e.h}次` : '';
   let growth = '';
-  if (e.g) growth = e.g.factor ? `每次×${e.g.factor}${e.g.stacks ? `（${e.g.stacks}階段）` : ''}` : `${e.g.uses}次後${e.g.cap}倍`;
-  const timing = [e.dl !== undefined ? `${e.dl}回合後` : '', e.d !== undefined ? `${e.d}回合` : '', e.xt !== undefined ? `回合+${e.xt}` : ''].filter(Boolean).join('・');
+  if (e.g) {
+    const stages = e.g.stacks ? `（${e.g.stacks}階段）` : '';
+    growth = e.g.factor ? `每次×${e.g.factor}${stages}` : `${e.g.uses}次後${e.g.cap}倍`;
+  }
+  const timing = [
+    e.dl !== undefined ? `${e.dl}回合後` : '',
+    e.d !== undefined ? `${e.d}回合` : '',
+    e.xt !== undefined ? `回合+${e.xt}` : '',
+  ].filter(Boolean).join('・');
   if (e.rq) conds.push(`需付出${e.rq.k}${e.rq.n !== undefined ? ` ${e.rq.n}` : ''}`);
   if (e.p) conds.push(...e.p);
   if (growth) conds.push(growth);
@@ -91,12 +113,21 @@ export function effText(e) {
   let race = '';
   if (e.br) race = `・${e.br.join('、')}`;
   else if (e.nbr) race = `・${e.nbr.join('、')}以外`;
-  const whose = [e.mel ? `主屬性${[e.mel].flat().join('、')}` : '', e.nmel ? `主屬性${[e.nmel].flat().join('、')}以外` : '', e.xs ? '不含自己' : ''].filter(Boolean);
+  const whose = [
+    e.mel ? `主屬性${[e.mel].flat().join('、')}` : '',
+    e.nmel ? `主屬性${[e.nmel].flat().join('、')}以外` : '',
+    e.xs ? '不含自己' : '',
+  ].filter(Boolean);
   if (whose.length) conds.unshift(whose.join('・'));
   if (e.mb) conds.unshift(e.mb);
   if (e.tbr) conds.push(`${e.tbr.join('、')}人數`);
   if (e.wn) conds.push('依 wiki 補充');
-  const label = `${e.inc ? '＋' : ''}${kindLabel(e.k)}${e.lb ? `〔${e.lb}〕` : ''}${e.s ? `［${e.s.join('、')}］` : ''}${hits}${value}${stacks}${race}${timing ? ` ${timing}` : ''}`;
+  const plus = e.inc ? '＋' : '';
+  const lbText = e.lb ? `〔${e.lb}〕` : '';
+  const stateText = e.s ? `［${e.s.join('、')}］` : '';
+  const kind = `${plus}${kindLabel(e.k)}${lbText}${stateText}`;
+  const tail = timing ? ` ${timing}` : '';
+  const label = `${kind}${hits}${value}${stacks}${race}${tail}`;
   return { label, conds: conds.join('、') };
 }
 
@@ -106,7 +137,8 @@ function markPieces(text, needles) {
   const ranges = [];
   for (const t of needles) {
     const at = text.indexOf(t);
-    if (at >= 0 && !ranges.some(([a, b]) => at < b && a < at + t.length)) ranges.push([at, at + t.length]);
+    const free = !ranges.some(([a, b]) => at < b && a < at + t.length);
+    if (at >= 0 && free) ranges.push([at, at + t.length]);
   }
   ranges.sort((x, y) => x[0] - y[0]);
   const pieces = [];
@@ -132,7 +164,8 @@ export function highlight(info, hits) {
 export function filterQuery(p, defaults) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(p)) {
-    if (Array.isArray(v) ? v.length : v !== null && v !== '' && v !== defaults[k]) q.set(k, Array.isArray(v) ? v.join(',') : v);
+    const differs = Array.isArray(v) ? v.length : v !== null && v !== '' && v !== defaults[k];
+    if (differs) q.set(k, Array.isArray(v) ? v.join(',') : v);
   }
   return q;
 }

@@ -43,7 +43,9 @@ function next() {
     const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
     worker = w;
     // copied, not transferred: the page keeps the buffer for the next worker
-    loadData().then((d) => w.postMessage({ type: 'load', ...d }), (err) => w.postMessage({ type: 'load', error: String(err?.message ?? err) }));
+    const load = (d) => w.postMessage({ type: 'load', ...d });
+    const fail = (err) => w.postMessage({ type: 'load', error: String(err?.message ?? err) });
+    loadData().then(load, fail);
     w.onmessage = ({ data: reply }) => {
       if (reply.id !== running?.id) return;
       const job = running;
@@ -79,4 +81,6 @@ export function call(msg) {
   return { promise, cancel: () => cancel(job) };
 }
 
-export const samplesUrl = (file = 'manifest.json') => localDataUrl(`screenshot-team/samples/${file}`);
+export const samplesUrl = (file = 'manifest.json') => (
+  localDataUrl(`screenshot-team/samples/${file}`)
+);

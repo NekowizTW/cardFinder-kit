@@ -79,7 +79,9 @@ export const dispelStates = (data) => data.present.states;
 // Costs: what a skill spends for a payoff (消耗資源) and pure drawbacks (代價). Excluding either drops
 // the skill.
 export const COST_CATEGORIES = ['消耗資源', '代價'];
-export const costKinds = (data) => Object.entries(data.vocab.kinds).filter(([, c]) => COST_CATEGORIES.includes(c)).map(([k]) => k);
+export const costKinds = (data) => Object.entries(data.vocab.kinds)
+  .filter(([, c]) => COST_CATEGORIES.includes(c))
+  .map(([k]) => k);
 
 // cards: [id, name, prop, rank, asHash, as2Hash, exasHash, exasTriggerHash, ssHash, ss2Hash,
 // finalEvolution, material] material: 1 a material card (素材), 2 maybe one, 0 not.
@@ -87,7 +89,11 @@ export const SLOT_INDEX = {
   as: 4, as2: 5, ss: 8, ss2: 9, exas: 6,
 };
 
-export const conditionTypesOf = (e) => [...e.c.map((c) => c.type), ...(e.tr ?? []).map((t) => t.w.type), ...(e.team ? [TEAM_TARGET] : [])];
+export const conditionTypesOf = (e) => [
+  ...e.c.map((c) => c.type),
+  ...(e.tr ?? []).map((t) => t.w.type),
+  ...(e.team ? [TEAM_TARGET] : []),
+];
 
 // A stepped value ("效果值：12，20次以上：21") gives the base below the first step and each step from its
 // count on. A step counts only when its condition is allowed and, for chain, within the chain
@@ -98,7 +104,8 @@ const stepReachable = (t, blocked, chainMax) => !blocked.has(t.w.type)
 // The highest amount the effect can reach under the filters, or undefined when it has none.
 export function reachValue(e, blocked = new Set(), chainMax = null) {
   if (!e.tr) return e.v;
-  const amounts = [e.b, ...e.tr.filter((t) => stepReachable(t, blocked, chainMax)).map((t) => t.a)].filter((n) => typeof n === 'number');
+  const reached = e.tr.filter((t) => stepReachable(t, blocked, chainMax)).map((t) => t.a);
+  const amounts = [e.b, ...reached].filter((n) => typeof n === 'number');
   return amounts.length ? Math.max(...amounts) : undefined;
 }
 
@@ -113,9 +120,12 @@ function conditionsPass(e, blocked, chainMax) {
   if (e.team && blocked.has(TEAM_TARGET)) return false;
   // Steps only: excluding their condition leaves the base; with no base and no step left, nothing
   // is left.
-  if (e.tr && e.b === undefined && !e.tr.some((t) => stepReachable(t, blocked, chainMax))) return false;
+  const anyStep = e.tr?.some((t) => stepReachable(t, blocked, chainMax));
+  if (e.tr && e.b === undefined && !anyStep) return false;
   if (chainMax !== null) {
-    for (const c of e.c) if (c.type === 'chain' && !c.scale && (c.min ?? c.eq ?? 0) > chainMax) return false;
+    for (const c of e.c) {
+      if (c.type === 'chain' && !c.scale && (c.min ?? c.eq ?? 0) > chainMax) return false;
+    }
     // A bonus paid by spending N chain needs at least N.
     if (e.rq?.k === '消耗連鎖' && (e.rq.n ?? 0) > chainMax) return false;
   }
@@ -131,12 +141,14 @@ function detailPasses(e, p, blocked) {
     const scope = e.side === 'self' ? 'self' : e.scope;
     if (scope !== p.scope) return false;
   }
-  if (p.minValue !== null && p.kinds.includes(e.k) && !(e.u === p.unit && reachValue(e, blocked, p.chainMax) >= p.minValue)) return false;
+  const reaches = () => e.u === p.unit && reachValue(e, blocked, p.chainMax) >= p.minValue;
+  if (p.minValue !== null && p.kinds.includes(e.k) && !reaches()) return false;
   return true;
 }
 
 // Race options only keep effects that name the race; unrestricted buffs do not count.
-export const isBreedBuff = (e, breed) => e.side !== 'enemy' && (e.br?.includes(breed) || e.tbr?.includes(breed));
+export const isBreedBuff = (e, breed) => e.side !== 'enemy'
+  && (e.br?.includes(breed) || e.tbr?.includes(breed));
 export const isBreedSpecial = (e, breed) => e.side === 'enemy'
   && (e.br?.includes(breed) || (e.nbr !== undefined && !e.nbr.includes(breed)));
 
@@ -148,7 +160,10 @@ function valueUnit(data, p, slotIndex) {
   const unitCounts = new Map();
   for (const card of data.cards) {
     const skill = data.skills[card[slotIndex]];
-    for (const u of new Set((skill?.e ?? []).filter((e) => e.k === p.kinds[0] && e.u && e.v !== undefined).map((e) => e.u))) {
+    const units = (skill?.e ?? [])
+      .filter((e) => e.k === p.kinds[0] && e.u && e.v !== undefined)
+      .map((e) => e.u);
+    for (const u of new Set(units)) {
       unitCounts.set(u, (unitCounts.get(u) ?? 0) + 1);
     }
   }
@@ -185,8 +200,11 @@ export function query(data, params) {
   const consider = (card, hash) => {
     const skill = data.skills[hash];
     // Players know skills by type ("融合", "爆裂連鎖", "提昇"), which only the wiki skill type names.
-    if (p.cardElements.length && !p.cardElements.includes(card[2]) && !(p.withSub && p.cardElements.includes(card[12]?.p2))) return;
-    if (needle && !skill.i.includes(needle) && !card[1].includes(needle) && !skill.w?.includes(needle)) return;
+    const subMatches = p.withSub && p.cardElements.includes(card[12]?.p2);
+    if (p.cardElements.length && !p.cardElements.includes(card[2]) && !subMatches) return;
+    const textMiss = needle && !skill.i.includes(needle) && !card[1].includes(needle)
+      && !skill.w?.includes(needle);
+    if (textMiss) return;
     if (p.era && skill.era !== p.era) return;
     const slots = crystalSlots(card);
     if (p.boostable && (!skill.b || slots === 'no')) return;
@@ -210,14 +228,17 @@ export function query(data, params) {
       return;
     }
     if (p.blockedCosts.length && skill.e.some((e) => p.blockedCosts.includes(e.k))) return;
-    const usable = skill.e.filter((e) => conditionsPass(e, blocked, p.chainMax) && detailPasses(e, p, blocked));
+    const usable = skill.e
+      .filter((e) => conditionsPass(e, blocked, p.chainMax) && detailPasses(e, p, blocked));
     // A chosen spend (解放結晶, 消耗連鎖…) also counts the effects it pays for (requires).
     const chosen = (e) => p.kinds.includes(e.k) || p.kinds.includes(e.rq?.k);
     const propHolders = p.kinds.length ? usable.filter(chosen) : usable;
     if (!p.props.every((prop) => propHolders.some((e) => e.p?.includes(prop)))) return;
-    if (!p.needConditions.every((type) => propHolders.some((e) => hasCondition(e, type, blocked, p.chainMax)))) return;
+    const hasNeeded = (type) => propHolders.some((e) => hasCondition(e, type, blocked, p.chainMax));
+    if (!p.needConditions.every(hasNeeded)) return;
     if (p.crystalTrend && !propHolders.some((e) => e.cr === CRYSTAL_TREND[p.crystalTrend])) return;
-    const dispels = usable.filter((e) => e.k === DISPEL && p.states.some((st) => e.s?.includes(st)));
+    const dispels = usable
+      .filter((e) => e.k === DISPEL && p.states.some((st) => e.s?.includes(st)));
     if (!p.states.every((st) => dispels.some((e) => e.s.includes(st)))) return;
     const usableKinds = new Set(usable.map((e) => e.k));
     if (!p.kinds.every((k) => usableKinds.has(k))) return;
@@ -236,9 +257,12 @@ export function query(data, params) {
       ...row, effects: skill.e, hits, hints: skill.h,
     });
     for (const k of usableKinds) kindCounts.set(k, (kindCounts.get(k) ?? 0) + 1);
-    for (const type of new Set(hits.flatMap(conditionTypesOf))) conditionCounts.set(type, (conditionCounts.get(type) ?? 0) + 1);
+    for (const type of new Set(hits.flatMap(conditionTypesOf))) {
+      conditionCounts.set(type, (conditionCounts.get(type) ?? 0) + 1);
+    }
     if (unit) {
-      const best = Math.max(...hits.filter((e) => e.u === unit).map((e) => reachValue(e, blocked, p.chainMax) ?? -Infinity));
+      const reach = (e) => reachValue(e, blocked, p.chainMax) ?? -Infinity;
+      const best = Math.max(...hits.filter((e) => e.u === unit).map(reach));
       if (Number.isFinite(best)) values.push(best);
     }
   };
@@ -260,7 +284,11 @@ export function query(data, params) {
     unit,
     unitCounts,
     valueStats: values.length ? {
-      unit, n: values.length, min: values[0], median: values[Math.floor(values.length / 2)], max: values.at(-1),
+      unit,
+      n: values.length,
+      min: values[0],
+      median: values[Math.floor(values.length / 2)],
+      max: values.at(-1),
     } : null,
   };
 }
@@ -313,7 +341,9 @@ export function slotVocab(data, slot) {
 // One card's skills for the card view (linked from V1 as ?card=<id>): each slot's name, text,
 // parsed effects, SS mechanic and cooldown, EXAS trigger, the crystals that fit, and other cards
 // with the same text.
-const VIEW_SLOTS = [['as', 'AS', 4], ['ss', 'SS', 8], ['as2', 'AS2', 5], ['ss2', 'SS2', 9], ['exas', 'EXAS', 6]];
+const VIEW_SLOTS = [
+  ['as', 'AS', 4], ['ss', 'SS', 8], ['as2', 'AS2', 5], ['ss2', 'SS2', 9], ['exas', 'EXAS', 6],
+];
 export function cardView(data, id) {
   const card = data.cards.find((c) => c[0] === id);
   if (!card) return null;
