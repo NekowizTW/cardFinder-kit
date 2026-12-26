@@ -110,7 +110,9 @@ export default function Effects() {
       const bottom = Math.min(window.innerHeight, el.parentElement.getBoundingClientRect().bottom) - 8;
       el.style.setProperty('--fx-panel-max', `${Math.max(bottom - top, 200)}px`);
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(fit); };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
     fit();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);

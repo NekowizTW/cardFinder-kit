@@ -10,7 +10,10 @@ import { locate, findPanels, pageBoxes } from './locate.mjs';
 import { identifyBox } from './identify.mjs';
 import { readField } from './digits.mjs';
 
-const med = (a) => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+const med = (a) => {
+  const b = [...a].sort((x, y) => x - y);
+  return b[b.length >> 1];
+};
 
 // group boxes into rows (same centre line within half an icon), each row sorted left to right
 export function rows(cells) {
@@ -18,7 +21,8 @@ export function rows(cells) {
   for (const c of [...cells].sort((a, b) => a.box[1] - b.box[1])) {
     const cy = c.box[1] + c.box[2] / 2;
     const r = out.find((g) => Math.abs(g.cy - cy) < g.s * 0.5);
-    if (r) r.cells.push(c); else out.push({ cy, s: c.box[2], cells: [c] });
+    if (r) r.cells.push(c);
+    else out.push({ cy, s: c.box[2], cells: [c] });
   }
   return out.map((r) => r.cells.sort((a, b) => a.box[0] - b.box[0]));
 }
@@ -34,7 +38,10 @@ export function classify(cells) {
     return { screen: 'detail', teams: [[...cells].sort((a, b) => a.box[1] - b.box[1])] };
   }
   const R = rows(cells);
-  const pitchOK = (r) => r.length >= 2 && r.slice(1).every((c, i) => { const d = (c.box[0] - r[i].box[0]) / s; return d > 0.95 && d < 1.2; });
+  const pitchOK = (r) => r.length >= 2 && r.slice(1).every((c, i) => {
+    const d = (c.box[0] - r[i].box[0]) / s;
+    return d > 0.95 && d < 1.2;
+  });
   if (R.length && R.every((r) => r.length <= 5) && R.filter(pitchOK).length >= Math.max(1, R.length - 1)) return { screen: 'list', teams: R };
   return { screen: 'other', teams: R };
 }
@@ -79,7 +86,10 @@ export function maskOutside(image, regions) {
 function regionTeams(img, image, regions) {
   // the mask keeps a margin around each frame, so icons the frame cuts into still reach the locator whole;
   // only cells centred inside the frame itself count
-  const pad = (r) => { const m = Math.min(r.w, r.h) * 0.2; return { x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m }; };
+  const pad = (r) => {
+    const m = Math.min(r.w, r.h) * 0.2;
+    return { x: r.x - m, y: r.y - m, w: r.w + 2 * m, h: r.h + 2 * m };
+  };
   const cells = locate(prepare(maskOutside(image, regions.map(pad)))).filter((o) => o.kind === 'cell');
   const S = img.scale;
   const teams = [];
@@ -89,7 +99,10 @@ function regionTeams(img, image, regions) {
       const cy = (y + s / 2) * S;
       return cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h;
     });
-    if (r.split || !inside.length || (r.n && inside.length !== r.n)) { teams.push(regionBoxes(r).map((b) => ({ box: b.map((v) => Math.round(v / S)) }))); continue; }
+    if (r.split || !inside.length || (r.n && inside.length !== r.n)) {
+      teams.push(regionBoxes(r).map((b) => ({ box: b.map((v) => Math.round(v / S)) })));
+      continue;
+    }
     teams.push(...classify(inside).teams);
   }
   return teams;
@@ -106,7 +119,8 @@ export function flipBoxes(image, boxes) {
     const x0 = Math.max(0, bx);
     const x1 = Math.min(w, bx + bs);
     for (let y = Math.max(0, by); y < Math.min(h, by + bs); y++) {
-      const sy = 2 * by + bs - 1 - y; if (sy < 0 || sy >= h) continue;
+      const sy = 2 * by + bs - 1 - y;
+      if (sy < 0 || sy >= h) continue;
       data.set(image.data.subarray((sy * w + x0) * 4, (sy * w + x1) * 4), (y * w + x0) * 4);
     }
   }
@@ -139,7 +153,8 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
       // one work scale (follows the width). Trying 380 / 760 as well and keeping the scale with the most boxes
       // was measured on other players' crops: many more false boxes, fewer correct cards (see README)
       const c = classify(locate(img).filter((o) => o.kind === 'cell'));
-      screen = c.screen; teams = c.teams;
+      screen = c.screen;
+      teams = c.teams;
     }
   }
   if (flip) img = prepare(flipBoxes(image, teams.flat().map((c) => c.box.map((v) => Math.round(v * img.scale)))));

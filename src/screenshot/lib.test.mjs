@@ -15,22 +15,36 @@ import {
 } from './lib/cardfinder.mjs';
 
 // ---------- helpers ----------
-const blank = (w, h, v = 20) => { const data = new Uint8ClampedArray(w * h * 4); for (let i = 0; i < w * h; i += 1) { data.set([v, v, v + 5, 255], 4 * i); } return { w, h, data }; };
+const blank = (w, h, v = 20) => {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i += 1) {
+    data.set([v, v, v + 5, 255], 4 * i);
+  }
+  return { w, h, data };
+};
 const fill = (img, x0, y0, w, h, f) => {
-  for (let y = Math.max(0, y0); y < Math.min(img.h, y0 + h); y += 1) for (let x = Math.max(0, x0); x < Math.min(img.w, x0 + w); x += 1) {
-    const c = f((x - x0) / w, (y - y0) / h);
-    img.data.set([c[0], c[1], c[2], 255], 4 * (y * img.w + x));
+  for (let y = Math.max(0, y0); y < Math.min(img.h, y0 + h); y += 1) {
+    for (let x = Math.max(0, x0); x < Math.min(img.w, x0 + w); x += 1) {
+      const c = f((x - x0) / w, (y - y0) / h);
+      img.data.set([c[0], c[1], c[2], 255], 4 * (y * img.w + x));
+    }
   }
 };
 // smooth random "card art": a few colour blobs, defined on [0,1)^2 so it renders identically at any size
 function art(seed) {
   let s = seed * 9301 + 49297;
-  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  const rnd = () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
   const blobs = Array.from({ length: 6 }, () => ({ x: rnd(), y: rnd(), r: 0.1 + 0.25 * rnd(), c: [rnd() * 255, rnd() * 255, rnd() * 255] }));
   const base = [60 + rnd() * 150, 60 + rnd() * 150, 60 + rnd() * 150];
   return (u, v) => {
     const c = [...base];
-    for (const b of blobs) { const w = Math.exp(-((u - b.x) ** 2 + (v - b.y) ** 2) / (b.r * b.r)); for (let k = 0; k < 3; k += 1) c[k] = c[k] * (1 - w) + b.c[k] * w; }
+    for (const b of blobs) {
+      const w = Math.exp(-((u - b.x) ** 2 + (v - b.y) ** 2) / (b.r * b.r));
+      for (let k = 0; k < 3; k += 1) c[k] = c[k] * (1 - w) + b.c[k] * w;
+    }
     return c.map((x) => Math.max(0, Math.min(255, Math.round(x))));
   };
 }
@@ -127,15 +141,21 @@ test('identify picks the rendered icon from a small DB at another scale and offs
   const files = [];
   const cards = [];
   for (let j = 0; j < N; j += 1) {
-    const icon = blank(64, 64); fill(icon, 0, 0, 64, 64, art(100 + j));
+    const icon = blank(64, 64);
+    fill(icon, 0, 0, 64, 64, art(100 + j));
     const grey = blank(64, 64);
-    for (let i = 0; i < 64 * 64; i += 1) { const g = Math.round(0.299 * icon.data[4 * i] + 0.587 * icon.data[4 * i + 1] + 0.114 * icon.data[4 * i + 2]); grey.data.set([g, g, g, 255], 4 * i); }
+    for (let i = 0; i < 64 * 64; i += 1) {
+      const g = Math.round(0.299 * icon.data[4 * i] + 0.587 * icon.data[4 * i + 1] + 0.114 * icon.data[4 * i + 2]);
+      grey.data.set([g, g, g, 255], 4 * i);
+    }
     feats.push(iconFeatures(integral(icon), integral(grey), 64, opts));
-    files.push(`${j}.png`); cards.push([[String(1000 + j), `card ${j}`, '火', 'SS', 30, 3000, 3000]]);
+    files.push(`${j}.png`);
+    cards.push([[String(1000 + j), `card ${j}`, '火', 'SS', 30, 3000, 3000]]);
   }
   const { meta, bin } = packDB(feats, files, cards, opts);
   const DB = loadDB(JSON.parse(JSON.stringify(meta)), bin.buffer);
-  const shot = blank(500, 400); fill(shot, 120, 90, 150, 150, art(100 + 7));
+  const shot = blank(500, 400);
+  fill(shot, 120, 90, 150, 150, art(100 + 7));
   const r = identifyBox(DB, prepare(shot), [124, 86, 146]); // box off by a few px and 3 % small
   assert.deepEqual(r.ids, ['1007']);
   assert.ok(r.ncc > 0.9, `ncc ${r.ncc}`);
@@ -149,7 +169,14 @@ test('digit reader: templates from one line read a different number, also with t
     const w = 10 + text.length * (14 + gap) + 10;
     const h = 40;
     const C = { w, h, dark: new Float32Array(w * h), mask: new Uint8Array(w * h) };
-    const put = (x0, y0, ww, hh) => { for (let y = y0; y < y0 + hh; y += 1) for (let x = x0; x < x0 + ww; x += 1) { C.dark[y * w + x] = 1; C.mask[y * w + x] = 1; } };
+    const put = (x0, y0, ww, hh) => {
+      for (let y = y0; y < y0 + hh; y += 1) {
+        for (let x = x0; x < x0 + ww; x += 1) {
+          C.dark[y * w + x] = 1;
+          C.mask[y * w + x] = 1;
+        }
+      }
+    };
     [...text].forEach((d, i) => {
       const x = 10 + i * (14 + gap);
       const y = 8;

@@ -19,21 +19,32 @@ export const FIELDS = {
   detailAtk: { font: 'detail', ink: 'light', S0: 140, rect: [3.95, 0.9, 1.8, 0.33], keys: ['atk'], counts: [[4, 5]] },
 };
 
-const minch = (c) => { const g = new Float32Array(c.w * c.h); for (let i = 0; i < c.w * c.h; i++) g[i] = Math.min(c.rgb[3 * i], c.rgb[3 * i + 1], c.rgb[3 * i + 2]); return g; };
+const minch = (c) => {
+  const g = new Float32Array(c.w * c.h);
+  for (let i = 0; i < c.w * c.h; i++) g[i] = Math.min(c.rgb[3 * i], c.rgb[3 * i + 1], c.rgb[3 * i + 2]);
+  return g;
+};
 function otsu(g) {
   const hist = new Array(256).fill(0);
   g.forEach((v) => hist[Math.max(0, Math.min(255, Math.round(v)))]++);
-  let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+  let sum = 0;
+  for (let i = 0; i < 256; i++) sum += i * hist[i];
   let sB = 0;
   let wB = 0;
   let best = 0;
-  let th = 128; const n = g.length;
+  let th = 128;
+  const n = g.length;
   for (let t = 0; t < 256; t++) {
-    wB += hist[t]; if (!wB) continue;
-    const wF = n - wB; if (!wF) break;
+    wB += hist[t];
+    if (!wB) continue;
+    const wF = n - wB;
+    if (!wF) break;
     sB += t * hist[t];
     const v = wB * wF * (sB / wB - (sum - sB) / wF) ** 2;
-    if (v > best) { best = v; th = t; }
+    if (v > best) {
+      best = v;
+      th = t;
+    }
   }
   return th;
 }
@@ -43,16 +54,18 @@ export function cropScale(img, [x0, y0, cw, ch], k) {
   const H = Math.max(1, Math.round(ch * k));
   const out = new Uint8Array(W * H * 3);
   const d = img.data;
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const fx = Math.min(img.w - 1.001, Math.max(0, x0 + (i + 0.5) / k - 0.5));
-    const fy = Math.min(img.h - 1.001, Math.max(0, y0 + (j + 0.5) / k - 0.5));
-    const xi = Math.floor(fx);
-    const yi = Math.floor(fy);
-    const ax = fx - xi;
-    const ay = fy - yi;
-    for (let c = 0; c < 3; c++) {
-      const p = (xx, yy) => d[(yy * img.w + xx) * 4 + c];
-      out[(j * W + i) * 3 + c] = (p(xi, yi) * (1 - ax) + p(xi + 1, yi) * ax) * (1 - ay) + (p(xi, yi + 1) * (1 - ax) + p(xi + 1, yi + 1) * ax) * ay;
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < W; i++) {
+      const fx = Math.min(img.w - 1.001, Math.max(0, x0 + (i + 0.5) / k - 0.5));
+      const fy = Math.min(img.h - 1.001, Math.max(0, y0 + (j + 0.5) / k - 0.5));
+      const xi = Math.floor(fx);
+      const yi = Math.floor(fy);
+      const ax = fx - xi;
+      const ay = fy - yi;
+      for (let c = 0; c < 3; c++) {
+        const p = (xx, yy) => d[(yy * img.w + xx) * 4 + c];
+        out[(j * W + i) * 3 + c] = (p(xi, yi) * (1 - ax) + p(xi + 1, yi) * ax) * (1 - ay) + (p(xi, yi + 1) * (1 - ax) + p(xi + 1, yi + 1) * ax) * ay;
+      }
     }
   }
   return { w: W, h: H, rgb: out };
@@ -72,10 +85,16 @@ export function inkCrop(img, box, field) {
     const th = otsu(g);
     const bg = Array.from(g).filter((v) => v > th).sort((a, b) => a - b);
     const b = bg[bg.length >> 1] ?? 255;
-    for (let i = 0; i < g.length; i++) { dark[i] = Math.max(0, Math.min(1, (b - g[i]) / Math.max(30, b - th) / 2)); mask[i] = g[i] <= th ? 1 : 0; }
+    for (let i = 0; i < g.length; i++) {
+      dark[i] = Math.max(0, Math.min(1, (b - g[i]) / Math.max(30, b - th) / 2));
+      mask[i] = g[i] <= th ? 1 : 0;
+    }
   } else {
     // white digits; the pink "HP" and gold "攻擊" labels stay below the threshold on the min channel
-    for (let i = 0; i < g.length; i++) { dark[i] = Math.max(0, Math.min(1, (g[i] - 120) / 120)); mask[i] = g[i] >= 185 ? 1 : 0; }
+    for (let i = 0; i < g.length; i++) {
+      dark[i] = Math.max(0, Math.min(1, (g[i] - 120) / 120));
+      mask[i] = g[i] >= 185 ? 1 : 0;
+    }
   }
   return { w: c.w, h: c.h, dark, mask, crop: c };
 }
@@ -88,7 +107,8 @@ function dropEdge(C) {
   let id = 0;
   for (let i = 0; i < w * h; i++) {
     if (!mask[i] || lab[i] >= 0) continue;
-    const st = [i]; lab[i] = id;
+    const st = [i];
+    lab[i] = id;
     let edge = false;
     let n = 0;
     let y0 = h;
@@ -97,18 +117,30 @@ function dropEdge(C) {
       const p = st.pop();
       const px = p % w;
       const py = (p / w) | 0;
-      n++; if (px === 0 || px === w - 1) edge = true; y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+      n++;
+      if (px === 0 || px === w - 1) edge = true;
+      y0 = Math.min(y0, py);
+      y1 = Math.max(y1, py);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const qx = px + dx;
         const qy = py + dy;
         if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
         const q = qy * w + qx;
-        if (mask[q] && lab[q] < 0) { lab[q] = id; st.push(q); }
+        if (mask[q] && lab[q] < 0) {
+          lab[q] = id;
+          st.push(q);
+        }
       }
     }
-    bad[id] = edge || n < 12 || y1 - y0 > 60; id++;
+    bad[id] = edge || n < 12 || y1 - y0 > 60;
+    id++;
   }
-  for (let i = 0; i < w * h; i++) if (lab[i] >= 0 && bad[lab[i]]) { mask[i] = 0; C.dark[i] = 0; }
+  for (let i = 0; i < w * h; i++) {
+    if (lab[i] >= 0 && bad[lab[i]]) {
+      mask[i] = 0;
+      C.dark[i] = 0;
+    }
+  }
 }
 // Text lines: bands of rows with enough ink
 export function lines(C) {
@@ -116,11 +148,15 @@ export function lines(C) {
   const { w, h, mask } = C;
   const prof = new Array(h).fill(0);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) prof[y] += mask[y * w + x];
-  const out = []; let st = -1;
+  const out = [];
+  let st = -1;
   for (let y = 0; y <= h; y++) {
     const on = y < h && prof[y] >= 2;
     if (on && st < 0) st = y;
-    if (!on && st >= 0) { if (y - st >= 10) out.push([st, y - 1]); st = -1; }
+    if (!on && st >= 0) {
+      if (y - st >= 10) out.push([st, y - 1]);
+      st = -1;
+    }
   }
   return out;
 }
@@ -128,32 +164,52 @@ const resize = (C, x0, y0, x1, y1) => { // ink sub-image -> GW x GH (3x3 supersa
   const o = new Float32Array(GW * GH);
   const bw = x1 - x0 + 1;
   const bh = y1 - y0 + 1;
-  for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
-    let s = 0;
-    for (let sy = 0; sy < 3; sy++) for (let sx = 0; sx < 3; sx++) {
-      const fx = x0 + ((i + (sx + 0.5) / 3) / GW) * bw - 0.5;
-      const fy = y0 + ((j + (sy + 0.5) / 3) / GH) * bh - 0.5;
-      const xi = Math.max(0, Math.min(C.w - 1, Math.round(fx)));
-      const yi = Math.max(0, Math.min(C.h - 1, Math.round(fy)));
-      s += C.dark[yi * C.w + xi];
+  for (let j = 0; j < GH; j++) {
+    for (let i = 0; i < GW; i++) {
+      let s = 0;
+      for (let sy = 0; sy < 3; sy++) {
+        for (let sx = 0; sx < 3; sx++) {
+          const fx = x0 + ((i + (sx + 0.5) / 3) / GW) * bw - 0.5;
+          const fy = y0 + ((j + (sy + 0.5) / 3) / GH) * bh - 0.5;
+          const xi = Math.max(0, Math.min(C.w - 1, Math.round(fx)));
+          const yi = Math.max(0, Math.min(C.h - 1, Math.round(fy)));
+          s += C.dark[yi * C.w + xi];
+        }
+      }
+      o[j * GW + i] = s / 9;
     }
-    o[j * GW + i] = s / 9;
   }
   return o;
 };
 const zn = (v) => {
-  const n = v.length; let m = 0; for (const a of v) m += a; m /= n;
-  let ss = 0; const o = new Float32Array(n);
-  for (let i = 0; i < n; i++) { o[i] = v[i] - m; ss += o[i] ** 2; }
-  ss = Math.sqrt(ss) || 1; for (let i = 0; i < n; i++) o[i] /= ss;
+  const n = v.length;
+  let m = 0;
+  for (const a of v) m += a;
+  m /= n;
+  let ss = 0;
+  const o = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    o[i] = v[i] - m;
+    ss += o[i] ** 2;
+  }
+  ss = Math.sqrt(ss) || 1;
+  for (let i = 0; i < n; i++) o[i] /= ss;
   return o;
 };
 function runs(C, [ly0, ly1]) {
   const { w, mask } = C;
   const col = new Array(w).fill(0);
   for (let x = 0; x < w; x++) for (let y = ly0; y <= ly1; y++) col[x] += mask[y * w + x];
-  const r = []; let st = -1;
-  for (let x = 0; x <= w; x++) { const on = x < w && col[x] > 0; if (on && st < 0) st = x; if (!on && st >= 0) { r.push([st, x - 1]); st = -1; } }
+  const r = [];
+  let st = -1;
+  for (let x = 0; x <= w; x++) {
+    const on = x < w && col[x] > 0;
+    if (on && st < 0) st = x;
+    if (!on && st >= 0) {
+      r.push([st, x - 1]);
+      st = -1;
+    }
+  }
   return { col, r };
 }
 function classify(T, C, g, lineH) {
@@ -161,7 +217,8 @@ function classify(T, C, g, lineH) {
   const ar = (g.x1 - g.x0 + 1) / lineH;
   let best = null;
   for (const t of T) {
-    let s = 0; for (let i = 0; i < v.length; i++) s += v[i] * t.v[i];
+    let s = 0;
+    for (let i = 0; i < v.length; i++) s += v[i] * t.v[i];
     const sc = s - 1.5 * Math.abs(ar - t.ar);
     if (!best || sc > best.sc) best = { d: t.d, ncc: s, sc };
   }
@@ -197,7 +254,14 @@ export function readNumber(T, C, band, counts) {
     if (x1 - x0 + 1 >= Math.max(2, 0.15 * lineH)) {
       let y0 = band[1];
       let y1 = band[0];
-      for (let x = x0; x <= x1; x++) for (let y = band[0]; y <= band[1]; y++) if (C.mask[y * C.w + x]) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      for (let x = x0; x <= x1; x++) {
+        for (let y = band[0]; y <= band[1]; y++) {
+          if (C.mask[y * C.w + x]) {
+            y0 = Math.min(y0, y);
+            y1 = Math.max(y1, y);
+          }
+        }
+      }
       if (y1 - y0 >= 0.5 * lineH) r = classify(T, C, { x0, x1, y0, y1 }, lineH);
     }
     cache.set(key, r);
@@ -212,17 +276,28 @@ export function readNumber(T, C, band, counts) {
       const bk = Array.from({ length: n + 1 }, () => new Int32Array(W).fill(-1));
       const pc = Array.from({ length: n + 1 }, () => new Array(W));
       f[0][0] = 0;
-      for (let k = 1; k <= n; k++) for (let e = 1; e < W; e++) for (let w = minW; w <= maxW && w <= e; w++) {
-        const s = e - w;
-        if (!allowed[e] || !allowed[s] || f[k - 1][s] === -Infinity) continue;
-        const p = piece(xa + s, xa + e - 1);
-        if (!p) continue;
-        const v = f[k - 1][s] + p.sc - (e < W - 1 ? cutPen(xa + e) : 0);
-        if (v > f[k][e]) { f[k][e] = v; bk[k][e] = s; pc[k][e] = p; }
+      for (let k = 1; k <= n; k++) {
+        for (let e = 1; e < W; e++) {
+          for (let w = minW; w <= maxW && w <= e; w++) {
+            const s = e - w;
+            if (!allowed[e] || !allowed[s] || f[k - 1][s] === -Infinity) continue;
+            const p = piece(xa + s, xa + e - 1);
+            if (!p) continue;
+            const v = f[k - 1][s] + p.sc - (e < W - 1 ? cutPen(xa + e) : 0);
+            if (v > f[k][e]) {
+              f[k][e] = v;
+              bk[k][e] = s;
+              pc[k][e] = p;
+            }
+          }
+        }
       }
       if (f[n][W - 1] === -Infinity) continue;
       const gl = [];
-      for (let k = n, e = W - 1; k > 0; k--) { gl.unshift(pc[k][e]); e = bk[k][e]; }
+      for (let k = n, e = W - 1; k > 0; k--) {
+        gl.unshift(pc[k][e]);
+        e = bk[k][e];
+      }
       res.push({ n, text: gl.map((g) => g.d).join(''), glyphs: gl.map((g) => ({ d: g.d, ncc: +g.ncc.toFixed(3) })), minNcc: Math.min(...gl.map((g) => g.ncc)), mean: f[n][W - 1] / n });
     }
     res.sort((a, b) => b.mean - a.mean);
@@ -250,7 +325,11 @@ export function readField(templates, img, box, field) {
   const out = { conf: {} };
   f.keys.forEach((key, i) => {
     const band = L.length === f.keys.length ? L[i] : null;
-    if (!band) { out[key] = null; out.conf[key] = 0; return; }
+    if (!band) {
+      out[key] = null;
+      out.conf[key] = 0;
+      return;
+    }
     const r = readNumber(T, C, band, f.counts[i]);
     out[key] = r.text ? +r.text : null;
     out.conf[key] = +r.minNcc.toFixed(3);
@@ -265,15 +344,30 @@ export function glyphVectors(C, band, text) {
   const gs = r.filter(([a, b]) => {
     let y0 = band[1];
     let y1 = band[0];
-    for (let x = a; x <= b; x++) for (let y = band[0]; y <= band[1]; y++) if (C.mask[y * C.w + x]) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    for (let x = a; x <= b; x++) {
+      for (let y = band[0]; y <= band[1]; y++) {
+        if (C.mask[y * C.w + x]) {
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+      }
+    }
     return !(b - a + 1 < 0.18 * lineH && y1 - y0 < 0.5 * lineH);
   });
   while (gs.length < text.length) { // split the widest run at its weakest column (middle 25-75 %)
-    let wi = 0; gs.forEach((g, i) => { if (g[1] - g[0] > gs[wi][1] - gs[wi][0]) wi = i; });
+    let wi = 0;
+    gs.forEach((g, i) => {
+      if (g[1] - g[0] > gs[wi][1] - gs[wi][0]) wi = i;
+    });
     const [a, b] = gs[wi];
     let cut = -1;
     let cv = 1e9;
-    for (let x = Math.round(a + 0.25 * (b - a)); x <= Math.round(a + 0.75 * (b - a)); x++) if (col[x] < cv) { cv = col[x]; cut = x; }
+    for (let x = Math.round(a + 0.25 * (b - a)); x <= Math.round(a + 0.75 * (b - a)); x++) {
+      if (col[x] < cv) {
+        cv = col[x];
+        cut = x;
+      }
+    }
     if (cut <= a || cut >= b) break;
     gs.splice(wi, 1, [a, cut - 1], [cut + 1, b]);
   }
@@ -281,7 +375,14 @@ export function glyphVectors(C, band, text) {
   return gs.map(([x0, x1], i) => {
     let y0 = band[1];
     let y1 = band[0];
-    for (let x = x0; x <= x1; x++) for (let y = band[0]; y <= band[1]; y++) if (C.mask[y * C.w + x]) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    for (let x = x0; x <= x1; x++) {
+      for (let y = band[0]; y <= band[1]; y++) {
+        if (C.mask[y * C.w + x]) {
+          y0 = Math.min(y0, y);
+          y1 = Math.max(y1, y);
+        }
+      }
+    }
     return { d: text[i], v: Array.from(zn(resize(C, x0, y0, x1, y1))), ar: (x1 - x0 + 1) / lineH };
   });
 }

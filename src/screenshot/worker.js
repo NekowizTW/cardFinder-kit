@@ -7,7 +7,10 @@ import { analyze } from './lib/team.mjs';
 
 let resolveLoad;
 let rejectLoad;
-const ready = new Promise((res, rej) => { resolveLoad = res; rejectLoad = rej; });
+const ready = new Promise((res, rej) => {
+  resolveLoad = res;
+  rejectLoad = rej;
+});
 
 function load({ meta, bin, digits, fetchMs }) {
   const t1 = performance.now();
@@ -28,12 +31,21 @@ async function decode(blob) {
 self.onmessage = async ({ data: msg }) => {
   if (msg.type === 'load') {
     if (msg.error) rejectLoad(new Error(msg.error));
-    else { try { resolveLoad(load(msg)); } catch (err) { rejectLoad(err); } }
+    else {
+      try {
+        resolveLoad(load(msg));
+      } catch (err) {
+        rejectLoad(err);
+      }
+    }
     return;
   }
   try {
     const { DB, digits, info } = await ready;
-    if (msg.type === 'init') { self.postMessage({ id: msg.id, info }); return; }
+    if (msg.type === 'init') {
+      self.postMessage({ id: msg.id, info });
+      return;
+    }
     if (msg.type === 'analyze') {
       const t0 = performance.now();
       const image = await decode(msg.blob);

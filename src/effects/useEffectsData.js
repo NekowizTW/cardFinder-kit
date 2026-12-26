@@ -28,7 +28,9 @@ export default function useEffectsData(slot, withCard) {
 
   React.useEffect(() => {
     listeners.add(rerender);
-    return () => { listeners.delete(rerender); };
+    return () => {
+      listeners.delete(rerender);
+    };
   }, []);
 
   React.useEffect(() => {
@@ -40,7 +42,9 @@ export default function useEffectsData(slot, withCard) {
     };
     loader.slot(slot).then(done(slot)).catch((e) => live && setError(e));
     if (withCard) loader.card().then(done('card')).catch((e) => live && setError(e));
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [slot, withCard]);
 
   const ready = Boolean(data) && parts.has(slot) && (!withCard || parts.has('card'));

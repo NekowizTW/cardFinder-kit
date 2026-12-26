@@ -26,7 +26,9 @@ export default function createLoader(urls, onStatus = () => {}, fetchInit = unde
     return pending.get(key);
   };
 
-  const core = () => once('core', '卡片清單', async () => { data = fromCore(await fetchJson(urls.core)); });
+  const core = () => once('core', '卡片清單', async () => {
+    data = fromCore(await fetchJson(urls.core));
+  });
   const slot = async (name) => {
     await core();
     await once(name, `${SLOT_LABEL[name]} 技能資料`, async () => addSlot(data, name, await fetchJson(urls.slots[name])));
@@ -38,5 +40,8 @@ export default function createLoader(urls, onStatus = () => {}, fetchInit = unde
     await once('details', '卡片細節', async () => addDetails(data, await fetchJson(urls.details)));
     return data;
   };
-  return { core: async () => { await core(); return data; }, slot, card };
+  return { core: async () => {
+    await core();
+    return data;
+  }, slot, card };
 }

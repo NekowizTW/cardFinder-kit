@@ -20,13 +20,24 @@ const TYPES = {
 function localData(dataDir, samplesDir) {
   const serve = (req, res, next) => {
     const url = (req.url ?? '').split('?')[0];
-    if (!url.startsWith(PREFIX)) { next(); return; }
+    if (!url.startsWith(PREFIX)) {
+      next();
+      return;
+    }
     const rel = decodeURIComponent(url.slice(PREFIX.length));
     const [root, sub] = rel.startsWith(SAMPLES) ? [samplesDir, rel.slice(SAMPLES.length)] : [dataDir, rel];
     const file = root && path.resolve(root, sub);
-    if (!file || !file.startsWith(root + path.sep)) { res.statusCode = root ? 403 : 404; res.end(); return; }
+    if (!file || !file.startsWith(root + path.sep)) {
+      res.statusCode = root ? 403 : 404;
+      res.end();
+      return;
+    }
     fs.readFile(file, (err, body) => {
-      if (err) { res.statusCode = 404; res.end(); return; }
+      if (err) {
+        res.statusCode = 404;
+        res.end();
+        return;
+      }
       res.setHeader('Content-Type', TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream');
       res.setHeader('Cache-Control', 'no-cache');
       res.end(body);
@@ -34,8 +45,12 @@ function localData(dataDir, samplesDir) {
   };
   return {
     name: 'local-kit-data',
-    configureServer(server) { server.middlewares.use(serve); },
-    configurePreviewServer(server) { server.middlewares.use(serve); },
+    configureServer(server) {
+      server.middlewares.use(serve);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serve);
+    },
   };
 }
 

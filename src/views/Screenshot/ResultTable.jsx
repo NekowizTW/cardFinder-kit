@@ -10,7 +10,9 @@ const COL = { hp: 'HP', atk: '攻擊', cost: 'COST' };
 
 function Crop({ bmp, box }) {
   const ref = React.useRef(null);
-  React.useEffect(() => { cropCanvas(ref.current, bmp, box); }, [bmp, box]);
+  React.useEffect(() => {
+    cropCanvas(ref.current, bmp, box);
+  }, [bmp, box]);
   return <canvas ref={ref} />;
 }
 

@@ -22,7 +22,9 @@ export default function Screenshot() {
   // eslint-disable-next-line react/hook-use-state -- the page's start time never changes
   const [loadStart] = React.useState(() => Date.now());
   const opts = React.useRef({ layout });
-  React.useEffect(() => { opts.current = { layout }; }, [layout]);
+  React.useEffect(() => {
+    opts.current = { layout };
+  }, [layout]);
 
   const add = React.useCallback((files) => {
     const list = images(files).map((file) => ({ key: `${Date.now()}-${Math.random()}`, file, ...opts.current }));
@@ -54,7 +56,10 @@ export default function Screenshot() {
             <option value="battle">戰鬥畫面（自己框選隊伍頭像）</option>
           </select>
         </label>
-        <input type="file" accept="image/*" multiple onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+        <input type="file" accept="image/*" multiple onChange={(e) => {
+          add(e.target.files);
+          e.target.value = '';
+        }} />
         {shots.length > 0 && (
           <button type="button" className="pure-button button-error button-small" onClick={() => setShots([])}>全部移除</button>
         )}
@@ -68,9 +73,16 @@ export default function Screenshot() {
       <p className="kit-status">{status ?? <Busy since={loadStart}>載入頭像資料庫（約 6.5 MiB）…</Busy>}</p>
       <div
         className={`kit-drop${over ? ' over' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
         onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          add(e.dataTransfer.files);
+        }}
       >
         把截圖拖到這裡，或直接貼上（Ctrl+V）
       </div>

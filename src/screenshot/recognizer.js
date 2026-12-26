@@ -14,8 +14,14 @@ const loadData = () => {
   data ??= (async () => {
     const t0 = performance.now();
     const [meta, bin, digits] = await Promise.all([
-      fetch(DB('icons.json'), DATA_FETCH).then((r) => { if (!r.ok) throw new Error('icons.json'); return r.json(); }),
-      fetch(DB('icons.bin'), DATA_FETCH).then((r) => { if (!r.ok) throw new Error('icons.bin'); return r.arrayBuffer(); }),
+      fetch(DB('icons.json'), DATA_FETCH).then((r) => {
+        if (!r.ok) throw new Error('icons.json');
+        return r.json();
+      }),
+      fetch(DB('icons.bin'), DATA_FETCH).then((r) => {
+        if (!r.ok) throw new Error('icons.bin');
+        return r.arrayBuffer();
+      }),
       fetch(DB('digits.json'), DATA_FETCH).then((r) => (r.ok ? r.json() : null)),
     ]);
     return { meta, bin, digits, fetchMs: Math.round(performance.now() - t0) };
@@ -62,7 +68,9 @@ function cancel(job) {
 export function call(msg) {
   seq += 1;
   const job = { id: seq, msg, resolve: null };
-  const promise = new Promise((resolve) => { job.resolve = resolve; });
+  const promise = new Promise((resolve) => {
+    job.resolve = resolve;
+  });
   queue.push(job);
   next();
   return { promise, cancel: () => cancel(job) };

@@ -28,7 +28,10 @@ export default function Layout({ tools }) {
   return (
     <div id="layout" className={active.trim()}>
       <ScrollRestoration />
-      <a href="#menu" id="menuLink" className={`menu-link${active}`} aria-label="選單" onClick={(e) => { e.preventDefault(); setOpen(!open); }}>
+      <a href="#menu" id="menuLink" className={`menu-link${active}`} aria-label="選單" onClick={(e) => {
+        e.preventDefault();
+        setOpen(!open);
+      }}>
         <span />
       </a>
       <div id="menu" className={active.trim()}>

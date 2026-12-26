@@ -15,7 +15,10 @@ export function integral({ w, h, data }) {
       const o = y * w * 4 + c;
       const a = y * W;
       const b = (y + 1) * W;
-      for (let x = 0; x < w; x++) { row += data[o + 4 * x]; s[b + x + 1] = s[a + x + 1] + row; }
+      for (let x = 0; x < w; x++) {
+        row += data[o + 4 * x];
+        s[b + x + 1] = s[a + x + 1] + row;
+      }
     }
   }
   return { w, h, S };
@@ -49,14 +52,23 @@ export function sampleBox(ii, x, y, s, [fx0, fy0, fx1, fy1], gw, gh, out = new F
   for (let j = 0; j < gh; j++) {
     let ya = cl(Y0 + j * ch, h);
     let yb = cl(Y0 + (j + 1) * ch, h);
-    if (yb - ya < 0.01) { if (yb >= h) ya = yb - 0.01; else yb = ya + 0.01; }
+    if (yb - ya < 0.01) {
+      if (yb >= h) ya = yb - 0.01;
+      else yb = ya + 0.01;
+    }
     for (let i = 0; i < gw; i++) {
       let xa = cl(X0 + i * cw, w);
       let xb = cl(X0 + (i + 1) * cw, w);
-      if (xb - xa < 0.01) { if (xb >= w) xa = xb - 0.01; else xb = xa + 0.01; }
+      if (xb - xa < 0.01) {
+        if (xb >= w) xa = xb - 0.01;
+        else xb = xa + 0.01;
+      }
       const A = (xb - xa) * (yb - ya);
       const o = (j * gw + i) * 3;
-      for (let c = 0; c < 3; c++) { const t = S[c]; out[o + c] = (at(t, W, xb, yb) - at(t, W, xa, yb) - at(t, W, xb, ya) + at(t, W, xa, ya)) / A; }
+      for (let c = 0; c < 3; c++) {
+        const t = S[c];
+        out[o + c] = (at(t, W, xb, yb) - at(t, W, xa, yb) - at(t, W, xb, ya) + at(t, W, xa, ya)) / A;
+      }
     }
   }
   return out;
@@ -73,7 +85,12 @@ export function resampleRect(ii, [x, y, rw, rh], ow, oh) {
 // RGB triplets -> RGBA image object.
 export function rgbToImage(rgb, w, h) {
   const data = new Uint8ClampedArray(w * h * 4);
-  for (let i = 0, j = 0; i < w * h; i++, j += 3) { data[4 * i] = rgb[j]; data[4 * i + 1] = rgb[j + 1]; data[4 * i + 2] = rgb[j + 2]; data[4 * i + 3] = 255; }
+  for (let i = 0, j = 0; i < w * h; i++, j += 3) {
+    data[4 * i] = rgb[j];
+    data[4 * i + 1] = rgb[j + 1];
+    data[4 * i + 2] = rgb[j + 2];
+    data[4 * i + 3] = 255;
+  }
   return { w, h, data };
 }
 
@@ -101,7 +118,11 @@ export function znorm(v) {
     let s = 0;
     let s2 = 0;
     let n = 0;
-    for (let i = c; i < v.length; i += 3) { s += v[i]; s2 += v[i] * v[i]; n++; }
+    for (let i = c; i < v.length; i += 3) {
+      s += v[i];
+      s2 += v[i] * v[i];
+      n++;
+    }
     const m = s / n;
     const sd = Math.sqrt(Math.max(s2 / n - m * m, 1));
     for (let i = c; i < v.length; i += 3) o[i] = (v[i] - m) / sd;
@@ -109,5 +130,13 @@ export function znorm(v) {
   return o;
 }
 
-export const mean = (v) => { let s = 0; for (const t of v) s += t; return s / v.length; };
-export const mad = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length; };
+export const mean = (v) => {
+  let s = 0;
+  for (const t of v) s += t;
+  return s / v.length;
+};
+export const mad = (a, b) => {
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]);
+  return d / a.length;
+};

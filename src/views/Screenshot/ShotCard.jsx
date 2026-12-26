@@ -45,9 +45,13 @@ export default function ShotCard({
     let bitmap = null;
     createImageBitmap(file).then((b) => {
       bitmap = b;
-      if (live) setBmp(b); else b.close();
+      if (live) setBmp(b);
+      else b.close();
     });
-    return () => { live = false; bitmap?.close(); };
+    return () => {
+      live = false;
+      bitmap?.close();
+    };
   }, [file]);
 
   React.useEffect(() => {
@@ -66,7 +70,10 @@ export default function ShotCard({
       else setJobState(res.error ? { error: res.error } : { result: res.result });
       setPicks({});
     });
-    return () => { live = false; job.cancel(); }; // removed card or replaced run: stop its job
+    return () => {
+      live = false;
+      job.cancel();
+    }; // removed card or replaced run: stop its job
   }, [file, layout, battle, run]);
 
   const { result } = out;
@@ -173,7 +180,10 @@ export default function ShotCard({
           flip={run.flip}
           n={run.n}
           onCancel={() => setEditing(false)}
-          onDone={(regions, flip, n) => { setEditing(false); setRun({ regions, flip, n }); }}
+          onDone={(regions, flip, n) => {
+            setEditing(false);
+            setRun({ regions, flip, n });
+          }}
         />
       ) : null}
     </div>

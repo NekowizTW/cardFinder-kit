@@ -78,7 +78,10 @@ export default function FrameEditor({
     const d = drag.current;
     if (!d) return;
     const p = toImg(e);
-    if (d.draw) { setDrawing(rect(d.draw, p)); return; }
+    if (d.draw) {
+      setDrawing(rect(d.draw, p));
+      return;
+    }
     const next = dragFrame(d.r0, d.mode, p[0] - d.start[0], p[1] - d.start[1], W, H, 24 * pxPerCss());
     setRegions((rs) => rs.map((r, i) => (i === d.index ? next : r)));
   };
@@ -115,7 +118,10 @@ export default function FrameEditor({
           法則反轉（人物圖上下顛倒）
         </label>
         <button type="button" onClick={addFrame}>加一個框</button>
-        <button type="button" onClick={() => { setRegions([]); setActive(-1); }}>清除</button>
+        <button type="button" onClick={() => {
+          setRegions([]);
+          setActive(-1);
+        }}>清除</button>
         <button type="button" onClick={onCancel}>取消</button>
         <button type="button" className="kit-done" onClick={() => onDone(regions, flip, n)}>完成並辨識</button>
       </div>

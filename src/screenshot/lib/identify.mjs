@@ -47,9 +47,19 @@ export function packDB(feats, files, cards, { gw, gh, T }, extra = {}) {
   const D = gw * gh * 3;
   const TT = T * T;
   const sec = { coarse: new Int8Array(n * D), tpl: new Uint8Array(n * TT), orb: new Uint8Array(n * 48), frame: new Uint8Array(n * 12), lum: new Uint8Array(n) };
-  feats.forEach((f, j) => { sec.coarse.set(f.coarse, j * D); sec.tpl.set(f.tpl, j * TT); sec.orb.set(f.orb, j * 48); sec.frame.set(f.frame, j * 12); sec.lum[j] = f.lum; });
+  feats.forEach((f, j) => {
+    sec.coarse.set(f.coarse, j * D);
+    sec.tpl.set(f.tpl, j * TT);
+    sec.orb.set(f.orb, j * 48);
+    sec.frame.set(f.frame, j * 12);
+    sec.lum[j] = f.lum;
+  });
   let off = 0;
-  const layout = Object.entries(sec).map(([name, a]) => { const s = { name, offset: off, bytes: a.byteLength }; off += a.byteLength; return s; });
+  const layout = Object.entries(sec).map(([name, a]) => {
+    const s = { name, offset: off, bytes: a.byteLength };
+    off += a.byteLength;
+    return s;
+  });
   const bin = new Uint8Array(off);
   Object.values(sec).forEach((a, i) => bin.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), layout[i].offset));
   const meta = { frameless: [], family: [], twins: [], propOrb: {}, ...extra, n, coarse: { gw, gh, qscale: QSCALE }, tpl: T, layout, icons: files, cards };
@@ -66,14 +76,22 @@ export function loadDB(meta, buf) {
   const q = meta.coarse.qscale;
   const M = view('coarse', Int8Array);
   const M2 = new Float32Array(n);
-  for (let j = 0; j < n; j++) { let s = 0; for (let t = j * D; t < (j + 1) * D; t++) s += M[t] * M[t]; M2[j] = s / (q * q); }
+  for (let j = 0; j < n; j++) {
+    let s = 0;
+    for (let t = j * D; t < (j + 1) * D; t++) s += M[t] * M[t];
+    M2[j] = s / (q * q);
+  }
   // grey templates, z-normalised once
   const tplRaw = view('tpl', Uint8Array);
   const TZ = new Float32Array(n * TT);
   for (let j = 0; j < n; j++) {
     let s = 0;
     let s2 = 0;
-    for (let i = 0; i < TT; i++) { const v = tplRaw[j * TT + i]; s += v; s2 += v * v; }
+    for (let i = 0; i < TT; i++) {
+      const v = tplRaw[j * TT + i];
+      s += v;
+      s2 += v * v;
+    }
     const m = s / TT;
     const sd = Math.sqrt(Math.max(s2 / TT - m * m, 1e-6));
     for (let i = 0; i < TT; i++) TZ[j * TT + i] = (tplRaw[j * TT + i] - m) / sd;
@@ -83,7 +101,10 @@ export function loadDB(meta, buf) {
   const lum = view('lum', Uint8Array);
   const fam = new Map(meta.family.map(([j, f]) => [j, f]));
   const twin = new Map();
-  for (const [a, b] of meta.twins) { (twin.get(a) ?? twin.set(a, []).get(a)).push(b); (twin.get(b) ?? twin.set(b, []).get(b)).push(a); }
+  for (const [a, b] of meta.twins) {
+    (twin.get(a) ?? twin.set(a, []).get(a)).push(b);
+    (twin.get(b) ?? twin.set(b, []).get(b)).push(a);
+  }
   const icons = meta.icons.map((f, j) => ({
     f, cards: meta.cards[j].map(([id, name, prop, rank, cost, hp, atk]) => ({ id, name, prop, rank, cost, hp, atk })),
     orb: orb.subarray(j * 48, j * 48 + 48), frame: frame.subarray(j * 12, j * 12 + 12), lum: lum[j],
@@ -99,9 +120,16 @@ const artFeat = (DB, img, x, y, s) => znorm(sampleBox(img.ii, x, y, s, ART, DB.g
 function coarseDist(DB, qv, subset, out = new Float32Array(DB.M2.length).fill(Infinity)) {
   const { M, M2, D, q } = DB;
   const n = M2.length;
-  let q2 = 0; for (const t of qv) q2 += t * t;
-  const one = (j) => { let dot = 0; const o = j * D; for (let t = 0; t < D; t++) dot += qv[t] * M[o + t]; return (q2 + M2[j] - (2 * dot) / q) / D; };
-  if (subset) for (const j of subset) out[j] = one(j); else for (let j = 0; j < n; j++) out[j] = one(j);
+  let q2 = 0;
+  for (const t of qv) q2 += t * t;
+  const one = (j) => {
+    let dot = 0;
+    const o = j * D;
+    for (let t = 0; t < D; t++) dot += qv[t] * M[o + t];
+    return (q2 + M2[j] - (2 * dot) / q) / D;
+  };
+  if (subset) for (const j of subset) out[j] = one(j);
+  else for (let j = 0; j < n; j++) out[j] = one(j);
   return out;
 }
 function coarseMin(DB, img, [x, y, s], jit, subset) {
@@ -113,7 +141,9 @@ function coarseMin(DB, img, [x, y, s], jit, subset) {
     const xx = x + s * dx - (ss - s) / 2;
     const yy = y + s * dy - (ss - s) / 2;
     coarseDist(DB, artFeat(DB, img, xx, yy, ss), subset, d);
-    if (subset) { for (const j of subset) if (d[j] < dmin[j]) dmin[j] = d[j]; } else for (let j = 0; j < n; j++) if (d[j] < dmin[j]) dmin[j] = d[j];
+    if (subset) {
+      for (const j of subset) if (d[j] < dmin[j]) dmin[j] = d[j];
+    } else for (let j = 0; j < n; j++) if (d[j] < dmin[j]) dmin[j] = d[j];
   }
   return dmin;
 }
@@ -121,14 +151,22 @@ function topK(arr, k, skip) {
   const idx = [];
   for (let j = 0; j < arr.length; j++) {
     if (skip?.has(j) || arr[j] === Infinity) continue;
-    if (idx.length < k || arr[j] < arr[idx[idx.length - 1]]) { idx.push(j); idx.sort((a, b) => arr[a] - arr[b]); if (idx.length > k) idx.pop(); }
+    if (idx.length < k || arr[j] < arr[idx[idx.length - 1]]) {
+      idx.push(j);
+      idx.sort((a, b) => arr[a] - arr[b]);
+      if (idx.length > k) idx.pop();
+    }
   }
   return idx;
 }
 // RGB art correlation of the screenshot feature with icon j (1 = identical after z-normalisation)
 function artCorr(DB, qv, j) {
-  const { M, D, q } = DB; let d = 0;
-  for (let t = 0; t < D; t++) { const e = qv[t] - M[j * D + t] / q; d += e * e; }
+  const { M, D, q } = DB;
+  let d = 0;
+  for (let t = 0; t < D; t++) {
+    const e = qv[t] - M[j * D + t] / q;
+    d += e * e;
+  }
   return 1 - d / D / 2;
 }
 
@@ -138,7 +176,10 @@ const zCaches = new WeakMap();
 function sampleZ(DB, img, bx, by, sz) {
   const key = `${bx},${by},${sz}`;
   let cache = zCaches.get(img);
-  if (!cache) { cache = new Map(); zCaches.set(img, cache); }
+  if (!cache) {
+    cache = new Map();
+    zCaches.set(img, cache);
+  }
   let z = cache.get(key);
   if (z !== undefined) return z;
   const [fx0, fy0, fx1, fy1] = TPL_REGION;
@@ -149,7 +190,12 @@ function sampleZ(DB, img, bx, by, sz) {
     z = new Float32Array(TT);
     let s = 0;
     let s2 = 0;
-    for (let i = 0; i < TT; i++) { const g = 0.299 * v[3 * i] + 0.587 * v[3 * i + 1] + 0.114 * v[3 * i + 2]; z[i] = g; s += g; s2 += g * g; }
+    for (let i = 0; i < TT; i++) {
+      const g = 0.299 * v[3 * i] + 0.587 * v[3 * i + 1] + 0.114 * v[3 * i + 2];
+      z[i] = g;
+      s += g;
+      s2 += g * g;
+    }
     const m = s / TT;
     const sd = Math.sqrt(Math.max(s2 / TT - m * m, 1e-6));
     for (let i = 0; i < TT; i++) z[i] = (z[i] - m) / sd;
@@ -161,7 +207,8 @@ function sampleZ(DB, img, bx, by, sz) {
 function ncc(DB, img, j, bx, by, sz) {
   const z = sampleZ(DB, img, bx, by, sz);
   if (!z) return -1;
-  const { TZ, TT } = DB; let d = 0;
+  const { TZ, TT } = DB;
+  let d = 0;
   for (let i = 0, o = j * TT; i < TT; i++) d += z[i] * TZ[o + i];
   return d / TT;
 }
@@ -177,7 +224,8 @@ function climb(DB, img, j, [x, y, s], maxIt = 40) {
       if (v > r + 1e-6 && (!best || v > best.r)) best = { r: v, b };
     }
     if (!best) break;
-    cur = best.b; r = best.r;
+    cur = best.b;
+    r = best.r;
   }
   return { r, box: cur };
 }
@@ -189,10 +237,12 @@ function refine(DB, img, j, [x, y, s], { pad = 0.08, step = 0.0276, scales = [0.
   for (const k of scales) {
     const sz = Math.round(s * k);
     const c = (s - sz) / 2;
-    for (let dy = -P; dy <= P; dy += st) for (let dx = -P; dx <= P; dx += st) {
-      const b = [Math.round(x + c + dx), Math.round(y + c + dy), sz];
-      const r = ncc(DB, img, j, ...b);
-      if (r > best.r) best = { r, box: b };
+    for (let dy = -P; dy <= P; dy += st) {
+      for (let dx = -P; dx <= P; dx += st) {
+        const b = [Math.round(x + c + dx), Math.round(y + c + dy), sz];
+        const r = ncc(DB, img, j, ...b);
+        if (r > best.r) best = { r, box: b };
+      }
     }
   }
   return climb(DB, img, j, best.box);
@@ -214,7 +264,10 @@ export function identifyBox(DB, img, box) {
   const t0 = performance.now();
   const { icons } = DB;
   const R = new Map();
-  const add = (j, res) => { const o = R.get(j); if (!o || res.r > o.r) R.set(j, { j, r: res.r, box: res.box }); };
+  const add = (j, res) => {
+    const o = R.get(j);
+    if (!o || res.r > o.r) R.set(j, { j, r: res.r, box: res.box });
+  };
   const famOf = (j) => DB.fam.get(j) ?? [];
   // 1. fast path: coarse without jitter, refine the top 4
   let dmin = coarseMin(DB, img, box, J1);
@@ -231,7 +284,8 @@ export function identifyBox(DB, img, box) {
     for (const j of topK(dmin, 8)) add(j, refine(DB, img, j, box, { pad: 0.12, step: 0.0138, scales: [0.9, 0.94, 0.97, 1, 1.03] }));
     const df = coarseMin(DB, img, box, JF, DB.frameless);
     for (const j of topK(df, 4)) add(j, refine(DB, img, j, box, { pad: 0.1, step: 0.0138, scales: [0.86, 0.9, 0.94, 0.98, 1.02] }));
-    [top] = ranked(); fam = new Set(famOf(top.j));
+    [top] = ranked();
+    fam = new Set(famOf(top.j));
   }
   // 3. look-alikes: same-art family (attribute variants) plus different art within CLOSE grey NCC
   for (const j of fam) if (!R.has(j) || R.get(j).r < top.r - 0.02) add(j, climb(DB, img, j, top.box));
@@ -249,7 +303,9 @@ export function identifyBox(DB, img, box) {
     c.evBox = c.j === top.j || fam.has(c.j) ? top.box : c.box;
     const e = evAt(c.evBox);
     c.rgb = artCorr(DB, e.art, c.j);
-    c.orb = mad(e.orb, icons[c.j].orb); c.frame = mad(e.frame, icons[c.j].frame); c.lum = e.lum / Math.max(icons[c.j].lum, 1);
+    c.orb = mad(e.orb, icons[c.j].orb);
+    c.frame = mad(e.frame, icons[c.j].frame);
+    c.lum = e.lum / Math.max(icons[c.j].lum, 1);
   }
   const gOrb = evAt(top.box).orb;
   const { lum } = members[0];
