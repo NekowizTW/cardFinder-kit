@@ -19,6 +19,8 @@ function Crop({ bmp, box }) {
 }
 
 // One team: screenshot crop | chosen wiki icon, candidate picker, confidence, read numbers, notes.
+const numClass = (conf) => `kit-c-num kit-num${conf < DIGIT_CHECK ? ' kit-check' : ''}`;
+
 export default function ResultTable({
   bmp, result, team, cols, many, picks, onPick,
 }) {
@@ -47,11 +49,20 @@ export default function ResultTable({
                 <td className="kit-c-icons">
                   <div className="kit-pair">
                     <Crop bmp={bmp} box={o.refined} />
-                    <img alt="" loading="lazy" referrerPolicy="no-referrer" src={wikiIconUrl(cands[i].icon)} />
+                    <img
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      src={wikiIconUrl(cands[i].icon)}
+                    />
                   </div>
                 </td>
                 <td className="kit-c-card">
-                  <select className="kit-pick" onChange={(e) => onPick(team.team, m.slot, +e.target.value)} value={i}>
+                  <select
+                    className="kit-pick"
+                    onChange={(e) => onPick(team.team, m.slot, +e.target.value)}
+                    value={i}
+                  >
                     {cands.map((c, k) => (
                       <option key={c.icon ?? 'none'} value={k}>
                         {`${c.ids.join('/')} ${c.name ?? '（無）'}${k ? `（NCC ${c.ncc}）` : ''}`}
@@ -65,7 +76,12 @@ export default function ResultTable({
                   <div className="small">{`NCC ${o.ncc}`}</div>
                 </td>
                 {cols.map((k) => (
-                  <td key={k} className={`kit-c-num kit-num${m.digitConf?.[k] < DIGIT_CHECK ? ' kit-check' : ''}`} data-label={COL[k]} title={`字形相似度 ${m.digitConf?.[k] ?? ''}`}>
+                  <td
+                    key={k}
+                    className={numClass(m.digitConf?.[k])}
+                    data-label={COL[k]}
+                    title={`字形相似度 ${m.digitConf?.[k] ?? ''}`}
+                  >
                     {m[k] ?? '–'}
                   </td>
                 ))}

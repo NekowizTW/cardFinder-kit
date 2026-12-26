@@ -8,7 +8,16 @@ import { candidates, iconAt } from '../../screenshot/teams.mjs';
 
 const A = ({
   ids, helper, className, children,
-}) => <a className={className} href={teamUrl(ids, helper)} rel="noreferrer" target="_blank">{children}</a>;
+}) => (
+  <a
+    className={className}
+    href={teamUrl(ids, helper)}
+    rel="noreferrer"
+    target="_blank"
+  >
+    {children}
+  </a>
+);
 
 // "Open in cardFinder" for one team: sure slots (high / mid / picked by hand) by id, others as T0
 // (an empty slot in cardFinder that keeps the later cards in place); each empty slot lists the
@@ -26,7 +35,12 @@ export default function CardFinderLinks({ result, team }) {
   const list = (slot, linkIds) => cands(slot).map((c, k) => (
     <React.Fragment key={c.ids[0]}>
       {k > 0 && '、'}
-      <A helper={slot === 6 ? c.ids[0] : helper} ids={linkIds(c.ids[0])}>{`${c.ids[0]} ${c.name ?? '（最像，但信心不足）'}`}</A>
+      <A
+        helper={slot === 6 ? c.ids[0] : helper}
+        ids={linkIds(c.ids[0])}
+      >
+        {`${c.ids[0]} ${c.name ?? '（最像，但信心不足）'}`}
+      </A>
     </React.Fragment>
   ));
   return (
@@ -37,7 +51,11 @@ export default function CardFinderLinks({ result, team }) {
           {' '}
           <ExternalIcon />
         </A>
-        <span className="small">{`瑪娜一律 +${DEFAULT_MANA}；不確定的格子留空，可在 cardFinder 補上${hasHelper ? '；第 6 張當作幫手' : ''}`}</span>
+        <span
+          className="small"
+        >
+          {`瑪娜一律 +${DEFAULT_MANA}；不確定的格子留空，可在 cardFinder 補上${hasHelper ? '；第 6 張當作幫手' : ''}`}
+        </span>
       </div>
       {ids.map((id, i) => (id ? null : (
         <div key={`slot-${i + 1}`}>

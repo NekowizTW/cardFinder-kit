@@ -6,7 +6,10 @@ import { dragFrame, hitTest, initialFrame } from '../../screenshot/lib/cropframe
 import { drawPreview } from '../../screenshot/preview';
 
 const rect = (a, b) => ({
-  x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]),
+  x: Math.min(a[0], b[0]),
+  y: Math.min(a[1], b[1]),
+  w: Math.abs(b[0] - a[0]),
+  h: Math.abs(b[1] - a[1]),
 });
 
 // Full-screen focus-frame editor (mobile-style crop): the screenshot is fitted to the screen, the
@@ -59,7 +62,8 @@ export default function FrameEditor({
   const down = (e) => {
     const p = toImg(e);
     const tol = (e.pointerType === 'mouse' ? 12 : 28) * pxPerCss();
-    const order = [active, ...regions.map((_, i) => i).reverse()].filter((i, j, a) => i >= 0 && a.indexOf(i) === j);
+    const order = [active, ...regions.map((_, i) => i).reverse()]
+      .filter((i, j, a) => i >= 0 && a.indexOf(i) === j);
     drag.current = null;
     for (const i of order) {
       const mode = hitTest(regions[i], p, tol);
@@ -85,7 +89,9 @@ export default function FrameEditor({
       setDrawing(rect(d.draw, p));
       return;
     }
-    const next = dragFrame(d.r0, d.mode, p[0] - d.start[0], p[1] - d.start[1], W, H, 24 * pxPerCss());
+    const dx = p[0] - d.start[0];
+    const dy = p[1] - d.start[1];
+    const next = dragFrame(d.r0, d.mode, dx, dy, W, H, 24 * pxPerCss());
     setRegions((rs) => rs.map((r, i) => (i === d.index ? next : r)));
   };
   const up = (e) => {
@@ -100,24 +106,43 @@ export default function FrameEditor({
     }
   };
   const addFrame = () => {
-    setRegions((rs) => [...rs, rs.length ? initialFrame([], W, H) : initialFrame(result.icons, W, H)]);
+    setRegions((rs) => [...rs, initialFrame(rs.length ? [] : result.icons, W, H)]);
     setActive(regions.length);
   };
 
   return createPortal(
     <div className="kit-editor">
       <div ref={stage} className="kit-stage">
-        <canvas ref={canvas} onPointerCancel={up} onPointerDown={down} onPointerMove={move} onPointerUp={up} />
+        <canvas
+          ref={canvas}
+          onPointerCancel={up}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+        />
       </div>
       <div className="kit-tools">
         <span className="kit-hint">拖框的四邊／四角往內縮到罩住頭像；框鬆一點沒關係，盡量不要切到頭像外框</span>
         <label className="kit-flipopt" htmlFor="kit-editor-n" title="每個框裡的頭像數；0＝自動找">
           固定張數
-          <input className="kit-editor-n" id="kit-editor-n" max="10" min="0" onChange={(e) => setN(Math.max(0, Math.min(10, +e.target.value || 0)))} type="number" value={n} />
+          <input
+            className="kit-editor-n"
+            id="kit-editor-n"
+            max="10"
+            min="0"
+            onChange={(e) => setN(Math.max(0, Math.min(10, +e.target.value || 0)))}
+            type="number"
+            value={n}
+          />
           （0＝自動）
         </label>
         <label className="kit-flipopt" htmlFor="kit-editor-flip">
-          <input checked={flip} id="kit-editor-flip" onChange={(e) => setFlip(e.target.checked)} type="checkbox" />
+          <input
+            checked={flip}
+            id="kit-editor-flip"
+            onChange={(e) => setFlip(e.target.checked)}
+            type="checkbox"
+          />
           法則反轉（人物圖上下顛倒）
         </label>
         <button onClick={addFrame} type="button">加一個框</button>
@@ -131,7 +156,13 @@ export default function FrameEditor({
           清除
         </button>
         <button onClick={onCancel} type="button">取消</button>
-        <button className="kit-done" onClick={() => onDone(regions, flip, n)} type="button">完成並辨識</button>
+        <button
+          className="kit-done"
+          onClick={() => onDone(regions, flip, n)}
+          type="button"
+        >
+          完成並辨識
+        </button>
       </div>
     </div>,
     document.body,

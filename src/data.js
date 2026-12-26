@@ -6,7 +6,9 @@
 // The files keep their names across snapshots, so fetches revalidate (cache: 'no-cache'): unchanged
 // data costs a 304.
 const LOCAL_ROOT = new URL('kit-data/', document.baseURI).href;
-const ROOT = import.meta.env.VITE_KIT_DATA ? new URL(import.meta.env.VITE_KIT_DATA, document.baseURI).href : LOCAL_ROOT;
+const ROOT = import.meta.env.VITE_KIT_DATA
+  ? new URL(import.meta.env.VITE_KIT_DATA, document.baseURI).href
+  : LOCAL_ROOT;
 
 export const dataUrl = (file) => new URL(file, ROOT).href;
 

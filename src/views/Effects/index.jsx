@@ -43,11 +43,20 @@ function DataNote({ meta }) {
           <li>
             卡片資料與技能敘述來自
             {' '}
-            <a href="https://nekowiz.fandom.com/zh/" rel="noopener noreferrer" target="_blank">魔法使與黑貓維茲 中文 Wiki</a>
+            <a
+              href="https://nekowiz.fandom.com/zh/"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              魔法使與黑貓維茲 中文 Wiki
+            </a>
             ，依 CC BY-SA 授權使用。
           </li>
           <li>效果由規則從技能敘述自動解析，可能有錯；沒解析的技能不會出現在效果篩選結果，只有文字搜尋找得到。</li>
-          <li>{`資料時間是 wiki 資料快照的日期（${meta?.dataSha ?? '版本未知'}），資料建置於 ${meta?.builtAt ?? '（未知）'}。`}</li>
+          <li>
+            {`資料時間是 wiki 資料快照的日期（${meta?.dataSha ?? '版本未知'}），`}
+            {`資料建置於 ${meta?.builtAt ?? '（未知）'}。`}
+          </li>
           <li>{`解析有誤時，可以點效果旁的 ⚑ 或「回報」開啟回報表單；${REPORT_NOTE}`}</li>
         </ul>
       </details>
@@ -108,7 +117,8 @@ export default function Effects() {
       const top = Math.max(el.getBoundingClientRect().top, 8);
       // Near the end of the page the results stop and the footer comes up: end with the results so
       // the sticky panel isn't pushed up out of view.
-      const bottom = Math.min(window.innerHeight, el.parentElement.getBoundingClientRect().bottom) - 8;
+      const parentBottom = el.parentElement.getBoundingClientRect().bottom;
+      const bottom = Math.min(window.innerHeight, parentBottom) - 8;
       el.style.setProperty('--fx-panel-max', `${Math.max(bottom - top, 200)}px`);
     };
     const schedule = () => {
@@ -128,7 +138,8 @@ export default function Effects() {
     if (!view || !slotChanged.current) return;
     slotChanged.current = false;
     const pruned = pruneForSlot(params, view.used);
-    if (filterQuery(pruned, DEFAULTS).toString() !== filterQuery(params, DEFAULTS).toString()) write(pruned, cardId);
+    const qs = (p) => filterQuery(p, DEFAULTS).toString();
+    if (qs(pruned) !== qs(params)) write(pruned, cardId);
   }, [view, params, cardId, write]);
 
   const openCard = (id) => {
@@ -141,7 +152,10 @@ export default function Effects() {
   // The segment's conditions come along (蓄積, 連鎖…): its effects lean on them. Properties do not.
   const filterBy = (slot, kinds, conds) => {
     set({
-      slot, kinds, needConditions: conds, blockedConditions: params.blockedConditions.filter((t) => !conds.includes(t)),
+      slot,
+      kinds,
+      needConditions: conds,
+      blockedConditions: params.blockedConditions.filter((t) => !conds.includes(t)),
     });
     setFolded(true);
   };
@@ -176,15 +190,29 @@ export default function Effects() {
           />
         ) : null}
         <p aria-live="polite" className="kit-fx-summary">
-          {`符合 ${result.matched.length} 張${pendingNote}。搜尋範圍：有 ${SLOT_NAME[shown.params.slot]} 的卡片 ${result.withSlot} 張（篩選 ${shown.ms} ms）`}
+          {`符合 ${result.matched.length} 張${pendingNote}。`}
+          {`搜尋範圍：有 ${SLOT_NAME[shown.params.slot]} 的卡片 ${result.withSlot} 張（篩選 ${shown.ms} ms）`}
         </p>
         <DataNote meta={data.meta} />
         <div className="kit-fx-results">
-          <Results data={data} onOpen={openCard} query={rowQuery} result={result} slot={shown.params.slot} />
+          <Results
+            data={data}
+            onOpen={openCard}
+            query={rowQuery}
+            result={result}
+            slot={shown.params.slot}
+          />
           {result.pending.length > 0 && <Pending data={data} onOpen={openCard} result={result} />}
         </div>
         <div className="kit-fx-top">
-          <button aria-label="回到頂端" onClick={toTop} title="回到頂端" type="button"><Icon name="top" /></button>
+          <button
+            aria-label="回到頂端"
+            onClick={toTop}
+            title="回到頂端"
+            type="button"
+          >
+            <Icon name="top" />
+          </button>
         </div>
       </div>
       <aside ref={panel} aria-label="篩選條件" className={`kit-fx-panel${panelOpen ? ' open' : ''}`}>
@@ -198,7 +226,13 @@ export default function Effects() {
           used={shown.used}
         />
       </aside>
-      {panelOpen ? <div aria-hidden="true" className="kit-fx-backdrop" onClick={() => setPanelOpen(false)} /> : null}
+      {panelOpen ? (
+        <div
+          aria-hidden="true"
+          className="kit-fx-backdrop"
+          onClick={() => setPanelOpen(false)}
+        />
+      ) : null}
       <SpeedDial
         onFilters={() => setPanelOpen(true)}
         onReset={reset}

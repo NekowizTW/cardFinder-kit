@@ -13,6 +13,10 @@ const LINKS = [
 
 // cardFinder's side-menu layout (Pure.css "side-menu"), with the menu state and page title kept in
 // React instead of the inline script of cardFinder's index.html.
+const itemClass = (selected) => (
+  `pure-menu-item${selected ? ' pure-menu-selected menu-item-divided' : ''}`
+);
+
 export default function Layout({ tools }) {
   const [open, setOpen] = React.useState(false);
   const handle = useMatches().map((m) => m.handle).filter(Boolean).at(-1) ?? {};
@@ -46,8 +50,17 @@ export default function Layout({ tools }) {
           <a className="pure-menu-heading" href="http://nekowiztw.github.io/">NekowizTW</a>
           <ul className="pure-menu-list">
             {tools.map((t) => (
-              <li key={t.path} className={`pure-menu-item${pathname === t.path ? ' pure-menu-selected menu-item-divided' : ''}`}>
-                <Link className="pure-menu-link" onClick={() => setOpen(false)} to={t.path}>{t.title}</Link>
+              <li
+                key={t.path}
+                className={itemClass(pathname === t.path)}
+              >
+                <Link
+                  className="pure-menu-link"
+                  onClick={() => setOpen(false)}
+                  to={t.path}
+                >
+                  {t.title}
+                </Link>
               </li>
             ))}
             {LINKS.map((l) => (
@@ -62,7 +75,8 @@ export default function Layout({ tools }) {
           </ul>
         </div>
       </div>
-      {/* A tap on the page closes the menu on narrow screens; the menu button does the same for the keyboard. */}
+      {/* A tap on the page closes the menu on narrow screens; the menu button does the same for
+          the keyboard. */}
       <div id="main" onClick={() => open && setOpen(false)} role="presentation">
         <div className="header">
           <h1>

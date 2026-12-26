@@ -12,7 +12,10 @@ function statusText(r) {
   const {
     icons, binBytes, fetchMs, parseMs, built, digits,
   } = r.info;
-  return `頭像資料庫：${icons} 張最終型態頭像，${(binBytes / 1048576).toFixed(1)} MiB（下載 ${fetchMs} ms、解析 ${parseMs} ms），建立於 ${built.slice(0, 10)}；數字範本${digits ? '已載入' : '沒有（不讀數字）'}`;
+  const size = (binBytes / 1048576).toFixed(1);
+  const digitsNote = digits ? '已載入' : '沒有（不讀數字）';
+  return `頭像資料庫：${icons} 張最終型態頭像，${size} MiB（下載 ${fetchMs} ms、解析 ${parseMs} ms），`
+    + `建立於 ${built.slice(0, 10)}；數字範本${digitsNote}`;
 }
 
 export default function Screenshot() {
@@ -29,7 +32,9 @@ export default function Screenshot() {
   }, [layout]);
 
   const add = React.useCallback((files) => {
-    const list = images(files).map((file) => ({ key: `${Date.now()}-${Math.random()}`, file, ...opts.current }));
+    const list = images(files).map((file) => ({
+      key: `${Date.now()}-${Math.random()}`, file, ...opts.current,
+    }));
     if (list.length) setShots((s) => [...list.reverse(), ...s]);
   }, []);
 
@@ -68,10 +73,22 @@ export default function Screenshot() {
           }}
         />
         {shots.length > 0 && (
-          <button className="pure-button button-error button-small" onClick={() => setShots([])} type="button">全部移除</button>
+          <button
+            className="pure-button button-error button-small"
+            onClick={() => setShots([])}
+            type="button"
+          >
+            全部移除
+          </button>
         )}
         {samples.map((s) => (
-          <button key={s.file} className="pure-button button-small" onClick={() => loadSample(s)} title={s.note ?? ''} type="button">
+          <button
+            key={s.file}
+            className="pure-button button-small"
+            onClick={() => loadSample(s)}
+            title={s.note ?? ''}
+            type="button"
+          >
             範例：
             {s.label}
           </button>

@@ -58,16 +58,22 @@ function art(seed) {
 
 test('sampleBox averages areas exactly, also across pixel borders', () => {
   const img = blank(4, 4, 0);
-  for (let y = 0; y < 4; y += 1) for (let x = 0; x < 4; x += 1) img.data.set([x * 10, y * 10, 100, 255], 4 * (y * 4 + x));
+  for (let y = 0; y < 4; y += 1) {
+    for (let x = 0; x < 4; x += 1) img.data.set([x * 10, y * 10, 100, 255], 4 * (y * 4 + x));
+  }
   const v = sampleBox(integral(img), 0, 0, 4, [0, 0, 1, 1], 2, 2);
   assert.deepEqual(Array.from(v), [5, 5, 100, 25, 5, 100, 5, 25, 100, 25, 25, 100]);
-  const half = sampleBox(integral(img), 0.5, 0, 1, [0, 0, 1, 1], 1, 1); // half of pixel 0 and half of pixel 1
+  // half of pixel 0 and half of pixel 1
+  const half = sampleBox(integral(img), 0.5, 0, 1, [0, 0, 1, 1], 1, 1);
   assert.equal(half[0], 5);
 });
 
-test('cardFinder link: sure slots by id, unsure or missing slots as T0 so later cards keep their place, mana always written', () => {
+test('cardFinder link: sure slots by id, unsure or missing slots as T0 so later cards '
+  + 'keep their place, mana always written', () => {
   const members = [
-    { slot: 1, id: '13572', level: 'high' }, { slot: 2, id: '13258', level: 'low' }, { slot: 3, id: '802503', level: 'mid' },
+    { slot: 1, id: '13572', level: 'high' },
+    { slot: 2, id: '13258', level: 'low' },
+    { slot: 3, id: '802503', level: 'mid' },
     { slot: 5, id: '803244', level: 'manual' },
   ];
   assert.deepEqual(slotIds(members), ['13572', 0, '802503', 0, '803244']);
@@ -77,12 +83,14 @@ test('cardFinder link: sure slots by id, unsure or missing slots as T0 so later 
   assert.deepEqual(slotIds([]), []);
 });
 
-test('cardFinder link: a 6th card is the helper, written as H after the T slots only when sure', () => {
+test('cardFinder link: a 6th card is the helper, written as H after the T slots '
+  + 'only when sure', () => {
   const five = [1, 2, 3, 4, 5].map((slot) => ({ slot, id: String(100 + slot), level: 'high' }));
   const sure = [...five, { slot: 6, id: '802392', level: 'high' }];
   assert.equal(helperId(sure), '802392');
   assert.deepEqual(slotIds(sure), ['101', '102', '103', '104', '105']);
-  assert.equal(teamCode(slotIds(sure), helperId(sure)), 'T101M200T102M200T103M200T104M200T105M200H802392M200');
+  const expected = 'T101M200T102M200T103M200T104M200T105M200H802392M200';
+  assert.equal(teamCode(slotIds(sure), helperId(sure)), expected);
   const unsure = [...five, { slot: 6, id: '802392', level: 'low' }];
   assert.equal(helperId(unsure), null);
   assert.equal(teamCode(slotIds(unsure), helperId(unsure)).includes('H'), false);
@@ -90,15 +98,25 @@ test('cardFinder link: a 6th card is the helper, written as H after the T slots 
 });
 
 test('md5 and the Fandom URL scheme match V1', () => {
-  for (const s of ['', '15239.png', '測試.png', 'x'.repeat(57)]) assert.equal(md5(s), createHash('md5').update(s).digest('hex'));
-  assert.equal(wikiIconUrl('15239.png'), 'https://static.wikia.nocookie.net/nekowiz/images/d/d4/15239.png/revision/latest?path-prefix=zh');
+  for (const s of ['', '15239.png', '測試.png', 'x'.repeat(57)]) {
+    assert.equal(md5(s), createHash('md5').update(s).digest('hex'));
+  }
+  const url = 'https://static.wikia.nocookie.net/nekowiz/images/d/d4/15239.png'
+    + '/revision/latest?path-prefix=zh';
+  assert.equal(wikiIconUrl('15239.png'), url);
 });
 
 test('locate finds a row of touching icons and places boxes at the cell centres', () => {
   const img = blank(1080, 700);
   // card art has fine detail (luminance sd >= 35): smooth blobs plus a checker texture
-  const textured = (f) => (u, v) => f(u, v).map((c) => Math.max(0, Math.min(255, c + ((Math.floor(u * 12) + Math.floor(v * 12)) % 2 ? 60 : -60))));
-  for (let i = 0; i < 5; i += 1) fill(img, 143 + 156 * i - 5, 200 - 5, 155, 155, (u, v) => (u < 0.03 || v < 0.03 || u > 0.97 || v > 0.97 ? [230, 190, 60] : textured(art(i + 1))(u, v)));
+  const checker = (u, v) => ((Math.floor(u * 12) + Math.floor(v * 12)) % 2 ? 60 : -60);
+  const clamp = (c) => Math.max(0, Math.min(255, c));
+  const textured = (f) => (u, v) => f(u, v).map((c) => clamp(c + checker(u, v)));
+  const edge = (u, v) => u < 0.03 || v < 0.03 || u > 0.97 || v > 0.97;
+  for (let i = 0; i < 5; i += 1) {
+    const paint = (u, v) => (edge(u, v) ? [230, 190, 60] : textured(art(i + 1))(u, v));
+    fill(img, 143 + 156 * i - 5, 200 - 5, 155, 155, paint);
+  }
   const boxes = locate(prepare(img)).map((o) => o.box);
   assert.equal(boxes.length, 5);
   boxes.forEach(([x, y, s], i) => {
@@ -108,14 +126,18 @@ test('locate finds a row of touching icons and places boxes at the cell centres'
   });
 });
 
-test('team-edit stat panels give icon boxes; the beige COST boxes of clear-team screens do not', () => {
+test('team-edit stat panels give icon boxes; '
+  + 'the beige COST boxes of clear-team screens do not', () => {
   const s = 170;
   const pitch = 1.128 * s;
   const edit = blank(1000, 500, 60);
   for (let i = 0; i < 5; i += 1) {
     const cx = 20 + s / 2 + pitch * i;
     const pw = Math.round(0.93 * s);
-    fill(edit, Math.round(cx - pw / 2), Math.round(20 + 1.5 * s), pw, Math.round(0.59 * s), (u, v) => (u > 0.5 && u < 0.9 && (v * 3) % 1 > 0.3 && (v * 3) % 1 < 0.7 && (u * 20) % 1 < 0.5 ? [40, 160, 40] : [225, 228, 230]));
+    const digitInk = (u, v) => u > 0.5 && u < 0.9 && (v * 3) % 1 > 0.3 && (v * 3) % 1 < 0.7
+      && (u * 20) % 1 < 0.5;
+    const panel = (u, v) => (digitInk(u, v) ? [40, 160, 40] : [225, 228, 230]);
+    fill(edit, Math.round(cx - pw / 2), Math.round(20 + 1.5 * s), pw, Math.round(0.59 * s), panel);
   }
   const P = findPanels(prepare(edit));
   assert.equal(P.cards.length, 5);
@@ -127,7 +149,9 @@ test('team-edit stat panels give icon boxes; the beige COST boxes of clear-team 
     assert.ok(Math.abs(c.box[2] - s) < 5, `side ${c.box[2]}`);
   });
   const list = blank(1080, 400, 20); // 問答 | COST | 過關回合數
-  for (const [x, w] of [[375, 145], [530, 145], [688, 208]]) fill(list, x, 200, w, 65, () => [250, 240, 215]);
+  for (const [x, w] of [[375, 145], [530, 145], [688, 208]]) {
+    fill(list, x, 200, w, 65, () => [250, 240, 215]);
+  }
   assert.equal(findPanels(prepare(list)), null);
 });
 
@@ -136,7 +160,8 @@ test('classify: one column is a detail screen, rows of five are a clear-team lis
   const detail = classify([452, 679, 911, 1139, 1374].map((y) => box(103, y)));
   assert.equal(detail.screen, 'detail');
   assert.equal(detail.teams[0].length, 5);
-  const list = classify([559, 984].flatMap((y) => [0, 1, 2, 3, 4].map((i) => box(143 + 156 * i, y + (i % 2), 145))));
+  const listRow = (y) => [0, 1, 2, 3, 4].map((i) => box(143 + 156 * i, y + (i % 2), 145));
+  const list = classify([559, 984].flatMap(listRow));
   assert.equal(list.screen, 'list');
   assert.deepEqual(list.teams.map((t) => t.length), [5, 5]);
 });
@@ -152,7 +177,8 @@ test('identify picks the rendered icon from a small DB at another scale and offs
     fill(icon, 0, 0, 64, 64, art(100 + j));
     const grey = blank(64, 64);
     for (let i = 0; i < 64 * 64; i += 1) {
-      const g = Math.round(0.299 * icon.data[4 * i] + 0.587 * icon.data[4 * i + 1] + 0.114 * icon.data[4 * i + 2]);
+      const px = icon.data;
+      const g = Math.round(0.299 * px[4 * i] + 0.587 * px[4 * i + 1] + 0.114 * px[4 * i + 2]);
       grey.data.set([g, g, g, 255], 4 * i);
     }
     feats.push(iconFeatures(integral(icon), integral(grey), 64, opts));
@@ -166,13 +192,27 @@ test('identify picks the rendered icon from a small DB at another scale and offs
   const r = identifyBox(DB, prepare(shot), [124, 86, 146]); // box off by a few px and 3 % small
   assert.deepEqual(r.ids, ['1007']);
   assert.ok(r.ncc > 0.9, `ncc ${r.ncc}`);
-  assert.ok(Math.abs(r.refined[0] - 120) <= 3 && Math.abs(r.refined[1] - 90) <= 3 && Math.abs(r.refined[2] - 150) <= 4, `refined ${r.refined}`);
+  const [rx, ry, rs] = r.refined;
+  assert.ok(
+    Math.abs(rx - 120) <= 3 && Math.abs(ry - 90) <= 3 && Math.abs(rs - 150) <= 4,
+    `refined ${r.refined}`,
+  );
 });
 
-test('digit reader: templates from one line read a different number, also with touching glyphs', () => {
+test('digit reader: templates from one line read a different number, '
+  + 'also with touching glyphs', () => {
   // seven-segment glyphs, 14 x 24 px, drawn into an ink crop
   const SEG = {
-    0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg',
+    0: 'abcdef',
+    1: 'bc',
+    2: 'abdeg',
+    3: 'abcdg',
+    4: 'bcfg',
+    5: 'acdfg',
+    6: 'acdefg',
+    7: 'abc',
+    8: 'abcdefg',
+    9: 'abcdfg',
   };
   const crop = (text, gap) => {
     const w = 10 + text.length * (14 + gap) + 10;
@@ -193,7 +233,13 @@ test('digit reader: templates from one line read a different number, also with t
       const y = 8;
       for (const s of SEG[d]) {
         ({
-          a: () => put(x, y, 14, 3), b: () => put(x + 11, y, 3, 12), c: () => put(x + 11, y + 12, 3, 12), d: () => put(x, y + 21, 14, 3), e: () => put(x, y + 12, 3, 12), f: () => put(x, y, 3, 12), g: () => put(x, y + 11, 14, 3),
+          a: () => put(x, y, 14, 3),
+          b: () => put(x + 11, y, 3, 12),
+          c: () => put(x + 11, y + 12, 3, 12),
+          d: () => put(x, y + 21, 14, 3),
+          e: () => put(x, y + 12, 3, 12),
+          f: () => put(x, y, 3, 12),
+          g: () => put(x, y + 11, 14, 3),
         })[s]();
       }
     });
@@ -210,13 +256,15 @@ test('digit reader: templates from one line read a different number, also with t
   }
 });
 
-test('regionBoxes: a drawn row splits into square cells by its aspect ratio; n overrides; tall boxes become a column', () => {
+test('regionBoxes: a drawn row splits into square cells by its aspect ratio; '
+  + 'n overrides; tall boxes become a column', () => {
   const row = regionBoxes({
     x: 52, y: 884, w: 724, h: 142,
   });
   assert.equal(row.length, 5);
   assert.deepEqual(row[0], [56, 886, 138]);
-  assert.ok(row.every(([, y, s], i) => y === 886 && s === 138 && (i === 0 || row[i][0] - row[i - 1][0] > 140)));
+  const spaced = (i) => i === 0 || row[i][0] - row[i - 1][0] > 140;
+  assert.ok(row.every(([, y, s], i) => y === 886 && s === 138 && spaced(i)));
   assert.equal(regionBoxes({
     x: 0, y: 0, w: 724, h: 142, n: 4,
   }).length, 4);
@@ -227,7 +275,8 @@ test('regionBoxes: a drawn row splits into square cells by its aspect ratio; n o
   assert.ok(col.every(([x]) => x === col[0][0]));
 });
 
-test('crop frame: corners beat edges beat inside; edges shrink inward and stay inside the image; move is clamped', () => {
+test('crop frame: corners beat edges beat inside; '
+  + 'edges shrink inward and stay inside the image; move is clamped', () => {
   const r = {
     x: 100, y: 100, w: 400, h: 200,
   };
@@ -248,7 +297,12 @@ test('crop frame: corners beat edges beat inside; edges shrink inward and stay i
   assert.deepEqual(dragFrame(r, 'move', 900, 0, 1000, 1000), {
     x: 600, y: 100, w: 400, h: 200,
   });
-  const f = initialFrame([{ level: 'high', refined: [100, 900, 140] }, { level: 'high', refined: [640, 900, 140] }, { level: 'low', refined: [0, 0, 140] }], 828, 1792);
+  const icons = [
+    { level: 'high', refined: [100, 900, 140] },
+    { level: 'high', refined: [640, 900, 140] },
+    { level: 'low', refined: [0, 0, 140] },
+  ];
+  const f = initialFrame(icons, 828, 1792);
   assert.deepEqual(f, {
     x: 30, y: 830, w: 798, h: 280,
   }); // right edge clamped to the image width
@@ -258,7 +312,8 @@ test('crop frame: corners beat edges beat inside; edges shrink inward and stay i
 });
 
 // ---------- result view model ----------
-test('picks: index 0 keeps the identifier answer; a runner-up replaces the card and becomes manual', async () => {
+test('picks: index 0 keeps the identifier answer; '
+  + 'a runner-up replaces the card and becomes manual', async () => {
   const { pickedTeams, teamJson, candidates } = await import('./teams.mjs');
   const icon = (slot, level, ids, alt = []) => ({
     team: 1,

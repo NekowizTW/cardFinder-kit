@@ -19,7 +19,13 @@ export function ReportLink({
   meta, context, label = '⚑', title = '回報這裡的解析錯誤',
 }) {
   return (
-    <a className="kit-fx-report" href={reportUrl(meta, context)} rel="noopener noreferrer" target="_blank" title={`${title}（${REPORT_NOTE}）`}>
+    <a
+      className="kit-fx-report"
+      href={reportUrl(meta, context)}
+      rel="noopener noreferrer"
+      target="_blank"
+      title={`${title}（${REPORT_NOTE}）`}
+    >
       {label}
     </a>
   );
@@ -54,7 +60,9 @@ export function CrystalList({ list, unconfirmed, report = null }) {
   return (
     <details className="kit-fx-crystals">
       <summary>
-        {`可強化的結晶 ${list.length} 個${bonus ? `（★ 主屬性加成 ${bonus} 個）` : ''}${unconfirmed ? '・SS 最終進化，能否裝結晶未確認' : ''}`}
+        {`可強化的結晶 ${list.length} 個`}
+        {bonus ? `（★ 主屬性加成 ${bonus} 個）` : ''}
+        {unconfirmed ? '・SS 最終進化，能否裝結晶未確認' : ''}
       </summary>
       <ul>
         {list.map((c) => (

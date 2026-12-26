@@ -12,8 +12,15 @@ import {
   PROPERTIES,
 } from '../../effects/lib/filter.mjs';
 
-const SLOTS = [['as', 'AS'], ['as2', 'AS2（L 化後）'], ['ss', 'SS'], ['ss2', 'SS2（L 化後）'], ['exas', 'EXAS']];
+const SLOTS = [
+  ['as', 'AS'], ['as2', 'AS2（L 化後）'], ['ss', 'SS'], ['ss2', 'SS2（L 化後）'], ['exas', 'EXAS'],
+];
 const ELEMENTS = ['火', '水', '雷', '光', '闇'];
+const CRYSTAL_HINT = [
+  '結晶寫著「特殊技能「X」」或「答題技能「X」」、而 X 是這個技能的 wiki 類型時列出。',
+  '結晶只對裝備它的卡有效，只有 L（含 LtoL）卡有結晶空位；SS 最終進化的卡也列出，但標「未確認」。',
+  '★ 是這張卡的主屬性有額外加成的結晶。',
+].join('');
 const SCOPES = [['single', '單體'], ['all', '全體'], ['adjacent', '鄰近'], ['self', '自身']];
 // 問題類型 groups what GameWith calls パネルSS: changing question types, linking them, and giving them an
 // on-answer effect. The last is a property of the effect it grants, so its chip filters by that
@@ -27,7 +34,10 @@ function Chip({
   checked, onChange, children, count, zero = false, title,
 }) {
   return (
-    <label className={`kit-fx-chip${checked ? ' on' : ''}${zero && !checked ? ' zero' : ''}`} title={title}>
+    <label
+      className={`kit-fx-chip${checked ? ' on' : ''}${zero && !checked ? ' zero' : ''}`}
+      title={title}
+    >
       <input checked={checked} onChange={onChange} type="checkbox" />
       {children}
       {count !== undefined && <span className="n">{count}</span>}
@@ -56,7 +66,8 @@ function NumberField({
       value={text}
       onChange={(ev) => {
         setText(ev.target.value);
-        onChange(ev.target.value === '' || Number.isNaN(Number(ev.target.value)) ? null : Number(ev.target.value));
+        const v = ev.target.value;
+        onChange(v === '' || Number.isNaN(Number(v)) ? null : Number(v));
       }}
     />
   );
@@ -73,7 +84,10 @@ export default function FilterPanel({
   data, used, params: p, result, set, reset, onClose,
 }) {
   const { vocab } = data;
-  const categories = React.useMemo(() => [...kindsByCategory(data)].filter(([cat]) => cat !== '代價'), [data]);
+  const categories = React.useMemo(
+    () => [...kindsByCategory(data)].filter(([cat]) => cat !== '代價'),
+    [data],
+  );
   const condGroups = React.useMemo(() => [...conditionTypesByGroup(data)], [data]);
   const allConds = React.useMemo(() => condGroups.flatMap(([, types]) => types), [condGroups]);
   const costs = costKinds(data).filter((k) => used.kinds.has(k));
@@ -95,18 +109,42 @@ export default function FilterPanel({
             {SLOTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </label>
-        <button className="pure-button button-xsmall kit-fx-push" onClick={reset} type="button">清除篩選</button>
-        {onClose ? <button className="pure-button button-xsmall kit-fx-panel-close" onClick={onClose} type="button">收起</button> : null}
+        <button
+          className="pure-button button-xsmall kit-fx-push"
+          onClick={reset}
+          type="button"
+        >
+          清除篩選
+        </button>
+        {onClose ? (
+          <button
+            className="pure-button button-xsmall kit-fx-panel-close"
+            onClick={onClose}
+            type="button"
+          >
+            收起
+          </button>
+        ) : null}
       </div>
       <div className="kit-fx-row">
         <span>卡片屬性</span>
         <span className="kit-fx-chips">
           {ELEMENTS.map((el) => (
-            <Chip key={el} checked={p.cardElements.includes(el)} onChange={() => set({ cardElements: toggle(p.cardElements, el) })}>{el}</Chip>
+            <Chip
+              key={el}
+              checked={p.cardElements.includes(el)}
+              onChange={() => set({ cardElements: toggle(p.cardElements, el) })}
+            >
+              {el}
+            </Chip>
           ))}
         </span>
         <label title="勾選後，副屬性符合也算">
-          <input checked={p.withSub} onChange={(ev) => set({ withSub: ev.target.checked })} type="checkbox" />
+          <input
+            checked={p.withSub}
+            onChange={(ev) => set({ withSub: ev.target.checked })}
+            type="checkbox"
+          />
           {' 含副屬性'}
         </label>
       </div>
@@ -130,13 +168,23 @@ export default function FilterPanel({
               {shown.map((k) => {
                 const n = result?.kindCounts.get(k) ?? 0;
                 return (
-                  <Chip key={k} checked={p.kinds.includes(k)} count={result ? n : undefined} onChange={() => set({ kinds: toggle(p.kinds, k) })} zero={Boolean(result) && n === 0}>
+                  <Chip
+                    key={k}
+                    checked={p.kinds.includes(k)}
+                    count={result ? n : undefined}
+                    onChange={() => set({ kinds: toggle(p.kinds, k) })}
+                    zero={Boolean(result) && n === 0}
+                  >
                     {kindLabel(k)}
                   </Chip>
                 );
               })}
               {cat === QUESTION_CATEGORY && used.props.has(ON_ANSWER) && (
-                <Chip checked={p.props.includes(ON_ANSWER)} onChange={() => set({ props: toggle(p.props, ON_ANSWER) })} title="盤面技能：效果套在題目上，答對那題才有（和連結問題一起用可拿到多題）">
+                <Chip
+                  checked={p.props.includes(ON_ANSWER)}
+                  onChange={() => set({ props: toggle(p.props, ON_ANSWER) })}
+                  title="盤面技能：效果套在題目上，答對那題才有（和連結問題一起用可拿到多題）"
+                >
                   套上答題效果
                 </Chip>
               )}
@@ -150,7 +198,15 @@ export default function FilterPanel({
           <h2>排除代價</h2>
           <Hint>勾選的代價，技能只要有就排除（包括連鎖夠了才自動消耗的）。</Hint>
           <div className="kit-fx-chips">
-            {costs.map((k) => <Chip key={k} checked={p.blockedCosts.includes(k)} onChange={() => set({ blockedCosts: toggle(p.blockedCosts, k) })}>{k}</Chip>)}
+            {costs.map((k) => (
+              <Chip
+                key={k}
+                checked={p.blockedCosts.includes(k)}
+                onChange={() => set({ blockedCosts: toggle(p.blockedCosts, k) })}
+              >
+                {k}
+              </Chip>
+            ))}
           </div>
         </React.Fragment>
       ) : null}
@@ -192,18 +248,30 @@ export default function FilterPanel({
         <React.Fragment>
           <div className="kit-fx-row">
             <label>
-              <input checked={p.boostable} onChange={(ev) => set({ boostable: ev.target.checked })} type="checkbox" />
+              <input
+                checked={p.boostable}
+                onChange={(ev) => set({ boostable: ev.target.checked })}
+                type="checkbox"
+              />
               {' 只看有結晶可強化的技能'}
             </label>
           </div>
-          <Hint>結晶寫著「特殊技能「X」」或「答題技能「X」」、而 X 是這個技能的 wiki 類型時列出。結晶只對裝備它的卡有效，只有 L（含 LtoL）卡有結晶空位；SS 最終進化的卡也列出，但標「未確認」。★ 是這張卡的主屬性有額外加成的結晶。</Hint>
+          <Hint>{CRYSTAL_HINT}</Hint>
         </React.Fragment>
       )}
       {props.length > 0 && (
         <React.Fragment>
           <h3>必須具備的性質</h3>
           <div className="kit-fx-chips">
-            {props.map((prop) => <Chip key={prop} checked={p.props.includes(prop)} onChange={() => set({ props: toggle(p.props, prop) })}>{prop}</Chip>)}
+            {props.map((prop) => (
+              <Chip
+                key={prop}
+                checked={p.props.includes(prop)}
+                onChange={() => set({ props: toggle(p.props, prop) })}
+              >
+                {prop}
+              </Chip>
+            ))}
           </div>
           <Hint>性質要出現在選取的效果上；沒選效果時，任一效果有即可。</Hint>
         </React.Fragment>
@@ -218,7 +286,10 @@ export default function FilterPanel({
                 checked={p.needConditions.includes(t)}
                 onChange={() => set(p.needConditions.includes(t)
                   ? { needConditions: p.needConditions.filter((x) => x !== t) }
-                  : { needConditions: [...p.needConditions, t], blockedConditions: p.blockedConditions.filter((x) => x !== t) })}
+                  : {
+                    needConditions: [...p.needConditions, t],
+                    blockedConditions: p.blockedConditions.filter((x) => x !== t),
+                  })}
               >
                 {CONDITION_LABELS[t] ?? t}
               </Chip>
@@ -231,7 +302,15 @@ export default function FilterPanel({
         <React.Fragment>
           <h3>必須解除的敵方狀態</h3>
           <div className="kit-fx-chips">
-            {states.map((st) => <Chip key={st} checked={p.states.includes(st)} onChange={() => set({ states: toggle(p.states, st) })}>{st}</Chip>)}
+            {states.map((st) => (
+              <Chip
+                key={st}
+                checked={p.states.includes(st)}
+                onChange={() => set({ states: toggle(p.states, st) })}
+              >
+                {st}
+              </Chip>
+            ))}
           </div>
           <Hint>選了多個狀態時，技能要能全部解除。</Hint>
         </React.Fragment>
@@ -242,7 +321,14 @@ export default function FilterPanel({
             單位
             {' '}
             <select onChange={(ev) => set({ unit: ev.target.value })} value={result.unit}>
-              {[...result.unitCounts].sort((a, b) => b[1] - a[1]).map(([u, n]) => <option key={u} value={u}>{`${unitLabel(p.kinds, u)}（${n} 張）`}</option>)}
+              {[...result.unitCounts].sort((a, b) => b[1] - a[1]).map(([u, n]) => (
+                <option
+                  key={u}
+                  value={u}
+                >
+                  {`${unitLabel(p.kinds, u)}（${n} 張）`}
+                </option>
+              ))}
             </select>
           </label>
           <label>
@@ -254,21 +340,39 @@ export default function FilterPanel({
       ) : null}
       {result?.valueStats ? (
         <Hint>
-          {`目前結果的${unitLabel(p.kinds, result.valueStats.unit)}數值：最小 ${result.valueStats.min}、中位 ${result.valueStats.median}、最大 ${result.valueStats.max}（${result.valueStats.n} 張）`}
+          {`目前結果的${unitLabel(p.kinds, result.valueStats.unit)}數值：`}
+          {`最小 ${result.valueStats.min}、中位 ${result.valueStats.median}、最大 ${result.valueStats.max}`}
+          {`（${result.valueStats.n} 張）`}
         </Hint>
       ) : null}
 
       <h2>條件</h2>
       <Hint>取消勾選的條件會被排除。右側數字是目前結果中用到該條件的張數。</Hint>
       <div className="kit-fx-row">
-        <button className="pure-button button-xsmall" onClick={() => set({ blockedConditions: [] })} type="button">全部允許</button>
-        <button className="pure-button button-xsmall" onClick={() => set({ blockedConditions: allConds, needConditions: [] })} type="button">只要不需條件的</button>
+        <button
+          className="pure-button button-xsmall"
+          onClick={() => set({ blockedConditions: [] })}
+          type="button"
+        >
+          全部允許
+        </button>
+        <button
+          className="pure-button button-xsmall"
+          onClick={() => set({ blockedConditions: allConds, needConditions: [] })}
+          type="button"
+        >
+          只要不需條件的
+        </button>
       </div>
       <div className="kit-fx-row">
         <label>
           連鎖最多
           {' '}
-          <NumberField onChange={(chainMax) => set({ chainMax })} placeholder="不限" value={p.chainMax} />
+          <NumberField
+            onChange={(chainMax) => set({ chainMax })}
+            placeholder="不限"
+            value={p.chainMax}
+          />
         </label>
       </div>
       <div className="kit-fx-row">
@@ -296,7 +400,10 @@ export default function FilterPanel({
                     type="checkbox"
                     onChange={() => set(blocked.has(t)
                       ? { blockedConditions: p.blockedConditions.filter((x) => x !== t) }
-                      : { blockedConditions: [...p.blockedConditions, t], needConditions: p.needConditions.filter((x) => x !== t) })}
+                      : {
+                        blockedConditions: [...p.blockedConditions, t],
+                        needConditions: p.needConditions.filter((x) => x !== t),
+                      })}
                   />
                   {` ${CONDITION_LABELS[t] ?? t}`}
                 </span>

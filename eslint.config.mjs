@@ -84,7 +84,9 @@ export default defineConfig([
     // extension.
     name: 'kit/mjs-extension',
     rules: {
-      'import-x/extensions': ['error', 'ignorePackages', { js: 'never', jsx: 'never', mjs: 'always' }],
+      'import-x/extensions': [
+        'error', 'ignorePackages', { js: 'never', jsx: 'never', mjs: 'always' },
+      ],
     },
   },
   {
@@ -106,7 +108,10 @@ export default defineConfig([
     name: 'kit/image-code',
     files: ['src/screenshot/lib/**/*.mjs', 'src/screenshot/preview.js'],
     rules: {
-      'no-plusplus': 'off', 'no-bitwise': 'off', 'no-continue': 'off', 'no-param-reassign': ['error', { props: false }],
+      'no-plusplus': 'off',
+      'no-bitwise': 'off',
+      'no-continue': 'off',
+      'no-param-reassign': ['error', { props: false }],
     },
   },
 ]);

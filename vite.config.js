@@ -30,7 +30,9 @@ function localData(dataDir, samplesDir) {
       return;
     }
     const rel = decodeURIComponent(url.slice(PREFIX.length));
-    const [root, sub] = rel.startsWith(SAMPLES) ? [samplesDir, rel.slice(SAMPLES.length)] : [dataDir, rel];
+    const [root, sub] = rel.startsWith(SAMPLES)
+      ? [samplesDir, rel.slice(SAMPLES.length)]
+      : [dataDir, rel];
     const file = root && path.resolve(root, sub);
     if (!file || !file.startsWith(root + path.sep)) {
       res.statusCode = root ? 403 : 404;
@@ -43,7 +45,8 @@ function localData(dataDir, samplesDir) {
         res.end();
         return;
       }
-      res.setHeader('Content-Type', TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream');
+      const type = TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
+      res.setHeader('Content-Type', type);
       res.setHeader('Cache-Control', 'no-cache');
       res.end(body);
     });

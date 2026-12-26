@@ -24,7 +24,13 @@ function SkillCell({ data, row, hits }) {
   return (
     <React.Fragment>
       {row.mechanic ? <div className="kit-fx-hint">{`機制：${row.mechanic}`}</div> : null}
-      {row.trigger !== undefined && <div className="kit-fx-hint">{`發動條件：${row.trigger || '（wiki 未填）'}${duration}`}</div>}
+      {row.trigger !== undefined && (
+      <div
+        className="kit-fx-hint"
+      >
+        {`發動條件：${row.trigger || '（wiki 未填）'}${duration}`}
+      </div>
+      )}
       <SkillText hits={hits} info={row.info} />
       <CrystalList list={crystalsFor(data, row)} unconfirmed={row.crystalSlots === 'unconfirmed'} />
     </React.Fragment>
@@ -72,7 +78,14 @@ export default function Results({
                     // eslint-disable-next-line react/no-array-index-key
                     <EffChip key={i} e={e} hit={hitSet.has(e)} />
                   ))}
-                  {(row.hints ?? []).map((h) => <span key={h} className="kit-fx-badge">{HINT_LABEL[h] ?? h}</span>)}
+                  {(row.hints ?? []).map((h) => (
+                    <span
+                      key={h}
+                      className="kit-fx-badge"
+                    >
+                      {HINT_LABEL[h] ?? h}
+                    </span>
+                  ))}
                 </td>
                 <td data-label="敘述"><SkillCell data={data} hits={row.hits} row={row} /></td>
               </tr>
