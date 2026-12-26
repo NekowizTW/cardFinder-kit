@@ -1,14 +1,15 @@
 // Loads the split filter data as views need it (analysis/13-data-split.md) and keeps one data object.
 // onStatus([label…]) tells the page what is still loading (empty when done), so it can show a hint.
+// fetchInit goes to every fetch (the kit passes { cache: 'no-cache' }: its files keep their names across snapshots).
 import { fromCore, addSlot, addDetails, SLOT_COLUMNS } from './data-format.mjs';
 
 const SLOT_LABEL = { as: 'AS', as2: 'AS2', ss: 'SS', ss2: 'SS2', exas: 'EXAS' };
 
-export function createLoader(urls, onStatus = () => {}) {
+export function createLoader(urls, onStatus = () => {}, fetchInit = undefined) {
   let data;
   const pending = new Map();
   const active = new Set();
-  const fetchJson = (url) => fetch(url).then((r) => {
+  const fetchJson = (url) => fetch(url, fetchInit).then((r) => {
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r.json();
   });
