@@ -33,9 +33,12 @@ function NumberField({
   value, onChange, placeholder, step,
 }) {
   const [text, setText] = React.useState(value ?? '');
-  React.useEffect(() => {
+  // A new value from outside (reset, a link) replaces the text unless the text already means that value.
+  const [seen, setSeen] = React.useState(value);
+  if (value !== seen) {
+    setSeen(value);
     if (Number(text) !== value && !(text === '' && value === null)) setText(value ?? '');
-  }, [value]);
+  }
   return (
     <input
       type="number"

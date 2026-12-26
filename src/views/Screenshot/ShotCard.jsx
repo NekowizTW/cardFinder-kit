@@ -23,6 +23,8 @@ const NO_RESULT = { icons: [] }; // cancelled or failed: the editor still opens,
 // sat on the two battle samples (about 50–60 % of the height); it is only a starting point to drag.
 const battleStart = (W, H) => ({ x: Math.round(W * 0.02), y: Math.round(H * 0.42), w: Math.round(W * 0.96), h: Math.round(H * 0.26) });
 
+const NEED_FRAME = { needFrame: true };
+
 export default function ShotCard({
   file, layout, onRemove,
 }) {
@@ -31,7 +33,9 @@ export default function ShotCard({
   // n: 固定張數 per frame (0 = let the locator count); set in the frame editor, a battle party is 5 cards
   const [run, setRun] = React.useState({ regions: [], flip: false, n: battle ? 5 : 0 });
   // { busy: start ms, cancel } | { needFrame } | { cancelled } | { error } | { result }
-  const [out, setOut] = React.useState(battle ? { needFrame: true } : { busy: Date.now(), cancel: null });
+  const [jobState, setJobState] = React.useState(() => (battle ? NEED_FRAME : { busy: Date.now(), cancel: null }));
+  // a battle shot waits for a frame; no job runs until one is drawn
+  const out = battle && !run.regions.length ? NEED_FRAME : jobState;
   const [picks, setPicks] = React.useState({});
   const [editing, setEditing] = React.useState(false);
   const preview = React.useRef(null);
@@ -47,17 +51,19 @@ export default function ShotCard({
   }, [file]);
 
   React.useEffect(() => {
-    if (battle && !run.regions.length) { setOut({ needFrame: true }); return undefined; }
+    if (battle && !run.regions.length) return undefined;
     let live = true;
     // battle frames skip the locator (it finds wrong cells on battle screens, see README) and use the equal split
     const regions = run.regions.map((r) => ({ ...r, ...(run.n > 0 ? { n: run.n } : {}), ...(battle ? { split: true } : {}) }));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
     const job = call({ type: 'analyze', blob: file, flip: run.flip, ...msg });
-    setOut({ busy: Date.now(), cancel: job.cancel });
+    // The job starts here; its busy state and cancel handle belong to it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setJobState({ busy: Date.now(), cancel: job.cancel });
     job.promise.then((res) => {
       if (!live) return;
-      if (res.cancelled) setOut({ cancelled: true });
-      else setOut(res.error ? { error: res.error } : { result: res.result });
+      if (res.cancelled) setJobState({ cancelled: true });
+      else setJobState(res.error ? { error: res.error } : { result: res.result });
       setPicks({});
     });
     return () => { live = false; job.cancel(); }; // removed card or replaced run: stop its job

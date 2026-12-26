@@ -19,9 +19,10 @@ export default function Screenshot() {
   const [layout, setLayout] = React.useState('auto');
   const [shots, setShots] = React.useState([]); // newest first: { key, file, layout }
   const [over, setOver] = React.useState(false);
+  // eslint-disable-next-line react/hook-use-state -- the page's start time never changes
   const [loadStart] = React.useState(() => Date.now());
   const opts = React.useRef({ layout });
-  opts.current = { layout };
+  React.useEffect(() => { opts.current = { layout }; }, [layout]);
 
   const add = React.useCallback((files) => {
     const list = images(files).map((file) => ({ key: `${Date.now()}-${Math.random()}`, file, ...opts.current }));

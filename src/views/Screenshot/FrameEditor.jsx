@@ -24,7 +24,7 @@ export default function FrameEditor({
   const [drawing, setDrawing] = React.useState(null);
   const [flip, setFlip] = React.useState(initialFlip);
   const [n, setN] = React.useState(initialN);
-  const [, setSize] = React.useState(0);
+  const [scale, setScale] = React.useState(0); // canvas CSS scale: a new size redraws the canvas
   const canvas = React.useRef(null);
   const stage = React.useRef(null);
   const drag = React.useRef(null); // { mode, start, r0, index } | { draw: start }
@@ -34,7 +34,7 @@ export default function FrameEditor({
       const k = Math.min(stage.current.clientWidth / W, stage.current.clientHeight / H);
       canvas.current.style.width = `${Math.floor(W * k)}px`;
       canvas.current.style.height = `${Math.floor(H * k)}px`;
-      setSize(k);
+      setScale(k);
     };
     document.body.classList.add('kit-editing');
     window.addEventListener('resize', fit);
@@ -47,7 +47,7 @@ export default function FrameEditor({
 
   React.useEffect(() => {
     drawPreview(canvas.current, bmp, result, regions, drawing, active, 1200);
-  });
+  }, [bmp, result, regions, drawing, active, scale]);
 
   const pxPerCss = () => W / canvas.current.getBoundingClientRect().width;
   const toImg = (e) => {

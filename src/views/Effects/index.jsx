@@ -69,28 +69,33 @@ export default function Effects() {
   const slotChanged = React.useRef(false);
   const panel = React.useRef(null);
 
-  const write = (p, card) => {
+  const write = React.useCallback((p, card) => {
     const q = filterQuery(p, DEFAULTS);
     if (card) q.set('card', card);
     setSearch(q, { replace: true });
-  };
+  }, [setSearch]);
   const set = (patch) => {
     if (patch.slot && patch.slot !== params.slot) slotChanged.current = true;
     write({ ...params, ...patch }, cardId);
   };
 
   // Results while the needed part loads stay those of the last ready state, dimmed.
-  const last = React.useRef(null);
   const view = React.useMemo(() => {
     if (!ready) return null;
+    // The timing is only displayed (「篩選 N ms」), so a second render measuring again does no harm.
+    // eslint-disable-next-line react-hooks/purity
     const t0 = performance.now();
     const result = query(data, params);
+    // eslint-disable-next-line react-hooks/purity
+    const ms = (performance.now() - t0).toFixed(1);
     return {
-      result, ms: (performance.now() - t0).toFixed(1), used: slotVocab(data, params.slot), params,
+      result, ms, used: slotVocab(data, params.slot), params,
     };
-  }, [ready, data, parts, params]);
-  if (view) last.current = view;
-  const shown = view ?? last.current;
+  }, [ready, data, params]);
+  const [lastView, setLastView] = React.useState(null);
+  if (view && view !== lastView) setLastView(view);
+  const shown = view ?? lastView;
+  const hasShown = Boolean(shown);
 
   // The sticky panel starts below the header until the page scrolls; fit it to the window from where it is.
   React.useEffect(() => {
@@ -114,14 +119,14 @@ export default function Effects() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, [Boolean(shown)]);
+  }, [hasShown]);
 
   React.useEffect(() => {
     if (!view || !slotChanged.current) return;
     slotChanged.current = false;
     const pruned = pruneForSlot(params, view.used);
     if (filterQuery(pruned, DEFAULTS).toString() !== filterQuery(params, DEFAULTS).toString()) write(pruned, cardId);
-  }, [view]);
+  }, [view, params, cardId, write]);
 
   const openCard = (id) => {
     write(params, id);
