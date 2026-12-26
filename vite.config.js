@@ -3,12 +3,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, searchForWorkspaceRoot } from 'vite';
 
 // The icon DB, digit templates and samples are derived from Fandom wiki icons: they stay outside this repo
 // (WEBDEMO_DATA_DIR) and are served by the dev / preview server only, never copied into dist/.
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), process.env.WEBDEMO_DATA_DIR ?? 'webdemo-data');
 const PREFIX = '/webdemo-data/';
+// The effects filter data (wiki text, CC BY-SA) is written by cardFinderV2's tools/build-effects-filter-data.mjs.
+// It is imported with ?url, so the build copies it into dist/ under content-hashed names. EFFECTS_DATA_DIR overrides the folder.
+const EFFECTS_DATA = path.resolve(process.env.EFFECTS_DATA_DIR ?? path.join(DATA, '../../results/effects-filter'));
 const TYPES = {
   '.json': 'application/json; charset=utf-8', '.bin': 'application/octet-stream',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
@@ -38,4 +41,6 @@ export default defineConfig({
   base: './',
   plugins: [react(), localData()],
   worker: { format: 'es' },
+  resolve: { alias: { '@effects-data': EFFECTS_DATA } },
+  server: { fs: { allow: [searchForWorkspaceRoot(process.cwd()), EFFECTS_DATA] } },
 });

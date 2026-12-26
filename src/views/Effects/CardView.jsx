@@ -1,0 +1,83 @@
+import React from 'react';
+
+import { CARDFINDER_CARD } from '../../screenshot/lib/cardfinder.mjs';
+import { cardView } from '../../effects/lib/filter.mjs';
+import {
+  CardLink, CrystalList, EffChip, ReportLink,
+} from './EffChip';
+
+// cardFinder computes the first cooldown with the card's 潛能 (快速技能…) already applied; 0 means usable from the start.
+const cdText = (c) => (c[0] === c[1] ? `CD ${c[1]}` : `CD 初次 ${c[0] === 0 ? '開場可用' : c[0]}（含潛能）／之後 ${c[1]}`);
+
+// One card's skills (?card=<id>, the entry cardFinder links to). It stays above the results while the filters change.
+export default function CardView({
+  data, id, folded, onFold, onClose, onFilter, onOpen,
+}) {
+  const view = cardView(data, id);
+  if (!view) {
+    return (
+      <section className="kit-fx-card">
+        <button type="button" className="pure-button button-xsmall kit-fx-close" onClick={onClose}>關閉</button>
+        <p className="small">{`找不到卡片 ${id}。`}</p>
+      </section>
+    );
+  }
+  const { meta } = data;
+  let slotsNote = '';
+  if (view.crystalSlots === 'yes') slotsNote = '・有結晶空位';
+  else if (view.crystalSlots === 'unconfirmed') slotsNote = '・結晶空位未確認';
+  return (
+    <section className="kit-fx-card">
+      <button type="button" className="pure-button button-xsmall kit-fx-close" onClick={onClose}>關閉</button>
+      <details open={!folded} onToggle={(ev) => onFold(!ev.currentTarget.open)}>
+        <summary><h2>{view.name}</h2></summary>
+        <div className="kit-fx-meta">
+          {`${view.id}・${view.prop}${view.prop2 ? `／${view.prop2}` : ''}・${view.rank}${slotsNote}・`}
+          <a href={`${CARDFINDER_CARD}${encodeURIComponent(view.id)}`} target="_blank" rel="noopener noreferrer">在卡片搜尋器開啟</a>
+        </div>
+        {view.slots.map((s) => {
+          const kinds = [...new Set((s.effects ?? []).map((e) => e.k))];
+          const where = { card: view.id, slot: s.slot, hash: s.hash };
+          return (
+            <div key={s.slot} className="kit-fx-slot">
+              <h3>{`${s.label}${s.name ? `「${s.name}」` : ''}${s.mechanic ? `・${s.mechanic}` : ''}${s.cd ? `・${cdText(s.cd)}` : ''}`}</h3>
+              {s.trigger !== undefined && <div className="kit-fx-hint">{`發動條件：${s.trigger || '（wiki 未填）'}`}</div>}
+              <div>{s.info}</div>
+              <div>
+                {s.effects ? s.effects.map((e, i) => (
+                  <React.Fragment key={i}>
+                    <EffChip e={e} />
+                    <ReportLink meta={meta} context={{ at: 'chip', ...where, eff: i, kind: e.k }} title="回報這個效果解析錯了" />
+                  </React.Fragment>
+                )) : <span className="kit-fx-unparsed" title="這段敘述還沒拆成效果，篩選時不會用到它（只有文字搜尋找得到）">尚未解析該技能</span>}
+              </div>
+              <div className="kit-fx-actions">
+                {kinds.length > 0 && (
+                  <button type="button" className="pure-button button-xsmall" onClick={() => onFilter(s.slot, kinds)}>用這段的效果篩選</button>
+                )}
+                {s.effects && <ReportLink meta={meta} context={{ at: 'slot', ...where }} label="回報漏了效果" title="這段敘述有效果沒解析出來" />}
+                {s.sameText.length > 0 && (
+                  <details>
+                    <summary>{`同一段${s.label}的其他卡 ${s.sameText.length} 張`}</summary>
+                    {s.sameText.slice(0, 50).map((c, i) => (
+                      <React.Fragment key={c.id}>
+                        {i > 0 && '、'}
+                        <CardLink id={c.id} name={c.name} onOpen={onOpen} />
+                        {`（${c.id}・${c.prop}・${c.rank}）`}
+                      </React.Fragment>
+                    ))}
+                  </details>
+                )}
+              </div>
+              <CrystalList
+                list={s.crystals}
+                unconfirmed={view.crystalSlots === 'unconfirmed'}
+                report={<ReportLink meta={meta} context={{ at: 'crystal', ...where }} label="回報結晶資訊" title="結晶資訊錯了" />}
+              />
+            </div>
+          );
+        })}
+      </details>
+    </section>
+  );
+}

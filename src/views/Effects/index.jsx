@@ -1,0 +1,167 @@
+import React from 'react';
+
+import { useSearchParams } from 'react-router-dom';
+
+import Busy from '../../components/Busy';
+import { filterQuery, parseQuery } from '../../effects/format';
+import { defaultParams, query, slotVocab } from '../../effects/lib/filter.mjs';
+import { REPORT_NOTE } from '../../effects/lib/report.mjs';
+import useEffectsData from '../../effects/useEffectsData';
+import CardView from './CardView';
+import FilterPanel from './FilterPanel';
+import Results, { Pending } from './Results';
+import SpeedDial from './SpeedDial';
+
+import '../../assets/scss/effects.scss';
+
+const DEFAULTS = defaultParams();
+const SLOT_NAME = {
+  as: 'AS', as2: 'AS2', ss: 'SS', ss2: 'SS2', exas: 'EXAS',
+};
+
+// Options the new slot doesn't use would filter invisibly, so a slot change drops them.
+function pruneForSlot(p, used) {
+  return {
+    ...p,
+    kinds: p.kinds.filter((k) => used.kinds.has(k)),
+    props: p.props.filter((x) => used.props.has(x)),
+    states: p.states.filter((x) => used.states.has(x)),
+    blockedCosts: p.blockedCosts.filter((k) => used.kinds.has(k)),
+    boostable: p.slot === 'exas' ? false : p.boostable,
+  };
+}
+
+function DataNote({ meta }) {
+  return (
+    <div className="kit-fx-note">
+      {`資料：wiki ${meta?.dataDate ?? '（時間未知）'}・規則自動解析，未經人工審核・`}
+      <details>
+        <summary>關於</summary>
+        <ul>
+          <li>
+            卡片資料與技能敘述來自
+            {' '}
+            <a href="https://nekowiz.fandom.com/zh/" target="_blank" rel="noopener noreferrer">魔法使與黑貓維茲 中文 Wiki</a>
+            ，依 CC BY-SA 授權使用。
+          </li>
+          <li>效果由規則從技能敘述自動解析，可能有錯；沒解析的技能不會出現在效果篩選結果，只有文字搜尋找得到。</li>
+          <li>{`資料時間是 wiki 資料快照的日期（${meta?.dataSha ?? '版本未知'}），資料建置於 ${meta?.builtAt ?? '（未知）'}。`}</li>
+          <li>{`解析有誤時，可以點效果旁的 ⚑ 或「回報」開啟回報表單；${REPORT_NOTE}`}</li>
+        </ul>
+      </details>
+    </div>
+  );
+}
+
+// The effects filter from cardFinderV2/web. The filter lives in the URL (?slot=…&kinds=…), so links share it;
+// ?card=<id> opens a card above the results.
+export default function Effects() {
+  const [search, setSearch] = useSearchParams();
+  const params = React.useMemo(() => parseQuery(search, DEFAULTS), [search]);
+  const cardId = search.get('card');
+  const {
+    data, ready, parts, loading, error,
+  } = useEffectsData(params.slot, Boolean(cardId));
+  const [panelOpen, setPanelOpen] = React.useState(false);
+  const [folded, setFolded] = React.useState(false);
+  const slotChanged = React.useRef(false);
+
+  const write = (p, card) => {
+    const q = filterQuery(p, DEFAULTS);
+    if (card) q.set('card', card);
+    setSearch(q, { replace: true });
+  };
+  const set = (patch) => {
+    if (patch.slot && patch.slot !== params.slot) slotChanged.current = true;
+    write({ ...params, ...patch }, cardId);
+  };
+
+  // Results while the needed part loads stay those of the last ready state, dimmed.
+  const last = React.useRef(null);
+  const view = React.useMemo(() => {
+    if (!ready) return null;
+    const t0 = performance.now();
+    const result = query(data, params);
+    return {
+      result, ms: (performance.now() - t0).toFixed(1), used: slotVocab(data, params.slot), params,
+    };
+  }, [ready, data, parts, params]);
+  if (view) last.current = view;
+  const shown = view ?? last.current;
+
+  React.useEffect(() => {
+    if (!view || !slotChanged.current) return;
+    slotChanged.current = false;
+    const pruned = pruneForSlot(params, view.used);
+    if (filterQuery(pruned, DEFAULTS).toString() !== filterQuery(params, DEFAULTS).toString()) write(pruned, cardId);
+  }, [view]);
+
+  const openCard = (id) => {
+    write(params, id);
+    setFolded(false);
+    window.scrollTo(0, 0);
+  };
+  const reset = () => write({ ...DEFAULTS, slot: params.slot }, cardId);
+  const filterBy = (slot, kinds) => {
+    set({ slot, kinds });
+    setFolded(true);
+  };
+
+  if (error) return <p className="kit-fx-hint">{`資料載入失敗：${error.message}`}</p>;
+  if (!data || !shown) {
+    return <Busy>{loading.length ? `載入中：${loading.join('、')}…` : '載入中…'}</Busy>;
+  }
+
+  const { result } = shown;
+  const needle = params.text.trim();
+  const pendingNote = result.pending.length
+    ? `；另有 ${result.pending.length} 張${needle ? `含「${needle}」但` : ''}技能尚未解析，無法依效果篩選（列在下方）`
+    : '';
+  const rowQuery = filterQuery({ ...shown.params, unit: result.unit ?? '' }, DEFAULTS).toString();
+
+  return (
+    <div className={`kit-fx${view ? '' : ' busy'}`}>
+      <div className="kit-fx-main">
+        {loading.length > 0 && (
+          <div className="kit-fx-loading"><Busy>{`載入中：${loading.join('、')}…`}</Busy></div>
+        )}
+        {cardId && parts.has('card') && (
+          <CardView
+            data={data}
+            id={cardId}
+            folded={folded}
+            onFold={setFolded}
+            onClose={() => write(params, null)}
+            onFilter={filterBy}
+            onOpen={openCard}
+          />
+        )}
+        <p className="kit-fx-summary" aria-live="polite">
+          {`符合 ${result.matched.length} 張${pendingNote}。搜尋範圍：有 ${SLOT_NAME[shown.params.slot]} 的卡片 ${result.withSlot} 張（篩選 ${shown.ms} ms）`}
+        </p>
+        <DataNote meta={data.meta} />
+        <div className="kit-fx-results">
+          <Results data={data} result={result} query={rowQuery} slot={shown.params.slot} onOpen={openCard} />
+          {result.pending.length > 0 && <Pending data={data} result={result} onOpen={openCard} />}
+        </div>
+      </div>
+      <aside className={`kit-fx-panel${panelOpen ? ' open' : ''}`} aria-label="篩選條件">
+        <FilterPanel
+          data={data}
+          used={shown.used}
+          params={params}
+          result={view?.result ?? null}
+          set={set}
+          reset={reset}
+          onClose={() => setPanelOpen(false)}
+        />
+      </aside>
+      {panelOpen && <div className="kit-fx-backdrop" onClick={() => setPanelOpen(false)} aria-hidden="true" />}
+      <SpeedDial
+        onFilters={() => setPanelOpen(true)}
+        onReset={reset}
+        onTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      />
+    </div>
+  );
+}

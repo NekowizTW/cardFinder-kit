@@ -1,0 +1,218 @@
+// Effects filter. Wide screens: results on the left, the filter panel as a sticky right column (the kit menu
+// stays on the left). Narrow screens: the panel slides in from the right, opened from the speed dial.
+$accent: #0078e7;
+$muted: #777;
+$line: #ddd;
+$panel: 320px;
+$wide: 1024px;
+
+.kit-fx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) $panel;
+  gap: 16px;
+  align-items: start;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kit-fx-main { min-width: 0; }
+
+.kit-fx.busy .kit-fx-results { opacity: .45; transition: opacity .2s; }
+
+.kit-fx-panel {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+  border-left: 1px solid $line;
+  padding: 8px 4px 24px 14px;
+  background: #fafafa;
+
+  h2 { font-size: 14px; margin: 16px 0 6px; padding-top: 10px; border-top: 1px solid $line; }
+  h3 { font-size: 12px; color: $muted; margin: 8px 0 4px; font-weight: 600; }
+}
+
+.kit-fx-panel-close, .kit-fx-backdrop { display: none; }
+
+.kit-fx-narrow-only { display: none !important; }
+
+@media (max-width: $wide - 1px) {
+  .kit-fx { grid-template-columns: minmax(0, 1fr); }
+  .kit-fx-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    width: min(#{$panel + 40px}, 90vw);
+    max-height: none;
+    z-index: 1100;
+    box-shadow: -2px 0 12px rgba(0, 0, 0, .2);
+    transform: translateX(105%);
+    transition: transform .2s ease-out;
+    &.open { transform: none; }
+  }
+  .kit-fx-panel-close { display: inline-block; }
+  .kit-fx-backdrop { display: block; position: fixed; inset: 0; z-index: 1050; background: rgba(0, 0, 0, .3); }
+  .kit-fx-narrow-only { display: flex !important; }
+}
+
+.kit-fx-form {
+  select, input[type=number] { padding: 2px 4px; }
+  input[type=number] { width: 6em; }
+  input[type=search] { margin: 4px 0; }
+}
+
+.kit-fx-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+.kit-fx-push { margin-left: auto; }
+.kit-fx-hint { color: $muted; font-size: 12px; margin: 0 0 6px; }
+.kit-fx-meta { color: $muted; font-size: 12px; }
+
+.kit-fx-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.kit-fx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid $line;
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  background: #fff;
+  font-size: 13px;
+  input { margin: 0; }
+  &.on { border-color: $accent; background: rgba($accent, .12); }
+  &.zero { opacity: .4; }
+  .n { color: $muted; font-size: 12px; font-variant-numeric: tabular-nums; }
+}
+
+.kit-fx-cond {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px 0;
+  font-size: 13px;
+  .n { color: $muted; font-size: 12px; white-space: nowrap; }
+}
+
+.kit-fx-loading { position: sticky; top: 0; z-index: 2; background: #fafafa; padding: 4px 0 6px; font-size: 12px; color: $muted; }
+.kit-fx-summary { margin: 0 0 4px; }
+
+.kit-fx-note {
+  font-size: 12px;
+  color: $muted;
+  margin: 0 0 10px;
+  details { display: inline; }
+  details[open] { display: block; margin-top: 4px; }
+  summary { display: inline; cursor: pointer; color: $accent; }
+  ul { margin: 4px 0 0; padding-left: 1.2em; }
+}
+
+.kit-fx-table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 13px;
+  col.card { width: 9em; }
+  col.effs { width: 32%; }
+  td { overflow-wrap: anywhere; vertical-align: top; padding: 6px 8px; }
+  th { position: sticky; top: 0; background: #e0e0e0; font-size: 12px; padding: 6px 8px; }
+}
+
+.kit-fx-eff {
+  display: inline-block;
+  font-size: 12px;
+  padding: 0 6px;
+  margin: 1px 2px 1px 0;
+  border-radius: 4px;
+  background: #f3f3f3;
+  border: 1px solid $line;
+  cursor: help;
+  &.hit { border-color: $accent; box-shadow: inset 0 0 0 1px rgba($accent, .35); }
+  .c { color: $muted; }
+}
+
+.kit-fx-badge { font-size: 11px; padding: 0 5px; margin-left: 2px; border-radius: 4px; border: 1px solid currentColor; color: #c80; white-space: nowrap; }
+.kit-fx-unparsed { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 4px; background: #fde68a; color: #713f12; }
+.kit-fx-wiki-note { color: $muted; font-size: 12px; border-left: 2px solid $muted; padding-left: 6px; margin-top: 4px; }
+.kit-fx mark { background: rgba($accent, .22); color: inherit; border-radius: 2px; }
+
+.kit-fx-report { font-size: 11px; color: $muted; text-decoration: none; margin: 0 4px 0 2px; &:hover { color: #c80; } }
+.kit-fx-cardlink { color: inherit; font-weight: bold; }
+
+.kit-fx-crystals {
+  margin: 4px 0 0;
+  font-size: 12px;
+  summary { color: $muted; cursor: pointer; }
+  ul { margin: 2px 0 0; padding-left: 1.2em; }
+  .bonus { color: $accent; }
+}
+
+.kit-fx-pending { margin-top: 18px; summary { cursor: pointer; } }
+
+.kit-fx-card {
+  border: 1px solid $line;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  background: #fff;
+  h2 { margin: 0 0 4px; font-size: 16px; display: inline; }
+  > details > summary { cursor: pointer; margin-bottom: 4px; }
+}
+.kit-fx-close { float: right; }
+.kit-fx-slot {
+  border-top: 1px solid $line;
+  padding: 8px 0;
+  h3 { margin: 0 0 4px; font-size: 13px; }
+}
+.kit-fx-actions {
+  margin-top: 4px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  summary { cursor: pointer; }
+}
+
+// Speed dial: bottom right, above the page.
+.kit-fx-dial {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  ul { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  li { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+}
+.kit-fx-dial-label { background: rgba(17, 17, 17, .85); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.kit-fx-dial-main, .kit-fx-dial-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+.kit-fx-dial-main {
+  width: 52px;
+  height: 52px;
+  background: $accent;
+  color: #fff;
+  svg { transition: transform .2s; }
+}
+.kit-fx-dial.open .kit-fx-dial-main svg { transform: rotate(45deg); }
+.kit-fx-dial-action { width: 40px; height: 40px; background: #fff; color: #333; margin-right: 6px; }
+
+@media (max-width: 768px) {
+  .kit-fx-table {
+    colgroup, thead { display: none; }
+    tr { display: block; border-bottom: 1px solid $line; padding: 6px 0; }
+    td { display: block; border: 0; padding: 2px 4px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-fx-panel, .kit-fx-dial-main svg { transition: none; }
+}

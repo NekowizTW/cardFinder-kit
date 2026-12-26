@@ -2,6 +2,7 @@
 // A missing M means mana 0 there, so every slot writes M explicitly. An empty slot would shift later cards forward,
 // so an uncertain slot is written as T0: cardFinder's empty-slot syntax (since gh-pages 468ef85, 2026-12-26), which keeps the slot in place.
 export const CARDFINDER_TEAM = 'https://nekowiztw.github.io/cardFinder/#/team/';
+export const CARDFINDER_CARD = 'https://nekowiztw.github.io/cardFinder/#/card/';
 export const DEFAULT_MANA = 200;
 const SURE = new Set(['high', 'mid', 'manual']);
 

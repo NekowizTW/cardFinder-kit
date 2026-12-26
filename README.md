@@ -7,8 +7,9 @@
 | 頁面 | 內容 |
 |---|---|
 | 隊伍辨識（`#/`） | 從遊戲截圖辨識隊伍成員，輸出 JSON 與 cardFinder 隊伍頁面連結 |
+| 效果篩選（`#/effects`） | 依技能效果找卡（從 cardFinderV2 的 `web/` 搬來）；`?card=<卡號>` 顯示單張卡的技能 |
 
-**只在本機使用。** 圖示資料庫衍生自黑貓 wikia（Fandom）的圖片，放在 repo 外，只由開發伺服器提供，不會打包進 `dist/`，也不會發佈。
+**隊伍辨識只在本機使用。** 圖示資料庫衍生自黑貓 wikia（Fandom）的圖片，放在 repo 外，只由開發伺服器提供，不會打包進 `dist/`，也不會發佈。效果篩選的資料是 wiki 文字（CC BY-SA），會打包進 `dist/`。
 
 ## 執行
 
@@ -21,6 +22,7 @@ pnpm test       # node --test src/
 需要的本機資料（資料夾由 `WEBDEMO_DATA_DIR` 指定）：
 
 - `screenshot-team/`：`icons.bin`、`icons.json`、`digits.json`、`samples/`
+- `results/effects-filter/`：效果篩選的資料（`core.json`、`skills-*.json`、`card-details.json`），由 cardFinderV2 的 `node tools/build-effects-filter-data.mjs` 產生。建置時以 `?url` 匯入，檔名帶內容 hash，資料沒變就沿用瀏覽器快取。放在別處時設定 `EFFECTS_DATA_DIR=<資料夾>`。
 
 資料庫改放遠端時（例如 Cloudflare dev），建置前設定 `VITE_KIT_DATA=<資料夾網址>/`。該位置要提供 `icons.json`、`icons.bin`、`digits.json`，並允許本頁來源的 CORS。範例截圖是使用者自己的截圖，一律只從本機讀，不放遠端。
 
@@ -34,6 +36,9 @@ pnpm test       # node --test src/
 | `src/screenshot/worker.js` | Web Worker：載入資料庫、解碼截圖、執行辨識 |
 | `src/screenshot/teams.mjs` | 結果的檢視模型：候選卡、使用者選擇、輸出 JSON |
 | `src/views/Screenshot/` | 隊伍辨識頁面（React） |
+| `src/effects/lib/` | 效果篩選的邏輯（純 JS，從 cardFinderV2 `web/src/` 原樣搬來）：篩選、資料拆分格式、分段載入、回報表單連結 |
+| `src/effects/format.js`、`useEffectsData.js` | 效果標籤文字、網址參數；依畫面需要載入資料 |
+| `src/views/Effects/` | 效果篩選頁面（React） |
 
 ## 隊伍辨識
 
@@ -53,7 +58,19 @@ pnpm test       # node --test src/
 
 辨識方法、實驗與準確度紀錄在 `../cardFinderV2/prototype/screenshot-team/README.md`（原型）與 `../cardFinderV2/analysis/24-in-game-card-display-spec.md`。
 
+## 效果篩選
+
+從 cardFinderV2 的效果篩選頁（`web/`）搬來，篩選邏輯沒改；用法和已知限制見 `../cardFinderV2/web/README.md`。和原頁不同的地方：
+
+- 篩選條件放在右側欄（寬螢幕固定在結果右邊）；寬度不到 1024px 時收起，從右下角的浮動按鈕（speed dial）打開。浮動按鈕另有「清除篩選」「回到頂端」。
+- 網址是 kit 的格式：`#/effects?slot=ss&kinds=回復`，卡片頁 `#/effects?card=<卡號>`。cardFinder 目前連到 skill-parser-dev 的 `?card=<卡號>`，改連 kit 要另外改 cardFinder。
+- 狀態只放在網址參數，結果用 `useMemo` 從資料和條件算出來，不用 Redux／Zustand。資料（全部載入約 47 MB）留在 `useEffectsData.js` 的模組裡，不放進 React state。
+- 切換技能種類時，等該段資料載入後才拿掉新技能用不到的條件（效果、性質、解除狀態、代價；EXAS 取消「只看有結晶可強化的技能」）。載入期間顯示上一次的結果（變淡）。
+- 時代選單和每列的 hash 只在 `pnpm dev` 出現（抽查用）。
+
 ## 隱私與網路請求
+
+### 隊伍辨識
 
 截圖只在瀏覽器裡處理（Web Worker），不會送出去。頁面會發出的請求只有兩種：
 
@@ -61,6 +78,10 @@ pnpm test       # node --test src/
 |---|---|---|
 | 頭像資料庫（icons.json、icons.bin、digits.json） | 本機開發伺服器；設定 `VITE_KIT_DATA` 時是那個位置 | 只有「有人載入頁面」。整頁只下載一次，取消辨識重啟 worker 時直接把同一份資料交給新的 worker，所以載入後可以離線使用 |
 | wiki 頭像（結果表右邊那張） | Fandom 的圖片 CDN | 辨識出的卡號（圖片檔名）；不帶頁面網址（no-referrer），不帶截圖 |
+
+### 效果篩選
+
+只下載自己的資料檔（同一來源，每個檔案整頁只下載一次），不帶使用者輸入。點「⚑」或「回報」時才在新分頁開 Google 表單，網址帶著資料版本、卡號、技能段、效果編號與目前的篩選條件（預先填好，送不送由使用者決定）。
 
 樣式（Pure.css）跟著程式一起打包，不從 CDN 載入。
 
