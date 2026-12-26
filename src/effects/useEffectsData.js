@@ -7,7 +7,8 @@ import createLoader from './lib/loader.mjs';
 const file = (name) => dataUrl(`effects-filter/${name}.json`);
 const SLOTS = ['as', 'as2', 'ss', 'ss2', 'exas'];
 
-// One loader for the page's lifetime: each part downloads once, and the data object is filled in place.
+// One loader for the page's lifetime: each part downloads once, and the data object is filled in
+// place.
 let labels = [];
 const listeners = new Set();
 const loader = createLoader({
@@ -17,9 +18,9 @@ const loader = createLoader({
   listeners.forEach((l) => l());
 }, DATA_FETCH);
 
-// What the view needs: the skills of `slot`, plus every slot and the card details when a card is open.
-// ready says whether that has arrived. The loader fills one object in place; each landed part hands the view a
-// new shallow copy, so memos keyed on `data` recompute.
+// What the view needs: the skills of `slot`, plus every slot and the card details when a card is
+// open. ready says whether that has arrived. The loader fills one object in place; each landed part
+// hands the view a new shallow copy, so memos keyed on `data` recompute.
 export default function useEffectsData(slot, withCard) {
   const [data, setData] = React.useState(null);
   const [parts, setParts] = React.useState(() => new Set());

@@ -13,7 +13,8 @@ export function EffChip({ e, hit }) {
   );
 }
 
-// A link to the report form; context says where it was opened (cardFinderV2 analysis/14-report-form.md).
+// A link to the report form; context says where it was opened (cardFinderV2
+// analysis/14-report-form.md).
 export function ReportLink({
   meta, context, label = '⚑', title = '回報這裡的解析錯誤',
 }) {
@@ -28,14 +29,16 @@ export function ReportLink({
 // eslint-disable-next-line react/no-array-index-key
 const Pieces = ({ pieces }) => pieces.map((s, i) => (i % 2 ? <mark key={i}>{s}</mark> : s));
 
-// Skill text with the matched effects' source marked; the wiki editors' notes after "//" on their own lines.
+// Skill text with the matched effects' source marked; the wiki editors' notes after "//" on their
+// own lines.
 export function SkillText({ info, hits = [] }) {
   const { main, notes } = highlight(info, hits);
   return (
     <React.Fragment>
       <Pieces pieces={main} />
       {notes.map((n, i) => (
-        // eslint-disable-next-line react/no-array-index-key -- a fixed list from the data, never reordered
+        // a fixed list from the data, never reordered
+        // eslint-disable-next-line react/no-array-index-key
         <div key={i} className="kit-fx-wiki-note">
           wiki 補充：
           <Pieces pieces={n} />

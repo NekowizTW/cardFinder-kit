@@ -5,10 +5,11 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
-// In production the snapshot data comes from VITE_KIT_DATA (see README). In dev / preview, /kit-data/ serves the
-// same files from the data repo's build output (KIT_DATA_DIR, default ../cardfinder-kit-data/dist). Sample
-// screenshots are never part of that output: /kit-data/screenshot-team/samples/ is served only from
-// KIT_SAMPLES_DIR, set in the git-ignored .env.local. Nothing here is copied into dist/.
+// In production the snapshot data comes from VITE_KIT_DATA (see README). In dev / preview,
+// /kit-data/ serves the same files from the data repo's build output (KIT_DATA_DIR, default
+// ../cardfinder-kit-data/dist). Sample screenshots are never part of that output:
+// /kit-data/screenshot-team/samples/ is served only from KIT_SAMPLES_DIR, set in the git-ignored
+// .env.local. Nothing here is copied into dist/.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PREFIX = '/kit-data/';
 const SAMPLES = 'screenshot-team/samples/';

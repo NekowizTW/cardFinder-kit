@@ -1,6 +1,7 @@
 // Canvas drawing for the result preview and the frame editor.
-// regions: focus frames (image px); drag: a frame being drawn; active: index of the frame being edited (gets handles).
-// box: frame colour; text: label colour, lighter so it reads on the dark label plate
+// regions: focus frames (image px); drag: a frame being drawn; active: index of the frame being
+// edited (gets handles). box: frame colour; text: label colour, lighter so it reads on the dark
+// label plate
 const LEVEL_COLOR = {
   high: { box: '#1a8f3c', text: '#6fe09a' },
   mid: { box: '#d19a00', text: '#ffd24d' },
@@ -56,8 +57,8 @@ export function drawPreview(canvas, bmp, result, regions = [], drag = null, acti
     ctx.lineWidth = 2;
     ctx.strokeStyle = box;
     ctx.strokeRect(x, y, s, s);
-    // label "team-slot": near-opaque dark plate with a border in the box colour, so it reads on bright art and
-    // stays distinct from the translucent dark mask outside the focus frames
+    // label "team-slot": near-opaque dark plate with a border in the box colour, so it reads on
+    // bright art and stays distinct from the translucent dark mask outside the focus frames
     const label = `${o.team}-${o.slot}`;
     const pad = Math.round(size * 0.2);
     const w = ctx.measureText(label).width + pad * 2;

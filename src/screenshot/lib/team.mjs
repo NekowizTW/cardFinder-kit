@@ -1,9 +1,10 @@
-// Screenshot -> team(s): locate icons, decide the screen type, identify every icon, read the numbers.
-// Screens:
+// Screenshot -> team(s): locate icons, decide the screen type, identify every icon, read the
+// numbers. Screens:
 //   edit    team-edit (編組隊伍): stat panels under the cards -> HP / 攻擊 / COST per card
 //   detail  clear-team detail (通關隊伍詳情): one column of 5 icons -> HP / 攻擊 per card from the red bars
 //   list    clear-team list (通關隊伍一覽): rows of 5 icons, one team per row; no per-card numbers
-//   pages   owned-card list (fixed 5 x 3 grid; only when asked for, the auto locator also sees other UI)
+//   pages   owned-card list (fixed 5 x 3 grid; only when asked for, the auto locator also sees
+//           other UI)
 //   other   anything else: icons grouped by row
 import { readField } from './digits.mjs';
 import { identifyBox } from './identify.mjs';
@@ -47,8 +48,9 @@ export function classify(cells) {
 }
 
 // A user-drawn rectangle around a row (or column) of icons -> n square cells.
-// region: { x, y, w, h, n? } in full-image px. n defaults to the aspect ratio (a 5-icon row is ~5x as wide as tall).
-// The cell box is slightly smaller than the cell (users draw around the glow); identifyBox refines offset/scale.
+// region: { x, y, w, h, n? } in full-image px. n defaults to the aspect ratio (a 5-icon row is ~5x
+// as wide as tall). The cell box is slightly smaller than the cell (users draw around the glow);
+// identifyBox refines offset/scale.
 export function regionBoxes({
   x, y, w, h, n,
 }) {
@@ -65,8 +67,9 @@ export function regionBoxes({
   });
 }
 
-// Copy of the screenshot with everything outside the regions painted black (like a crop on a dark canvas):
-// the locator's foreground is "bright or saturated", so a black surround leaves only the boxed icons.
+// Copy of the screenshot with everything outside the regions painted black (like a crop on a dark
+// canvas): the locator's foreground is "bright or saturated", so a black surround leaves only the
+// boxed icons.
 export function maskOutside(image, regions) {
   const { w, h } = image;
   const data = new Uint8ClampedArray(w * h * 4);
@@ -81,13 +84,14 @@ export function maskOutside(image, regions) {
   return { w, h, data };
 }
 
-// Manual regions -> teams: locate inside each region on the masked copy. The equal split of regionBoxes is the
-// fallback when nothing is found, or when 固定張數 (r.n) is set and the locator found a different count, and the
-// only path when r.split is set (battle frames: the locator returns wrong cells there, sometimes exactly n of them).
-// Boxes are returned in working px of `img`.
+// Manual regions -> teams: locate inside each region on the masked copy. The equal split of
+// regionBoxes is the fallback when nothing is found, or when 固定張數 (r.n) is set and the locator
+// found a different count, and the only path when r.split is set (battle frames: the locator
+// returns wrong cells there, sometimes exactly n of them). Boxes are returned in working px of
+// `img`.
 function regionTeams(img, image, regions) {
-  // the mask keeps a margin around each frame, so icons the frame cuts into still reach the locator whole;
-  // only cells centred inside the frame itself count
+  // the mask keeps a margin around each frame, so icons the frame cuts into still reach the locator
+  // whole; only cells centred inside the frame itself count
   const pad = (r) => {
     const m = Math.min(r.w, r.h) * 0.2;
     return {
@@ -112,10 +116,11 @@ function regionTeams(img, image, regions) {
   return teams;
 }
 
-// 法則反轉 (rule reversal) in battle flips each party icon's art upside down while the frame stays: copy of the image
-// with the content of every located box flipped vertically. Measured on a battle screenshot (README): plain flip of the
-// locator boxes 5/5 correct; also restoring the unflipped top-left orb corner made it worse (cuts the art), so no orb fix.
-// boxes: [x, y, s] in full-image px; use the locator boxes (refined boxes were fitted to the unflipped image).
+// 法則反轉 (rule reversal) in battle flips each party icon's art upside down while the frame stays:
+// copy of the image with the content of every located box flipped vertically. Measured on a battle
+// screenshot (README): plain flip of the locator boxes 5/5 correct; also restoring the unflipped
+// top-left orb corner made it worse (cuts the art), so no orb fix. boxes: [x, y, s] in full-image
+// px; use the locator boxes (refined boxes were fitted to the unflipped image).
 export function flipBoxes(image, boxes) {
   const { w, h } = image;
   const data = new Uint8ClampedArray(image.data);
@@ -133,7 +138,8 @@ export function flipBoxes(image, boxes) {
 
 // image: { w, h, data } RGBA. Returns { screen, teams: [{ team, members: [...] }], icons, timing }.
 // flip: art is upside down (法則反轉): locate on the screenshot as is, identify on flipBoxes(...).
-// regions: optional user-drawn rectangles; the locator runs only inside them (see regionTeams); a fixed n forces the split.
+// regions: optional user-drawn rectangles; the locator runs only inside them (see regionTeams); a
+// fixed n forces the split.
 export function analyze(DB, digits, image, { layout = 'auto', regions = null, flip = false } = {}) {
   const t0 = performance.now();
   let img = prepare(image);
@@ -154,8 +160,9 @@ export function analyze(DB, digits, image, { layout = 'auto', regions = null, fl
       field = P.rows === 3 ? 'edit' : 'edit2';
       teams = [P.cards];
     } else {
-      // one work scale (follows the width). Trying 380 / 760 as well and keeping the scale with the most boxes
-      // was measured on other players' crops: many more false boxes, fewer correct cards (see README)
+      // one work scale (follows the width). Trying 380 / 760 as well and keeping the scale with the
+      // most boxes was measured on other players' crops: many more false boxes, fewer correct cards
+      // (see README)
       const c = classify(locate(img).filter((o) => o.kind === 'cell'));
       screen = c.screen;
       teams = c.teams;

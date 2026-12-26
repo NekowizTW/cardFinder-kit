@@ -10,9 +10,10 @@ const A = ({
   ids, helper, className, children,
 }) => <a className={className} href={teamUrl(ids, helper)} rel="noreferrer" target="_blank">{children}</a>;
 
-// "Open in cardFinder" for one team: sure slots (high / mid / picked by hand) by id, others as T0 (an empty slot in cardFinder
-// that keeps the later cards in place); each empty slot lists the identifier's candidates as links with that slot filled in.
-// A 6th card (quest screen) is the helper: added as H when sure, otherwise left out with its candidates listed.
+// "Open in cardFinder" for one team: sure slots (high / mid / picked by hand) by id, others as T0
+// (an empty slot in cardFinder that keeps the later cards in place); each empty slot lists the
+// identifier's candidates as links with that slot filled in. A 6th card (quest screen) is the
+// helper: added as H when sure, otherwise left out with its candidates listed.
 export default function CardFinderLinks({ result, team }) {
   const ids = slotIds(team.members);
   if (!ids.length) return null;

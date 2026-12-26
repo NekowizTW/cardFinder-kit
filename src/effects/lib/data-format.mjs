@@ -1,11 +1,13 @@
-// Split filter data, keyed by skill (analysis/13-data-split.md). The build writes the parts; the page loads
-// them as each view needs and puts them back into the one-object shape filter.mjs reads:
+// Split filter data, keyed by skill (analysis/13-data-split.md). The build writes the parts; the
+// page loads them as each view needs and puts them back into the one-object shape filter.mjs reads:
 //   { vocab, crystals, triggers, present, skills: { hash: skill }, cards: [row…] }
-//   card row: [id, name, prop, rank, as, as2, exas, exasTrigger, ss, ss2, finalEvolution, material, details]
+//   card row: [id, name, prop, rank, as, as2, exas, exasTrigger, ss, ss2, finalEvolution, material,
+//   details]
 // Parts:
-//   core          { vocab, crystals, triggers, present, cards: [[id, name, prop, rank, finalEvolution, material, prop2?]…] }
-//                 prop2 (sub element) is also in card-details; core carries it so the card element filter works
-//                 before the details load.
+//   core          { vocab, crystals, triggers, present,
+//                   cards: [[id, name, prop, rank, finalEvolution, material, prop2?]…] }
+//                 prop2 (sub element) is also in card-details; core carries it so the card element
+//                 filter works before the details load.
 //   skills-<slot> { hash: { …skill, c: [cardId…] } }   EXAS lists [cardId, triggerHash] pairs
 //   card-details  { cardId: details }                   sub element, skill names, SS cooldowns
 export const SLOT_COLUMNS = {
@@ -30,8 +32,8 @@ export function splitData(data) {
   return { core, slots, details };
 }
 
-// A data object with no skills yet; addSlot and addDetails fill it in place. Until the details load, a card's
-// details hold only its sub element.
+// A data object with no skills yet; addSlot and addDetails fill it in place. Until the details
+// load, a card's details hold only its sub element.
 export function fromCore(core) {
   const { cards, ...shared } = core;
   return {

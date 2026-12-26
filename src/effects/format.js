@@ -1,5 +1,5 @@
-// Text for the effect tags, condition names and highlights, ported from cardFinderV2/web/index.html.
-// Pure string helpers; the components only add markup.
+// Text for the effect tags, condition names and highlights, ported from
+// cardFinderV2/web/index.html. Pure string helpers; the components only add markup.
 import { CONDITION_LABELS } from './lib/filter.mjs';
 
 export const LIMIT = 200;
@@ -49,10 +49,11 @@ const UNIT_SUFFIX = {
 const ENEMY_SCOPE = { single: '單體', all: '全體', adjacent: '鄰近' };
 const TEAM_SCOPE = { single: '一名隊友', adjacent: '鄰近隊友' };
 
-// One effect as { label, conds }: label is kind, value, stacks, race and timing; conds the grey part after it.
+// One effect as { label, conds }: label is kind, value, stacks, race and timing; conds the grey
+// part after it.
 export function effText(e) {
-  // Stepped values are listed step by step in the value ("12%（累計次數≥20：21%）"). Other conditions get one
-  // label per type.
+  // Stepped values are listed step by step in the value ("12%（累計次數≥20：21%）"). Other conditions get
+  // one label per type.
   const byType = new Map();
   for (const c of e.c) {
     const name = condName(c);
@@ -80,7 +81,8 @@ export function effText(e) {
   if (e.rq) conds.push(`需付出${e.rq.k}${e.rq.n !== undefined ? ` ${e.rq.n}` : ''}`);
   if (e.p) conds.push(...e.p);
   if (growth) conds.push(growth);
-  // Who it hits: enemy scope always, and 自身 for the caster only; a team effect is the default and stays unlabelled.
+  // Who it hits: enemy scope always, and 自身 for the caster only; a team effect is the default and
+  // stays unlabelled.
   let who = '';
   if (e.side === 'enemy') who = ENEMY_SCOPE[e.scope] ?? '';
   else if (e.side === 'self') who = '自身';
@@ -98,7 +100,8 @@ export function effText(e) {
   return { label, conds: conds.join('、') };
 }
 
-// A text cut into [plain, marked, plain, …] pieces: the first place each hit's source text appears, longest first.
+// A text cut into [plain, marked, plain, …] pieces: the first place each hit's source text appears,
+// longest first.
 function markPieces(text, needles) {
   const ranges = [];
   for (const t of needles) {
@@ -116,15 +119,16 @@ function markPieces(text, needles) {
   return pieces;
 }
 
-// The skill text with the matched effects' source marked. What follows "//" is the wiki editors' note, not the
-// game text: { main, notes }, each a piece list for markPieces.
+// The skill text with the matched effects' source marked. What follows "//" is the wiki editors'
+// note, not the game text: { main, notes }, each a piece list for markPieces.
 export function highlight(info, hits) {
   const needles = [...new Set(hits.map((e) => e.t))].sort((a, b) => b.length - a.length);
   const [main, ...notes] = info.split('//');
   return { main: markPieces(main, needles), notes: notes.map((n) => markPieces(n, needles)) };
 }
 
-// The filter as a query string, only what differs from the defaults: the page URL, and what a row report records.
+// The filter as a query string, only what differs from the defaults: the page URL, and what a row
+// report records.
 export function filterQuery(p, defaults) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(p)) {

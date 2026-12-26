@@ -1,10 +1,11 @@
 // Card-icon identifier: port of an earlier offline identifier onto a compact database.
 // Differences from the original (which reads 64 px RGB + 128 px grey caches, about 250 MB):
 //  - coarse art feature 22x24 RGB stored as int8 (z-normalised x QSCALE);
-//  - grey refine uses a T x T template of the art centre only (the only template pixels the original NCC
-//    ever reads), compared with the same region of the screenshot area-sampled from the integral image, so one
-//    sample serves every candidate and any screenshot scale;
-//  - the RGB art evidence for look-alikes uses the coarse feature (same region, 22x24 instead of 26x28);
+//  - grey refine uses a T x T template of the art centre only (the only template pixels the
+//    original NCC ever reads), compared with the same region of the screenshot area-sampled from
+//    the integral image, so one sample serves every candidate and any screenshot scale;
+//  - the RGB art evidence for look-alikes uses the coarse feature (same region, 22x24 instead of
+//    26x28);
 //  - families, twins, frameless flags and per-attribute mean orbs are precomputed in icons.json.
 import {
   mad, mean,
@@ -30,8 +31,8 @@ const J6 = [[1, 0, 0], [1.05, 0, 0], [0.95, 0, 0], [1, 0.03, 0.03], [1, -0.03, -
 const JF = [[0.94, 0, 0], [0.88, 0, 0], [1, 0, 0], [0.94, 0.03, 0.03], [0.94, -0.03, -0.03]];
 
 // ---------- database ----------
-// Features of one wiki icon: ii64 = integral image of the 64 px RGB icon, iiGrey = integral image of a grey
-// version (any size, e.g. the 128 px grey cache; R = G = B) of side greySide.
+// Features of one wiki icon: ii64 = integral image of the 64 px RGB icon, iiGrey = integral image
+// of a grey version (any size, e.g. the 128 px grey cache; R = G = B) of side greySide.
 export function iconFeatures(ii64, iiGrey, greySide, { gw, gh, T }) {
   const z = znorm(sampleBox(ii64, 0, 0, 64, ART, gw, gh));
   const coarse = new Int8Array(z.length);
@@ -46,7 +47,8 @@ export function iconFeatures(ii64, iiGrey, greySide, { gw, gh, T }) {
   };
 }
 // Pack features into the icons.bin / icons.json pair read by loadDB.
-// cards[j] = [[id, name, prop, rank, cost, hp, atk], ...]; extra = { built, source, frameless, family, twins, propOrb }
+// cards[j] = [[id, name, prop, rank, cost, hp, atk], ...]; extra = { built, source, frameless,
+// family, twins, propOrb }
 export function packDB(feats, files, cards, { gw, gh, T }, extra = {}) {
   const n = feats.length;
   const D = gw * gh * 3;
@@ -268,9 +270,9 @@ function refine(DB, img, j, [x, y, s], { pad = 0.08, step = 0.0276, scales = [0.
 
 // ---------- identify one box ----------
 const orbOf = (img, [x, y, s]) => sampleBox(img.ii, x, y, s, ORB, 4, 4);
-// 無屬性 in battle turns frames and orbs grey while the art keeps its colour. Saturation (max-min)/max of each frame
-// side, median of the 4 (a corner ornament can colour one side): coloured frames on real clear-team screenshots
-// measured >= 0.17 (水 lowest), the grey 無屬性 frames <= 0.04.
+// 無屬性 in battle turns frames and orbs grey while the art keeps its colour. Saturation (max-min)/max
+// of each frame side, median of the 4 (a corner ornament can colour one side): coloured frames on
+// real clear-team screenshots measured >= 0.17 (水 lowest), the grey 無屬性 frames <= 0.04.
 const satOf = (r, g, b) => (Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(r, g, b, 1);
 const greyFrame = (f) => {
   const s = [0, 1, 2, 3].map((k) => satOf(f[k * 3], f[k * 3 + 1], f[k * 3 + 2])).sort((a, b) => a - b);
@@ -296,7 +298,8 @@ export function identifyBox(DB, img, box) {
   const first = ranked().find((c) => c.j !== top.j && !fam.has(c.j));
   let stage = 'fast';
   if (!(top.r >= 0.85 && (!first || top.r - first.r >= 0.1))) {
-    // 2. fallback: jittered coarse + wider refine of the top 8, and the frameless sweep at reduced scales
+    // 2. fallback: jittered coarse + wider refine of the top 8, and the frameless sweep at reduced
+    //    scales
     stage = 'fallback';
     dmin = coarseMin(DB, img, box, J6);
     for (const j of topK(dmin, 8)) add(j, refine(DB, img, j, box, { pad: 0.12, step: 0.0138, scales: [0.9, 0.94, 0.97, 1, 1.03] }));

@@ -37,7 +37,8 @@ export const GROUP_LABELS = {
 
 export const defaultParams = () => ({
   slot: 'as',
-  // The card's own element (主屬性); withSub also lets the sub element match. Not the effect target (element).
+  // The card's own element (主屬性); withSub also lets the sub element match. Not the effect target
+  // (element).
   cardElements: [],
   withSub: false,
   kinds: [],
@@ -55,11 +56,13 @@ export const defaultParams = () => ({
   blockedCosts: [],
   // Properties some selected-or-any effect must have (無視技能反彈, 爆擊, 永續…).
   props: [],
-  // Condition types some selected-or-any effect must have (任務中的累計或蓄積, 連鎖…): the skill leans on them.
+  // Condition types some selected-or-any effect must have (任務中的累計或蓄積, 連鎖…): the skill leans on
+  // them.
   needConditions: [],
   // Enemy states every one of which some usable 解除狀態 effect must remove (防禦, 阻隔傷害…).
   states: [],
-  // 'fewer': some selected-or-any effect is stronger with fewer equipped crystals; 'more': with more.
+  // 'fewer': some selected-or-any effect is stronger with fewer equipped crystals; 'more': with
+  // more.
   crystalTrend: '',
   // Only skills some equipment crystal raises (特殊技能「X」/答題技能「X」 naming the skill's type).
   boostable: false,
@@ -70,14 +73,16 @@ export const DISPEL = '解除狀態';
 // Compact effects carry cr: -1 when fewer equipped crystals make them stronger, 1 when more do.
 export const CRYSTAL_TREND = { fewer: -1, more: 1 };
 
-// Every state some dispel removes, most common first (computed by the build, so it holds before any slot loads).
+// Every state some dispel removes, most common first (computed by the build, so it holds before any
+// slot loads).
 export const dispelStates = (data) => data.present.states;
-// Costs: what a skill spends for a payoff (消耗資源) and pure drawbacks (代價). Excluding either drops the skill.
+// Costs: what a skill spends for a payoff (消耗資源) and pure drawbacks (代價). Excluding either drops
+// the skill.
 export const COST_CATEGORIES = ['消耗資源', '代價'];
 export const costKinds = (data) => Object.entries(data.vocab.kinds).filter(([, c]) => COST_CATEGORIES.includes(c)).map(([k]) => k);
 
-// cards: [id, name, prop, rank, asHash, as2Hash, exasHash, exasTriggerHash, ssHash, ss2Hash, finalEvolution, material]
-// material: 1 a material card (素材), 2 maybe one, 0 not.
+// cards: [id, name, prop, rank, asHash, as2Hash, exasHash, exasTriggerHash, ssHash, ss2Hash,
+// finalEvolution, material] material: 1 a material card (素材), 2 maybe one, 0 not.
 export const SLOT_INDEX = {
   as: 4, as2: 5, ss: 8, ss2: 9, exas: 6,
 };
@@ -85,7 +90,8 @@ export const SLOT_INDEX = {
 export const conditionTypesOf = (e) => [...e.c.map((c) => c.type), ...(e.tr ?? []).map((t) => t.w.type), ...(e.team ? [TEAM_TARGET] : [])];
 
 // A stepped value ("效果值：12，20次以上：21") gives the base below the first step and each step from its
-// count on. A step counts only when its condition is allowed and, for chain, within the chain limit.
+// count on. A step counts only when its condition is allowed and, for chain, within the chain
+// limit.
 const stepReachable = (t, blocked, chainMax) => !blocked.has(t.w.type)
   && !(chainMax !== null && t.w.type === 'chain' && (t.w.min ?? t.w.eq ?? 0) > chainMax);
 
@@ -96,7 +102,8 @@ export function reachValue(e, blocked = new Set(), chainMax = null) {
   return amounts.length ? Math.max(...amounts) : undefined;
 }
 
-// Whether the effect has the condition type, counting a step only while it is reachable under the filters.
+// Whether the effect has the condition type, counting a step only while it is reachable under the
+// filters.
 const hasCondition = (e, type, blocked, chainMax) => e.c.some((c) => c.type === type)
   || (type === TEAM_TARGET && Boolean(e.team))
   || Boolean(e.tr?.some((t) => t.w.type === type && stepReachable(t, blocked, chainMax)));
@@ -104,7 +111,8 @@ const hasCondition = (e, type, blocked, chainMax) => e.c.some((c) => c.type === 
 function conditionsPass(e, blocked, chainMax) {
   for (const c of e.c) if (blocked.has(c.type)) return false;
   if (e.team && blocked.has(TEAM_TARGET)) return false;
-  // Steps only: excluding their condition leaves the base; with no base and no step left, nothing is left.
+  // Steps only: excluding their condition leaves the base; with no base and no step left, nothing
+  // is left.
   if (e.tr && e.b === undefined && !e.tr.some((t) => stepReachable(t, blocked, chainMax))) return false;
   if (chainMax !== null) {
     for (const c of e.c) if (c.type === 'chain' && !c.scale && (c.min ?? c.eq ?? 0) > chainMax) return false;
@@ -132,7 +140,8 @@ export const isBreedBuff = (e, breed) => e.side !== 'enemy' && (e.br?.includes(b
 export const isBreedSpecial = (e, breed) => e.side === 'enemy'
   && (e.br?.includes(breed) || (e.nbr !== undefined && !e.nbr.includes(breed)));
 
-// The unit the value controls act on: the requested one, else the most common among the kind's effects.
+// The unit the value controls act on: the requested one, else the most common among the kind's
+// effects.
 function valueUnit(data, p, slotIndex) {
   if (!slotIndex) return { unit: null, unitCounts: new Map() };
   if (p.kinds.length !== 1) return { unit: null, unitCounts: new Map() };
@@ -147,9 +156,9 @@ function valueUnit(data, p, slotIndex) {
   return { unit: unitCounts.has(p.unit) ? p.unit : common, unitCounts };
 }
 
-// Which cards have crystal slots. Checked in game (player, 2026-11-28): L cards do (LtoL is an evolved L),
-// material cards (素材: evolution materials, money tokens, EXP fodder) do not. The player remembers SS cards at their final evolution having
-// them too, with no card to show it yet.
+// Which cards have crystal slots. Checked in game (player, 2026-11-28): L cards do (LtoL is an
+// evolved L), material cards (素材: evolution materials, money tokens, EXP fodder) do not. The player
+// remembers SS cards at their final evolution having them too, with no card to show it yet.
 export function crystalSlots(card) {
   const [, , , rank, as, , , , ss, , finalEvolution, material] = card;
   if ((!as && !ss) || material === 1) return 'no';
@@ -256,8 +265,8 @@ export function query(data, params) {
   };
 }
 
-// The crystals that raise a result row's skill. bonus: the card's main element gets the crystal's extra
-// value ("裝備此結晶之精靈的主屬性若為火屬性，則效果值上升600點").
+// The crystals that raise a result row's skill. bonus: the card's main element gets the crystal's
+// extra value ("裝備此結晶之精靈的主屬性若為火屬性，則效果值上升600點").
 export function crystalsFor(data, row) {
   if (row.crystalSlots === 'no') return [];
   return (row.crystalGroups ?? []).flatMap((group) => (data.crystals?.[group] ?? []).map((c) => ({
@@ -301,8 +310,9 @@ export function slotVocab(data, slot) {
   return used;
 }
 
-// One card's skills for the card view (linked from V1 as ?card=<id>): each slot's name, text, parsed
-// effects, SS mechanic and cooldown, EXAS trigger, the crystals that fit, and other cards with the same text.
+// One card's skills for the card view (linked from V1 as ?card=<id>): each slot's name, text,
+// parsed effects, SS mechanic and cooldown, EXAS trigger, the crystals that fit, and other cards
+// with the same text.
 const VIEW_SLOTS = [['as', 'AS', 4], ['ss', 'SS', 8], ['as2', 'AS2', 5], ['ss2', 'SS2', 9], ['exas', 'EXAS', 6]];
 export function cardView(data, id) {
   const card = data.cards.find((c) => c[0] === id);

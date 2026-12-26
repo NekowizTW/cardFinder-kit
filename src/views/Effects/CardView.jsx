@@ -7,10 +7,12 @@ import {
   CardLink, CrystalList, EffChip, ReportLink,
 } from './EffChip';
 
-// cardFinder computes the first cooldown with the card's 潛能 (快速技能…) already applied; 0 means usable from the start.
+// cardFinder computes the first cooldown with the card's 潛能 (快速技能…) already applied; 0 means usable
+// from the start.
 const cdText = (c) => (c[0] === c[1] ? `CD ${c[1]}` : `CD 初次 ${c[0] === 0 ? '開場可用' : c[0]}（含潛能）／之後 ${c[1]}`);
 
-// One card's skills (?card=<id>, the entry cardFinder links to). It stays above the results while the filters change.
+// One card's skills (?card=<id>, the entry cardFinder links to). It stays above the results while
+// the filters change.
 export default function CardView({
   data, id, folded, onFold, onClose, onFilter, onOpen,
 }) {
@@ -47,7 +49,8 @@ export default function CardView({
               <div>{s.info}</div>
               <div>
                 {s.effects ? s.effects.map((e, i) => (
-                  // eslint-disable-next-line react/no-array-index-key -- a fixed list from the data, never reordered
+                  // a fixed list from the data, never reordered
+                  // eslint-disable-next-line react/no-array-index-key
                   <React.Fragment key={i}>
                     <EffChip e={e} />
                     <ReportLink

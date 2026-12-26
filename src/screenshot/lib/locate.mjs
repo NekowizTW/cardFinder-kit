@@ -2,16 +2,18 @@
 // Icons are bright, saturated squares on a darker UI: binarise,
 // close holes, take connected components, split strips of touching icons into square cells.
 // Added for the browser demo:
-//  - the work scale follows the screenshot width (original: half of a 1080 px phone screenshot), so cropped
-//    or small screenshots from other players work without a multi-scale search;
-//  - team-edit cards (icon + crystal panel + stat panel form one tall component): the icon is the top square;
+//  - the work scale follows the screenshot width (original: half of a 1080 px phone screenshot), so
+//    cropped or small screenshots from other players work without a multi-scale search;
+//  - team-edit cards (icon + crystal panel + stat panel form one tall component): the icon is the
+//    top square;
 //  - the owned-card list (pages) has a fixed 5 x 3 grid.
 import { resampleRect } from './image.mjs';
 
 const THR = 70;
 const WORK_W = 540; // working width for a 1080 px phone screenshot (original locate-binary: half resolution)
 
-// Binary mask + components at work scale. Returns { w, h, k, rgb, m, comps } with k = original px per work px.
+// Binary mask + components at work scale. Returns { w, h, k, rgb, m, comps } with k = original px
+// per work px.
 export function components(img, workW = WORK_W) {
   const k = Math.max(1, img.w / workW);
   const w = Math.max(1, Math.round(img.w / k));
@@ -92,7 +94,8 @@ export function components(img, workW = WORK_W) {
   };
 }
 
-// Luminance standard deviation inside a work-scale box (icons have texture; buttons and panels are flat).
+// Luminance standard deviation inside a work-scale box (icons have texture; buttons and panels are
+// flat).
 function boxSd({ w, rgb }, bx, by, bs) {
   let s = 0;
   let s2 = 0;
@@ -110,8 +113,8 @@ function boxSd({ w, rgb }, bx, by, bs) {
   return n ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) : 0;
 }
 
-// Longest run of rows of component c whose mask covers >= 60 % of its width: { y0, h, outside } in work px, or
-// null; outside = mean coverage of the component's other rows.
+// Longest run of rows of component c whose mask covers >= 60 % of its width: { y0, h, outside } in
+// work px, or null; outside = mean coverage of the component's other rows.
 function mainBand(m, w, c) {
   const bw = c.x1 - c.x0 + 1;
   const fill = [];
@@ -135,7 +138,8 @@ function mainBand(m, w, c) {
   return { y0: c.y0 + best.i0, h: best.h, outside: rest.length ? rest.reduce((a, b) => a + b, 0) / rest.length : 0 };
 }
 
-// Boxes [x, y, s] in image px with a kind: 'cell' (square icons) or 'tall' (team-edit card: top square).
+// Boxes [x, y, s] in image px with a kind: 'cell' (square icons) or 'tall' (team-edit card: top
+// square).
 export function locate(img, { workW = WORK_W } = {}) {
   const C = components(img, workW);
   const { m, w, k } = C;
@@ -149,11 +153,12 @@ export function locate(img, { workW = WORK_W } = {}) {
     let bh = c.y1 - c.y0 + 1;
     if (Math.min(bw, bh) < lo * 0.8) continue;
     const fill = c.n / (bw * bh);
-    // a row whose blob is taller than its icons (the selected card's glow above, the 幫手 label below a helper):
-    // split by the main band, the longest run of rows filled across >= 60 % of the width, when that band is
-    // one icon tall. Measured on a 6-card quest team row: blob 131 px tall, band 85 px -> 6 cells, not 5.
-    // Only for strips of >= 2 icons whose rows outside the band are sparse (glow, label): an icon with a dark stripe
-    // through its art also has a band, but dense rows around it.
+    // a row whose blob is taller than its icons (the selected card's glow above, the 幫手 label below
+    // a helper): split by the main band, the longest run of rows filled across >= 60 % of the
+    // width, when that band is one icon tall. Measured on a 6-card quest team row: blob 131 px
+    // tall, band 85 px -> 6 cells, not 5. Only for strips of >= 2 icons whose rows outside the band
+    // are sparse (glow, label): an icon with a dark stripe through its art also has a band, but
+    // dense rows around it.
     const band = mainBand(m, w, c);
     const bandY0 = band && band.h >= lo && band.h <= hi && band.h < bh * 0.9 && bw >= band.h * 1.5 && band.outside < 0.35 ? band.y0 : null;
     if (bandY0 != null) bh = band.h;
@@ -173,7 +178,8 @@ export function locate(img, { workW = WORK_W } = {}) {
           }
         }
       }
-      // icons with a label stuck below/above (EX-AS tag): one row of q square cells, keep the fuller end
+      // icons with a label stuck below/above (EX-AS tag): one row of q square cells, keep the
+      // fuller end
       if (!grid) {
         for (let q = 1; q <= 6 && !grid; q++) {
           const cw = bw / q;
@@ -194,8 +200,8 @@ export function locate(img, { workW = WORK_W } = {}) {
     if (grid) {
       for (let j = 0; j < grid.r; j++) {
         for (let i = 0; i < grid.q; i++) {
-        // cell-centre placement: blobs include a ~5 px glow, so the icon is 0.93 x pitch in multi-cell strips
-        // and 0.965 x side for a single icon (offset/NOTES.md)
+        // cell-centre placement: blobs include a ~5 px glow, so the icon is 0.93 x pitch in
+        // multi-cell strips and 0.965 x side for a single icon (offset/NOTES.md)
           const multi = grid.q > 1 || grid.r > 1;
           const pitch = Math.min(grid.cw, grid.ch);
           const bs = Math.round(pitch * (multi ? 0.93 : 0.965));
@@ -209,7 +215,8 @@ export function locate(img, { workW = WORK_W } = {}) {
       }
       continue;
     }
-    // team-edit card: icon on top of the crystal and stat panels -> tall component, about 2-2.8 x its width
+    // team-edit card: icon on top of the crystal and stat panels -> tall component, about 2-2.8 x
+    // its width
     if (bw >= lo && bw <= hi * 1.3 && bh > bw * 1.75 && bh < bw * 3.2 && fill >= 0.55) {
       const bs = Math.round(bw * 0.965);
       const bx = Math.round(c.x0 + (bw - bs) / 2);
@@ -218,7 +225,8 @@ export function locate(img, { workW = WORK_W } = {}) {
       out.push({ kind: 'tall', box: [bx * k, by * k, bs * k], card: [c.x0 * k, c.y0 * k, bw * k, bh * k] });
     }
   }
-  // one screen normally uses one icon size: keep the dominant size; tall cards win when there are >= 3 of them
+  // one screen normally uses one icon size: keep the dominant size; tall cards win when there are
+  // >= 3 of them
   const tall = out.filter((o) => o.kind === 'tall');
   const pool = tall.length >= 3 ? tall : out.filter((o) => o.kind === 'cell');
   const sizes = pool.map((o) => o.box[2]);
@@ -232,7 +240,8 @@ export function locate(img, { workW = WORK_W } = {}) {
     .sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
 }
 
-// Owned-card list page (1080 x 2160 layout): fixed 5 x 3 grid, empty cells (flat) dropped; slots stay 1..15.
+// Owned-card list page (1080 x 2160 layout): fixed 5 x 3 grid, empty cells (flat) dropped; slots
+// stay 1..15.
 export function pageBoxes(img) {
   const k = img.w / 1080;
   const out = [];
@@ -255,8 +264,9 @@ export function pageBoxes(img) {
 }
 
 // Team-edit stat panels: light grey rectangles (HP / 攻擊 / COST) below each card, side by side.
-// Returns the largest row of similar panels as icon boxes: the icon is centred above the panel, its side is
-// card pitch / 1.128 and its top 1.5 sides above the panel (measured on 28 team-edit screenshots).
+// Returns the largest row of similar panels as icon boxes: the icon is centred above the panel, its
+// side is card pitch / 1.128 and its top 1.5 sides above the panel (measured on 28 team-edit
+// screenshots).
 export function findPanels(img, workW = WORK_W) {
   const k = Math.max(1, img.w / workW);
   const w = Math.max(1, Math.round(img.w / k));
@@ -333,9 +343,10 @@ export function findPanels(img, workW = WORK_W) {
     const bh = y1 - y0 + 1;
     if (bw > 20 && bh > 12 && bw / bh > 1.1 && bw / bh < 3 && n / (bw * bh) > 0.75) panels.push([x0 * k, y0 * k, bw * k, bh * k]);
   }
-  // rows: same top (within 10 % of the width) and width (within 12 %); the biggest row with >= 3 panels whose
-  // width is 0.76-0.9 x the pitch (team-edit: 0.82-0.84) wins. The beige 問答 / COST boxes of the clear-team
-  // screens also form light rows, but only 2 alike and almost touching (0.94 x pitch).
+  // rows: same top (within 10 % of the width) and width (within 12 %); the biggest row with >= 3
+  // panels whose width is 0.76-0.9 x the pitch (team-edit: 0.82-0.84) wins. The beige 問答 / COST
+  // boxes of the clear-team screens also form light rows, but only 2 alike and almost touching
+  // (0.94 x pitch).
   const med = (a) => {
     const b = [...a].sort((x, y) => x - y);
     return b[b.length >> 1];
@@ -353,8 +364,8 @@ export function findPanels(img, workW = WORK_W) {
   const top = med(best.map((p) => p[1]));
   const ph = med(best.map((p) => p[3]));
   const pitch = Math.min(...best.slice(1).map((p, i) => p[0] - best[i][0]));
-  // side from the card pitch (1.118-1.134 x side) when two cards are adjacent; the panel width (0.92-0.94 x side)
-  // is less stable (a panel can merge with a light frame)
+  // side from the card pitch (1.118-1.134 x side) when two cards are adjacent; the panel width
+  // (0.92-0.94 x side) is less stable (a panel can merge with a light frame)
   const s = pitch < 1.5 * width ? pitch / 1.128 : width / 0.93;
   const x0 = best[0][0] + best[0][2] / 2;
   return {

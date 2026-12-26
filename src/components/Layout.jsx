@@ -11,8 +11,8 @@ const LINKS = [
   { label: '黑貓wikia', href: 'https://nekowiz.fandom.com/zh' },
 ];
 
-// cardFinder's side-menu layout (Pure.css "side-menu"), with the menu state and page title kept in React
-// instead of the inline script of cardFinder's index.html.
+// cardFinder's side-menu layout (Pure.css "side-menu"), with the menu state and page title kept in
+// React instead of the inline script of cardFinder's index.html.
 export default function Layout({ tools }) {
   const [open, setOpen] = React.useState(false);
   const handle = useMatches().map((m) => m.handle).filter(Boolean).at(-1) ?? {};
@@ -20,7 +20,8 @@ export default function Layout({ tools }) {
   const { pathname } = useLocation();
   const active = open ? ' active' : '';
 
-  // Tab title: {功能}-cardFinder-kit-NekowizTW, the same pattern as cardFinder ({功能}-cardFinder-NekowizTW).
+  // Tab title: {功能}-cardFinder-kit-NekowizTW, the same pattern as cardFinder
+  // ({功能}-cardFinder-NekowizTW).
   React.useEffect(() => {
     document.title = [title, 'cardFinder-kit', 'NekowizTW'].filter(Boolean).join('-');
   }, [title]);

@@ -1,11 +1,13 @@
-// Crop-frame geometry for the manual focus boxes (pure; image px). Mobile-style editing: a frame with
-// draggable edges and corners, shrunk inward from a generous start, instead of drawing a box from scratch.
+// Crop-frame geometry for the manual focus boxes (pure; image px). Mobile-style editing: a frame
+// with draggable edges and corners, shrunk inward from a generous start, instead of drawing a box
+// from scratch.
 
 const EDGES = {
   n: [0, 1, 0, 0], s: [0, 0, 0, 1], w: [1, 0, 0, 0], e: [0, 0, 1, 0],
 }; // [left, top, right, bottom]
 
-// Which part of frame r is under point p? tol = touch radius in image px. Corners win over edges, edges over inside.
+// Which part of frame r is under point p? tol = touch radius in image px. Corners win over edges,
+// edges over inside.
 export function hitTest(r, [px, py], tol) {
   const L = r.x;
   const T = r.y;
@@ -25,7 +27,8 @@ export function hitTest(r, [px, py], tol) {
   return px > L && px < R && py > T && py < B ? 'move' : null;
 }
 
-// Frame after dragging `mode` by (dx, dy) from the frame r0 at drag start; clamped to the image, never thinner than min.
+// Frame after dragging `mode` by (dx, dy) from the frame r0 at drag start; clamped to the image,
+// never thinner than min.
 export function dragFrame(r0, mode, dx, dy, W, H, min = 24) {
   let L = r0.x;
   let T = r0.y;
@@ -48,8 +51,8 @@ export function dragFrame(r0, mode, dx, dy, W, H, min = 24) {
   };
 }
 
-// Starting frame: around the confident icons (padded by half an icon) if there are any, else the whole image inset 3%.
-// icons: [{ level, refined: [x, y, s] }] in image px.
+// Starting frame: around the confident icons (padded by half an icon) if there are any, else the
+// whole image inset 3%. icons: [{ level, refined: [x, y, s] }] in image px.
 export function initialFrame(icons, W, H) {
   const good = icons.filter((o) => o.level === 'high');
   if (!good.length) {

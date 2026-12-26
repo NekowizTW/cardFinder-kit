@@ -1,7 +1,8 @@
-// Web Worker: parses the icon DB the page hands over, decodes screenshots and runs the recogniser
-// (lib/team.mjs). The first message of every worker is { type: 'load', meta, bin, digits, fetchMs } (or
-// { type: 'load', error }); jobs wait for it. The page downloads the DB once and gives each new worker (after a
-// cancel restarts it) the same data, so a restart needs no network.
+// Web Worker: parses the icon DB the page hands over, decodes screenshots and runs the
+// recogniser (lib/team.mjs). The first message of every worker is { type: 'load', meta, bin,
+// digits, fetchMs } (or { type: 'load', error }); jobs wait for it. The page downloads the DB once
+// and gives each new worker (after a cancel restarts it) the same data, so a restart needs no
+// network.
 import { loadDB } from './lib/identify.mjs';
 import { analyze } from './lib/team.mjs';
 

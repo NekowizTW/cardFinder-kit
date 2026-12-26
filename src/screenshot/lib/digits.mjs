@@ -1,17 +1,19 @@
 // Template digit reader (template matching proved more reliable
-// than OCR on other players' screenshots). Every crop is resampled so that digits are about 30 px high; text
-// lines come from the row profile of the ink mask, glyphs from a DP partition of the line into n pieces, each
-// classified by NCC against per-digit mean templates (16 x 24, loaded from digits.json).
+// than OCR on other players' screenshots). Every crop is resampled so that digits are about 30 px
+// high; text lines come from the row profile of the ink mask, glyphs from a DP partition of the
+// line into n pieces, each classified by NCC against per-digit mean templates (16 x 24, loaded
+// from digits.json).
 //
 // Fonts / screens:
-//   edit   team-edit stat panel: HP, 攻擊, COST under each icon (green / dark digits on a light panel)
+//   edit   team-edit stat panel: HP, 攻擊, COST under each icon (green / dark digits on a
+//          light panel)
 //   detail clear-team detail: white HP and 攻擊 digits on the dark red bar right of each icon
 //   box    beige COST / 過關回合數 boxes (list and detail), dark digits
 const GW = 16;
 const GH = 24;
 
-// Region of one number group relative to its icon box [x, y, s] (fractions of s) and the work scale k = S0 / s.
-// lines: expected text lines (edit: HP, 攻擊, COST). counts: digit counts tried per line.
+// Region of one number group relative to its icon box [x, y, s] (fractions of s) and the work scale
+// k = S0 / s. lines: expected text lines (edit: HP, 攻擊, COST). counts: digit counts tried per line.
 export const FIELDS = {
   edit: {
     font: 'edit', ink: 'dark', S0: 300, rect: [0.42, 1.5, 0.53, 0.58], keys: ['hp', 'atk', 'cost'], counts: [[4, 5], [4, 5], [2, 3]],
@@ -109,7 +111,8 @@ export function inkCrop(img, box, field) {
   };
 }
 
-// Remove mask components touching the left/right edge, specks and tall shapes (panel frame, neighbouring art)
+// Remove mask components touching the left/right edge, specks and tall shapes (panel frame,
+// neighbouring art)
 function dropEdge(C) {
   const { w, h, mask } = C;
   const lab = new Int32Array(w * h).fill(-1);
@@ -234,8 +237,9 @@ function classify(T, C, g, lineH) {
   }
   return best;
 }
-// Read one line as exactly n glyphs for each n in counts: DP partition of the ink extent into n pieces
-// (0.25..1.25 line heights wide), each trimmed to its ink and classified; cuts through ink are penalised.
+// Read one line as exactly n glyphs for each n in counts: DP partition of the ink extent into n
+// pieces (0.25..1.25 line heights wide), each trimmed to its ink and classified; cuts through ink
+// are penalised.
 export function readNumber(T, C, band, counts) {
   const { col } = runs(C, band);
   const lineH = band[1] - band[0] + 1;
@@ -248,8 +252,8 @@ export function readNumber(T, C, band, counts) {
   const minW = Math.round(0.25 * lineH);
   const maxW = Math.round(1.25 * lineH);
   const cache = new Map();
-  // first ink column at or after x / at or before x, so a piece is trimmed in O(1); pieces are cached by their
-  // trimmed ink extent (many cut pairs trim to the same glyph)
+  // first ink column at or after x / at or before x, so a piece is trimmed in O(1); pieces are
+  // cached by their trimmed ink extent (many cut pairs trim to the same glyph)
   const nextInk = new Int32Array(col.length + 1).fill(col.length);
   const prevInk = new Int32Array(col.length).fill(-1);
   for (let x = col.length - 1; x >= 0; x--) nextInk[x] = col[x] ? x : nextInk[x + 1];
@@ -321,9 +325,10 @@ export function readNumber(T, C, band, counts) {
     res.sort((a, b) => b.mean - a.mean);
     return res.length ? { ...res[0], alt: res.slice(1).map((r) => ({ n: r.n, text: r.text, mean: +r.mean.toFixed(3) })) } : empty;
   };
-  // cuts only where the column has little ink or a local ink minimum (touching glyphs in blurry screenshots);
-  // a cut through the dense middle of a glyph rarely wins and skipping those makes the DP several times faster.
-  // If no partition exists with these cuts, every column is allowed (the original search).
+  // cuts only where the column has little ink or a local ink minimum (touching glyphs in blurry
+  // screenshots); a cut through the dense middle of a glyph rarely wins and skipping those makes
+  // the DP several times faster. If no partition exists with these cuts, every column is allowed
+  // (the original search).
   const cutOK = new Uint8Array(W).fill(1);
   const c = (e) => col[xa + e - 1] ?? 0;
   for (let e = 1; e < W - 1; e++) cutOK[e] = c(e) <= 0.45 * lineH || (c(e) <= c(e - 1) && c(e) <= c(e + 1)) ? 1 : 0;

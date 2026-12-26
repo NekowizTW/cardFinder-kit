@@ -13,7 +13,8 @@ import FilterPanel from './FilterPanel';
 import Results, { Pending } from './Results';
 import SpeedDial, { Icon } from './SpeedDial';
 
-// The era filter is cardFinderV2's spot-check tool and stays there: not offered, not read from the URL.
+// The era filter is cardFinderV2's spot-check tool and stays there: not offered, not read from the
+// URL.
 const { era, ...DEFAULTS } = defaultParams();
 const SLOT_NAME = {
   as: 'AS', as2: 'AS2', ss: 'SS', ss2: 'SS2', exas: 'EXAS',
@@ -54,8 +55,8 @@ function DataNote({ meta }) {
   );
 }
 
-// The effects filter from cardFinderV2/web. The filter lives in the URL (?slot=…&kinds=…), so links share it;
-// ?card=<id> opens a card above the results.
+// The effects filter from cardFinderV2/web. The filter lives in the URL (?slot=…&kinds=…), so links
+// share it; ?card=<id> opens a card above the results.
 export default function Effects() {
   const [search, setSearch] = useSearchParams();
   const params = React.useMemo(() => parseQuery(search, DEFAULTS), [search]);
@@ -96,7 +97,8 @@ export default function Effects() {
   const shown = view ?? lastView;
   const hasShown = Boolean(shown);
 
-  // The sticky panel starts below the header until the page scrolls; fit it to the window from where it is.
+  // The sticky panel starts below the header until the page scrolls; fit it to the window from
+  // where it is.
   React.useEffect(() => {
     const el = panel.current;
     if (!el) return undefined;
@@ -104,8 +106,8 @@ export default function Effects() {
     const fit = () => {
       frame = 0;
       const top = Math.max(el.getBoundingClientRect().top, 8);
-      // Near the end of the page the results stop and the footer comes up: end with the results so the
-      // sticky panel isn't pushed up out of view.
+      // Near the end of the page the results stop and the footer comes up: end with the results so
+      // the sticky panel isn't pushed up out of view.
       const bottom = Math.min(window.innerHeight, el.parentElement.getBoundingClientRect().bottom) - 8;
       el.style.setProperty('--fx-panel-max', `${Math.max(bottom - top, 200)}px`);
     };

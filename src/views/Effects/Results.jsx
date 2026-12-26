@@ -68,7 +68,8 @@ export default function Results({
                 </td>
                 <td data-label="效果">
                   {row.effects.map((e, i) => (
-                    // eslint-disable-next-line react/no-array-index-key -- a fixed list from the data, never reordered
+                    // a fixed list from the data, never reordered
+                    // eslint-disable-next-line react/no-array-index-key
                     <EffChip key={i} e={e} hit={hitSet.has(e)} />
                   ))}
                   {(row.hints ?? []).map((h) => <span key={h} className="kit-fx-badge">{HINT_LABEL[h] ?? h}</span>)}

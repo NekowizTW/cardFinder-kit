@@ -16,8 +16,9 @@ export function Icon({ name }) {
   );
 }
 
-// Floating button at the bottom right of narrow screens, where the filter panel is folded away; opening it
-// shows the actions above it. Wide screens show the panel and a plain back-to-top button instead.
+// Floating button at the bottom right of narrow screens, where the filter panel is folded away;
+// opening it shows the actions above it. Wide screens show the panel and a plain back-to-top button
+// instead.
 export default function SpeedDial({ onFilters, onReset, onTop }) {
   const [open, setOpen] = React.useState(false);
   const actions = [

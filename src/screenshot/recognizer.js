@@ -1,8 +1,9 @@
-// One shared Web Worker for the whole page. Jobs run one at a time in submission order, queued here (not in the
-// worker), so a job can be cancelled: a waiting job is dropped; the running one is stopped by restarting the worker.
-// The icon DB is downloaded once, here, and each new worker gets a copy of the same data (no network on restart,
-// so the page keeps working offline once loaded).
-// call(msg) -> { promise, cancel }; the promise resolves with the worker's reply, or { cancelled: true }.
+// One shared Web Worker for the whole page. Jobs run one at a time in submission order, queued here
+// (not in the worker), so a job can be cancelled: a waiting job is dropped; the running one is
+// stopped by restarting the worker. The icon DB is downloaded once, here, and each new worker gets
+// a copy of the same data (no network on restart, so the page keeps working offline once loaded).
+// call(msg) -> { promise, cancel }; the promise resolves with the worker's reply, or { cancelled:
+// true }.
 
 import { DATA_FETCH, dataUrl, localDataUrl } from '../data';
 

@@ -5,15 +5,16 @@ export const pickKey = (team, slot) => `${team}-${slot}`;
 
 export const iconAt = (result, team, slot) => result.icons.find((o) => o.team === team && o.slot === slot);
 
-// Candidate 0 is the identifier's answer (for level 'none' its unconfident best guess, name unknown), then the
-// runner-ups. Every candidate: { ids, name, icon, ncc }.
+// Candidate 0 is the identifier's answer (for level 'none' its unconfident best guess, name
+// unknown), then the runner-ups. Every candidate: { ids, name, icon, ncc }.
 export function candidates(o) {
   return [{
     ids: o.ids.length ? o.ids : o.guess ?? [], name: o.cards[0]?.name ?? null, icon: o.icon, ncc: o.ncc,
   }, ...o.alt];
 }
 
-// Teams with each member's card replaced by the picked candidate; a picked runner-up gets level 'manual'.
+// Teams with each member's card replaced by the picked candidate; a picked runner-up gets level
+// 'manual'.
 export function pickedTeams(result, picks) {
   return result.teams.map((t) => ({
     ...t,

@@ -9,10 +9,11 @@ const rect = (a, b) => ({
   x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]),
 });
 
-// Full-screen focus-frame editor (mobile-style crop): the screenshot is fitted to the screen, the page cannot scroll
-// underneath, and the handles stay on screen. 「加一個框」 starts a frame around the confident icons (or the whole
-// image); drag edges / corners inward, drag inside to move. A mouse can also drag on empty space to draw a frame;
-// touch cannot (fat-finger slips). Touch radius ~28 CSS px.
+// Full-screen focus-frame editor (mobile-style crop): the screenshot is fitted to the screen, the
+// page cannot scroll underneath, and the handles stay on screen. 「加一個框」 starts a frame around the
+// confident icons (or the whole image); drag edges / corners inward, drag inside to move. A mouse
+// can also drag on empty space to draw a frame; touch cannot (fat-finger slips). Touch radius ~28
+// CSS px.
 export default function FrameEditor({
   bmp, result, regions: initial, start = null, flip: initialFlip, n: initialN, onCancel, onDone,
 }) {

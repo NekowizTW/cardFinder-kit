@@ -34,7 +34,8 @@ const fill = (img, x0, y0, w, h, f) => {
     }
   }
 };
-// smooth random "card art": a few colour blobs, defined on [0,1)^2 so it renders identically at any size
+// smooth random "card art": a few colour blobs, defined on [0,1)^2 so it renders identically at any
+// size
 function art(seed) {
   let s = seed * 9301 + 49297;
   const rnd = () => {

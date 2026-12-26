@@ -12,15 +12,16 @@ const SCREEN = {
   edit: '編組隊伍', detail: '通關隊伍詳情', list: '通關隊伍一覽', pages: '持有卡列表', other: '其他（依列分組）', manual: '手動框選',
 };
 
-// One screenshot: preview with the found icons, manual focus frames, result tables, cardFinder links and JSON.
-// run = { regions, flip }: the options of the analysis on screen; changing it re-runs the worker.
-// While a run is busy every control that changes the analysis is locked; only 取消 (and 移除) work. After 取消 the
-// card unlocks so the screenshot can be framed again.
+// One screenshot: preview with the found icons, manual focus frames, result tables, cardFinder
+// links and JSON. run = { regions, flip }: the options of the analysis on screen; changing it
+// re-runs the worker. While a run is busy every control that changes the analysis is locked; only
+// 取消 (and 移除) work. After 取消 the card unlocks so the screenshot can be framed again.
 const NO_RESULT = { icons: [] }; // cancelled or failed: the editor still opens, starting from a whole-image frame
 
-// 戰鬥畫面 has no automatic location (the locator takes enemy cards and background art for icons, see README): the
-// card waits for a frame. The editor starts from a full-width band over the middle of the screen, where the party row
-// sat on the two battle samples (about 50–60 % of the height); it is only a starting point to drag.
+// 戰鬥畫面 has no automatic location (the locator takes enemy cards and background art for icons, see
+// README): the card waits for a frame. The editor starts from a full-width band over the middle of
+// the screen, where the party row sat on the two battle samples (about 50–60 % of the height); it
+// is only a starting point to drag.
 const battleStart = (W, H) => ({
   x: Math.round(W * 0.02), y: Math.round(H * 0.42), w: Math.round(W * 0.96), h: Math.round(H * 0.26),
 });
@@ -32,7 +33,8 @@ export default function ShotCard({
 }) {
   const [bmp, setBmp] = React.useState(null);
   const battle = layout === 'battle';
-  // n: 固定張數 per frame (0 = let the locator count); set in the frame editor, a battle party is 5 cards
+  // n: 固定張數 per frame (0 = let the locator count); set in the frame editor, a battle party is 5
+  // cards
   const [run, setRun] = React.useState({ regions: [], flip: false, n: battle ? 5 : 0 });
   // { busy: start ms, cancel } | { needFrame } | { cancelled } | { error } | { result }
   const [jobState, setJobState] = React.useState(() => (battle ? NEED_FRAME : { busy: Date.now(), cancel: null }));
@@ -59,7 +61,8 @@ export default function ShotCard({
   React.useEffect(() => {
     if (battle && !run.regions.length) return undefined;
     let live = true;
-    // battle frames skip the locator (it finds wrong cells on battle screens, see README) and use the equal split
+    // battle frames skip the locator (it finds wrong cells on battle screens, see README) and use
+    // the equal split
     const regions = run.regions.map((r) => ({ ...r, ...(run.n > 0 ? { n: run.n } : {}), ...(battle ? { split: true } : {}) }));
     const msg = regions.length ? { layout: 'auto', regions } : { layout };
     const job = call({
@@ -91,8 +94,9 @@ export default function ShotCard({
 
   const locked = Boolean(out.busy) || !bmp;
   const rerun = () => setRun((r) => ({ ...r }));
-  // most icons unconfident: the screen is probably not one the locator knows (a battle screen, a cropped or edited
-  // image…). Do not guess which: ask the user to frame the icons and to check 法則反轉 themselves.
+  // most icons unconfident: the screen is probably not one the locator knows (a battle screen, a
+  // cropped or edited image…). Do not guess which: ask the user to frame the icons and to check
+  // 法則反轉 themselves.
   const doubtful = result && result.icons.length > 0
     && result.icons.filter((o) => o.level === 'low' || o.level === 'none').length * 2 >= result.icons.length;
   const pick = (team, slot, i) => setPicks((p) => ({ ...p, [pickKey(team, slot)]: i }));

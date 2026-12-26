@@ -1,6 +1,7 @@
-// Fandom icon URL, same scheme as V1 (../cardFinder/src/components/WikiImage/utils.js) on the current CDN host.
-// static.wikia.nocookie.net answers with Access-Control-Allow-Origin: * (checked 2026-12-24), so the page could
-// also read these images into a canvas; the demo only displays them next to the screenshot crop.
+// Fandom icon URL, same scheme as V1 (../cardFinder/src/components/WikiImage/utils.js) on the
+// current CDN host. static.wikia.nocookie.net answers with Access-Control-Allow-Origin: * (checked
+// 2026-12-24), so the page could also read these images into a canvas; the demo only displays them
+// next to the screenshot crop.
 
 // Compact MD5 (RFC 1321) of a UTF-8 string, hex output.
 export function md5(str) {

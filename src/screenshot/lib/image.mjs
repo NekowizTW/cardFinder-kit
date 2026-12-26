@@ -1,10 +1,12 @@
-// Image primitives shared by the browser and Node: RGBA pixels in, integral-image area sampling out.
-// An "image" here is { w, h, data } with data = RGBA bytes (canvas ImageData layout).
+// Image primitives shared by the browser and Node: RGBA pixels in, integral-image area sampling
+// out. An "image" here is { w, h, data } with data = RGBA bytes (canvas ImageData layout).
 
-// Largest side the pipeline works on; bigger screenshots are area-downscaled first (keeps Uint32 sums safe).
+// Largest side the pipeline works on; bigger screenshots are area-downscaled first (keeps Uint32
+// sums safe).
 export const MAX_SIDE = 2600;
 
-// Per-channel integral image (RGB) with (w+1) x (h+1) entries. Uint32 holds 255 * 2600 * 2600 without overflow.
+// Per-channel integral image (RGB) with (w+1) x (h+1) entries. Uint32 holds 255 * 2600 * 2600
+// without overflow.
 export function integral({ w, h, data }) {
   const W = w + 1;
   const S = [0, 1, 2].map(() => new Uint32Array(W * (h + 1)));
@@ -39,8 +41,8 @@ function at(s, W, x, y) {
   return a + fx * (b - a) + fy * (c - a) + fx * fy * (d - b - c + a);
 }
 
-// Area-average RGB of region [fx0,fx1) x [fy0,fy1) (fractions of the box x, y, s) on a gw x gh grid.
-// Returns Float32Array(gw * gh * 3), interleaved RGB.
+// Area-average RGB of region [fx0,fx1) x [fy0,fy1) (fractions of the box x, y, s) on a gw x gh
+// grid. Returns Float32Array(gw * gh * 3), interleaved RGB.
 export function sampleBox(ii, x, y, s, [fx0, fy0, fx1, fy1], gw, gh, out = new Float32Array(gw * gh * 3)) {
   const { w, h, S } = ii;
   const W = w + 1;
@@ -74,7 +76,8 @@ export function sampleBox(ii, x, y, s, [fx0, fy0, fx1, fy1], gw, gh, out = new F
   return out;
 }
 
-// Area-resample a rectangle [x, y, rw, rh] of the image to ow x oh RGB bytes (used for downscaling and crops).
+// Area-resample a rectangle [x, y, rw, rh] of the image to ow x oh RGB bytes (used for downscaling
+// and crops).
 export function resampleRect(ii, [x, y, rw, rh], ow, oh) {
   const v = sampleBox(ii, x, y, rw, [0, 0, 1, rh / rw], ow, oh);
   const out = new Uint8Array(ow * oh * 3);
@@ -94,8 +97,9 @@ export function rgbToImage(rgb, w, h) {
   return { w, h, data };
 }
 
-// Working copy of a screenshot: downscaled to MAX_SIDE if needed, with integral image and grey plane.
-// scale = original px per working px (boxes are reported in working px and multiplied back by the caller).
+// Working copy of a screenshot: downscaled to MAX_SIDE if needed, with integral image and grey
+// plane. scale = original px per working px (boxes are reported in working px and multiplied back
+// by the caller).
 export function prepare(image) {
   let img = image;
   let scale = 1;

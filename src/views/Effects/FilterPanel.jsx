@@ -16,7 +16,8 @@ const SLOTS = [['as', 'AS'], ['as2', 'AS2（L 化後）'], ['ss', 'SS'], ['ss2',
 const ELEMENTS = ['火', '水', '雷', '光', '闇'];
 const SCOPES = [['single', '單體'], ['all', '全體'], ['adjacent', '鄰近'], ['self', '自身']];
 // 問題類型 groups what GameWith calls パネルSS: changing question types, linking them, and giving them an
-// on-answer effect. The last is a property of the effect it grants, so its chip filters by that property.
+// on-answer effect. The last is a property of the effect it grants, so its chip filters by that
+// property.
 const QUESTION_CATEGORY = '問題類型';
 export const ON_ANSWER = '特殊問題類型';
 
@@ -39,7 +40,8 @@ function NumberField({
   value, onChange, placeholder, step,
 }) {
   const [text, setText] = React.useState(value ?? '');
-  // A new value from outside (reset, a link) replaces the text unless the text already means that value.
+  // A new value from outside (reset, a link) replaces the text unless the text already means that
+  // value.
   const [seen, setSeen] = React.useState(value);
   if (value !== seen) {
     setSeen(value);
@@ -64,8 +66,9 @@ function Hint({ children }) {
   return <p className="kit-fx-hint">{children}</p>;
 }
 
-// The filter form. params is the current filter; set(patch) changes it. used is what the chosen slot actually
-// uses, so only options that can match are offered. result (may be null while a part loads) gives the counts.
+// The filter form. params is the current filter; set(patch) changes it. used is what the chosen
+// slot actually uses, so only options that can match are offered. result (may be null while a part
+// loads) gives the counts.
 export default function FilterPanel({
   data, used, params: p, result, set, reset, onClose,
 }) {

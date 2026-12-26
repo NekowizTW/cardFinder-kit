@@ -80,7 +80,8 @@ export default defineConfig([
   },
   // Everything above is cardFinder's config. The kit adds only what its code needs:
   {
-    // .mjs modules also run under Node (node --test, cardfinder-kit-data's tools), which needs the extension.
+    // .mjs modules also run under Node (node --test, cardfinder-kit-data's tools), which needs the
+    // extension.
     name: 'kit/mjs-extension',
     rules: {
       'import-x/extensions': ['error', 'ignorePackages', { js: 'never', jsx: 'never', mjs: 'always' }],
@@ -99,8 +100,9 @@ export default defineConfig([
     rules: { 'no-restricted-globals': 'off' },
   },
   {
-    // Pixel and canvas code: counters, bit packing and early skips are the clearest way to write the loops, and
-    // functions fill the output buffers and canvases they are given (the parameters themselves are not reassigned).
+    // Pixel and canvas code: counters, bit packing and early skips are the clearest way to write
+    // the loops, and functions fill the output buffers and canvases they are given (the parameters
+    // themselves are not reassigned).
     name: 'kit/image-code',
     files: ['src/screenshot/lib/**/*.mjs', 'src/screenshot/preview.js'],
     rules: {
